@@ -17,7 +17,8 @@ class CBPRocadaVisitsPush extends CBPActivity
     {
         parent::__construct($name);
         $this->arProperties = [
-            'Title' => '',
+            // Не «Title»: так Битрикс называет сам робот (его заголовок в списке роботов)
+            'PushTitle' => '',
             'Text'  => '',
             'Users' => null,
             'Open'  => 'deal',
@@ -46,7 +47,7 @@ class CBPRocadaVisitsPush extends CBPActivity
             }
         }
 
-        $title = trim(CBPHelper::stringify($this->Title));
+        $title = trim(CBPHelper::stringify($this->PushTitle));
         $text  = trim(CBPHelper::stringify($this->Text));
         $open  = $this->Open === 'today' ? 'today' : 'deal';
         if ($title === '' && $text === '') {
@@ -90,7 +91,7 @@ class CBPRocadaVisitsPush extends CBPActivity
     public static function ValidateProperties($arTestProperties = [], CBPWorkflowTemplateUser $user = null)
     {
         $errors = [];
-        if (trim((string)($arTestProperties['Title'] ?? '')) === '' && trim((string)($arTestProperties['Text'] ?? '')) === '') {
+        if (trim((string)($arTestProperties['PushTitle'] ?? '')) === '' && trim((string)($arTestProperties['Text'] ?? '')) === '') {
             $errors[] = ['code' => 'NotExist', 'parameter' => 'Text', 'message' => 'Укажите заголовок или текст уведомления'];
         }
         return array_merge($errors, parent::ValidateProperties($arTestProperties, $user));
@@ -99,9 +100,9 @@ class CBPRocadaVisitsPush extends CBPActivity
     protected static function getPropertiesDialogMap(): array
     {
         return [
-            'Title' => [
+            'PushTitle' => [
                 'Name'      => 'Заголовок',
-                'FieldName' => 'title',
+                'FieldName' => 'push_title',
                 'Type'      => 'string',
                 'Default'   => 'Новый визит: {=Document:TITLE}',
             ],
