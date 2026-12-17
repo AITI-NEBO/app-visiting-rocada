@@ -246,13 +246,13 @@ function appGeoEvent(int $userId, array $body, string $mid): void
     if ($type === 'enter') {
         // Учитывается первый приход
         if ($s['field_arrival'] && (!$arrival || $at < $arrival)) {
-            $fields[$s['field_arrival']] = ConvertTimeStamp($at, 'FULL');
+            $fields[$s['field_arrival']] = date('c', $at); // REST принимает дату-время в ISO 8601
             $arrival = $at;
         }
     } else {
         // Учитывается последний уход
         if ($s['field_departure'] && (!$departure || $at > $departure)) {
-            $fields[$s['field_departure']] = ConvertTimeStamp($at, 'FULL');
+            $fields[$s['field_departure']] = date('c', $at);
             $departure = $at;
         }
         if ($s['field_duration'] && $arrival && $departure && $departure >= $arrival) {
