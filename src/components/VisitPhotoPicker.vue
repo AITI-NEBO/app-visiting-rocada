@@ -261,11 +261,65 @@ async function onPick(e, picked) {
     // Фото с камеры весит 3–10 МБ — уменьшаем перед отправкой, чтобы завершение
     // визита не упиралось в медленный мобильный интернет. Дата и место съёмки
     // уже прочитаны выше и уходят на сервер в meta.
-    const upload = await compressPhoto(file)
+    // Снимок камерой — ещё и дата, время, координаты, точность на кадре.
+    // На фото из галереи не ставим: подписали бы старый снимок текущим местом.
+    let upload
+    if (source === 'camera') {
+      rawShot = file
+      upload = await stampPhoto(file, meta)
+      meta.stamped = upload !== file
+    } else {
+      rawShot = null
+      upload = await compressPhoto(file)
+    }
 
     emit('update:modelValue', { file: upload, preview: URL.createObjectURL(upload), meta })
   } finally {
     reading.value = false
+  }
+}
+
+// Исходный кадр камеры — чтобы перерисовать подпись, когда координаты найдутся позже
+let rawShot = null
+
+async function stampPhoto(file, meta) {
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    const scale  = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+    const w = Math.round(bitmap.width * scale)
+    const h = Math.round(bitmap.height * scale)
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(bitmap, 0, 0, w, h)
+    bitmap.close?.()
+
+    const when = new Date(meta.device_taken_at || meta.taken_at || Date.now())
+    const pad = n => String(n).padStart(2, '0')
+    const line1 = `${pad(when.getDate())}.${pad(when.getMonth() + 1)}.${when.getFullYear()} ${pad(when.getHours())}:${pad(when.getMinutes())}:${pad(when.getSeconds())}`
+    const line2 = meta.lat != null && meta.lng != null
+      ? `${Number(meta.lat).toFixed(6)}, ${Number(meta.lng).toFixed(6)}${meta.accuracy ? ` · точность ±${Math.round(meta.accuracy)} м` : ''}`
+      : 'координаты не определены'
+
+    const fs = Math.max(14, Math.round(Math.min(w, h) * 0.032))
+    const padY = Math.round(fs * 0.5)
+    const band = fs * 2 + padY * 3
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'
+    ctx.fillRect(0, h - band, w, band)
+    ctx.fillStyle = '#fff'
+    ctx.textBaseline = 'top'
+    ctx.font = `600 ${fs}px sans-serif`
+    ctx.fillText(line1, padY * 2, h - band + padY)
+    ctx.font = `${fs}px sans-serif`
+    ctx.fillText(line2, padY * 2, h - band + padY * 2 + fs)
+
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', JPEG_QUALITY))
+    if (!blob) return file
+    const name = file.name.replace(/\.[^.]+$/, '') + '.jpg'
+    return new File([blob], name, { type: 'image/jpeg', lastModified: file.lastModified })
+  } catch {
+    return file
   }
 }
 
@@ -313,14 +367,18 @@ async function retryGeo() {
       || await getPosition({ enableHighAccuracy: false, timeout: 15000, maximumAge: 0 })
     if (pos) {
       const { geo_error, ...rest } = v.meta
-      emit('update:modelValue', {
-        ...v,
-        meta: {
-          ...rest,
-          lat: pos.lat, lng: pos.lng, accuracy: pos.accuracy, geo_source: 'device',
-          device_lat: pos.lat, device_lng: pos.lng,
-        },
-      })
+      const meta = {
+        ...rest,
+        lat: pos.lat, lng: pos.lng, accuracy: pos.accuracy, geo_source: 'device',
+        device_lat: pos.lat, device_lng: pos.lng,
+      }
+      // Снимок камерой — перерисовать подпись с найденными координатами
+      let file = v.file
+      if (v.meta.source === 'camera' && rawShot) {
+        file = await stampPhoto(rawShot, meta)
+        meta.stamped = file !== rawShot
+      }
+      emit('update:modelValue', { ...v, file, preview: file === v.file ? v.preview : URL.createObjectURL(file), meta })
     }
   } finally {
     locating.value = false

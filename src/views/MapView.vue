@@ -4,7 +4,7 @@
     <div ref="mapEl" class="map-fullscreen"></div>
 
     <!-- Overlay: Header -->
-    <div class="map-header">
+    <div v-show="!showRoutePanel" class="map-header">
       <div class="map-header-inner glass">
         <h2 class="map-title">Картика Компаний</h2>
       </div>
@@ -12,7 +12,7 @@
 
     <!-- Build Route Button -->
     <button
-      v-if="activeTab === 'today'"
+      v-if="Object.keys(groupedRouteVisits).length && !showRoutePanel"
       class="route-btn"
       :disabled="routeLoading"
       @click="onBuildVisitsRoute"
@@ -98,7 +98,10 @@
       </div>
       
       <div class="panel-footer" v-if="Object.keys(groupedRouteVisits).length > 0">
-        <a :href="routeLink" target="_blank" class="btn-primary" style="text-decoration:none" :class="{ disabled: !routeLink }">
+        <a v-if="isAndroid" :href="naviLink" class="btn-primary" style="text-decoration:none; margin-bottom:8px" :class="{ disabled: !naviLink }">
+          <span class="material-symbols-rounded" style="font-size:18px">navigation</span> Открыть в Навигаторе
+        </a>
+        <a :href="routeLink" target="_blank" class="btn-primary" style="text-decoration:none" :class="{ disabled: !routeLink, 'btn-secondary-route': isAndroid }">
           <span class="material-symbols-rounded" style="font-size:18px">near_me</span> Открыть в Я.Картах
         </a>
       </div>
@@ -202,6 +205,22 @@ const companyVisitsLoading = ref({})
 const routeLoading = ref(false)
 const showRoutePanel = ref(false)
 const routeLink = ref('')
+// Яндекс Навигатор (на Android): маршрут от сотрудника через выбранные визиты.
+// Если Навигатора нет, браузер откроет тот же маршрут в Яндекс Картах (browser_fallback_url).
+const isAndroid = /android/i.test(navigator.userAgent)
+const naviLink = ref('')
+let routeFrom = null
+
+function buildNaviLink(points) {
+  if (!points.length) return ''
+  const f = n => Number(n).toFixed(6)
+  const to = points[points.length - 1]
+  const q = [`lat_to=${f(to.lat)}`, `lon_to=${f(to.lng)}`]
+  if (routeFrom) q.push(`lat_from=${f(routeFrom.lat)}`, `lon_from=${f(routeFrom.lng)}`)
+  points.slice(0, -1).forEach((p, i) => q.push(`lat_via_${i}=${f(p.lat)}`, `lon_via_${i}=${f(p.lng)}`))
+  const fallback = routeLink.value ? `S.browser_fallback_url=${encodeURIComponent(routeLink.value)};` : ''
+  return `intent://build_route_on_map?${q.join('&')}#Intent;scheme=yandexnavi;package=ru.yandex.yandexnavi;${fallback}end`
+}
 const selectedRouteGroups = ref({})
 
 const pointsDialogGroups = computed(() => {
@@ -490,6 +509,7 @@ async function onBuildVisitsRoute() {
   try {
     const start = await getUserLocationAsync()
     userPosForRoute = start || [55.7950, 49.1221] // fallback to Kazan
+    routeFrom = start ? { lat: start[0], lng: start[1] } : null
     
     // Select all by default
     const sel = {}
@@ -534,6 +554,7 @@ function recalcRouteLink() {
 
   if (activeVisits.length === 0) {
     routeLink.value = ''
+    naviLink.value = ''
     return
   }
 
@@ -550,6 +571,9 @@ function recalcRouteLink() {
   
   const rtext = encodeURIComponent(chain.join('~'))
   routeLink.value = `https://yandex.ru/maps/?mode=routes&rtt=auto&rtext=${rtext}`
+  naviLink.value = buildNaviLink(orderedVisits
+    .map(v => ({ lat: Number(v.geoLat || v.lat), lng: Number(v.geoLng || v.lng) }))
+    .filter(p => p.lat && p.lng))
 }
 
 function optimizeOrder(start, pts) {
@@ -878,7 +902,7 @@ watch(activeTab, () => {
   z-index: 100;
   width: 320px;
   max-height: calc(100dvh - 200px);
-  background: var(--color-bg-base);
+  background: var(--color-bg-card, #fff);
   border-radius: var(--radius-xl);
   box-shadow: 0 12px 32px rgba(0,0,0,0.25);
   display: flex; flex-direction: column;
@@ -887,7 +911,7 @@ watch(activeTab, () => {
 @media (max-width: 480px) {
   .overlay-panel {
     top: auto;
-    bottom: calc(var(--bottom-nav-height) + var(--space-md) + env(safe-area-bottom));
+    bottom: calc(var(--bottom-nav-height, 72px) + var(--space-md, 16px) + env(safe-area-inset-bottom, 0px));
     right: var(--space-md);
     left: var(--space-md);
     width: auto;
@@ -946,6 +970,7 @@ watch(activeTab, () => {
 
 .panel-footer { padding: 12px; border-top: 1px solid var(--color-border); flex-shrink: 0; }
 .btn-primary.disabled { pointer-events: none; opacity: 0.5; }
+.btn-primary.btn-secondary-route { background: var(--color-bg-card, #fff); color: var(--color-primary); border: 1px solid var(--color-border); box-shadow: none; }
 .route-controls p { font-size: var(--font-size-sm); margin-bottom: 8px; font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
 .route-group { padding: 6px 0; }
 .route-checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: var(--font-size-sm); }

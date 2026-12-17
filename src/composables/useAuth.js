@@ -5,8 +5,9 @@ import { ref, computed } from 'vue'
 
 // ── Константы из .env ──────────────────────────────────────────────────────
 const CLIENT_ID = import.meta.env.VITE_B24_CLIENT_ID || ''
-const CLIENT_SECRET = import.meta.env.VITE_B24_CLIENT_SECRET || ''
 const REDIRECT = import.meta.env.VITE_B24_REDIRECT_URI || (window.location.origin + '/auth/callback')
+// Модуль rocada.visits — тот же адрес, что в useApi
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/b24api'
 
 // ── Хранилище ─────────────────────────────────────────────────────────────
 const STORAGE_TOKEN = 'rocadamed_token'
@@ -82,34 +83,30 @@ export function useAuth() {
   async function handleOAuthCallback(code) {
     if (!CLIENT_ID) throw new Error('OAuth не настроен')
 
-    // Шаг 1: Битрикс24 принимает token request через GET (не POST)
-    const tokenParams = new URLSearchParams({
-      grant_type: 'authorization_code',
-      client_id: CLIENT_ID,
-      client_secret: CLIENT_SECRET,
-      code,
-      redirect_uri: REDIRECT,
-    })
-    const tokenRes = await fetchWithRetry(`/b24oauth/token/?${tokenParams}`)
-
-    // Читаем как текст — если вернули HTML (форму), даём понятную ошибку
-    const rawText = await tokenRes.text()
-    let tokenData
+    // Шаг 1: код → токен на сервере модуля (api/app/token): ключ приложения Б24
+    // хранится в настройках модуля, а не в коде PWA
+    let tokenRes
     try {
-      tokenData = JSON.parse(rawText)
-    } catch {
-      const preview = rawText.slice(0, 500).replace(/\s+/g, ' ')
-      console.error('[OAuth] Token endpoint вернул не-JSON:', preview)
+      tokenRes = await fetch(`${API_BASE}/api/app/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ code, redirect_uri: REDIRECT, client_id: CLIENT_ID }),
+      })
+    } catch (e) {
       throw new Error(
-        `Ошибка обмена кода на токен (HTTP ${tokenRes.status}).\n` +
-        `Ответ сервера: ${preview || '(пусто)'}`
+        'Нет связи с сервером. Проверьте интернет-соединение (или VPN) и попробуйте авторизоваться снова.\n' +
+        `Техническая причина: ${e?.message || 'network error'}`
       )
     }
 
-    if (!tokenData.access_token) {
-      const err = tokenData.error_description || tokenData.error || 'Неизвестная ошибка'
-      throw new Error('OAuth ошибка: ' + err)
+    const rawText = await tokenRes.text()
+    let json = null
+    try { json = JSON.parse(rawText) } catch { /* не JSON */ }
+    if (!tokenRes.ok || !json?.success || !json?.data?.access_token) {
+      if (!json) console.error('[OAuth] Сервер вернул не-JSON:', rawText.slice(0, 500))
+      throw new Error(json?.error || `Ошибка обмена кода на токен (HTTP ${tokenRes.status})`)
     }
+    const tokenData = json.data
 
     const accessToken = tokenData.access_token
 

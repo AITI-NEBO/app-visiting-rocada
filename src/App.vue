@@ -14,6 +14,7 @@
 
     <BottomNav v-if="showNav" />
     <InstallPrompt v-if="showNav" />
+    <PullToRefresh v-if="showNav" />
   </div>
 
   <OnboardingOverlay ref="onboarding" />
@@ -25,6 +26,7 @@ import { useRoute } from 'vue-router'
 import BottomNav from './components/BottomNav.vue'
 import SidebarNav from './components/SidebarNav.vue'
 import InstallPrompt from './components/InstallPrompt.vue'
+import PullToRefresh from './components/PullToRefresh.vue'
 import OnboardingOverlay from './components/OnboardingOverlay.vue'
 import AppSplash from './components/AppSplash.vue'
 

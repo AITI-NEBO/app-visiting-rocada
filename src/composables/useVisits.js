@@ -107,6 +107,50 @@ export function useVisits() {
     }
 
     // Есть ли ещё страницы
+    // ── Тихое обновление (смахивание вниз, возврат на вкладку, таймер) ─────
+    // В отличие от loadVisits не очищает списки: старые видны, пока грузятся новые.
+    let refreshing = null
+    async function refreshVisits() {
+        if (refreshing) return refreshing
+        refreshing = (async () => {
+            let dirId = null
+            try {
+                const { useDirections } = await import('./useDirections')
+                dirId = useDirections().currentDirection.value?.id || null
+            } catch { /* нет направлений — без фильтра */ }
+
+            const periods = ['today', 'tomorrow', 'completed']
+            const results = await Promise.all(periods.map(period => {
+                const params = { period, per_page: 50, page: 1 }
+                if (dirId) params.direction = dirId
+                return api.apiGet('api/visits', params)
+            }))
+
+            const [today, tomorrow, completed] = results
+            visitsToday.value     = today.items || []
+            visitsTomorrow.value  = tomorrow.items || []
+            visitsCompleted.value = completed.items || []
+            periods.forEach((period, i) => {
+                pagination.value[period] = {
+                    page: 1,
+                    pages: results[i].pages || 1,
+                    total: results[i].total || 0,
+                    loaded: true,
+                }
+            })
+            if (today.success_count !== undefined) successCount.value = today.success_count
+            if (today.fail_count !== undefined) failCount.value = today.fail_count
+        })()
+        try {
+            await refreshing
+        } catch (e) {
+            // Нет сети и т.п. — оставляем то, что уже показано
+            console.error('[useVisits] refreshVisits error:', e)
+        } finally {
+            refreshing = null
+        }
+    }
+
     function hasMore(period = 'today') {
         const p = pagination.value[period]
         return p.page < p.pages
@@ -259,6 +303,7 @@ export function useVisits() {
 
         // Методы
         loadVisits,
+        refreshVisits,
         loadNextPage,
         hasMore,
         loadVisitDetail,
