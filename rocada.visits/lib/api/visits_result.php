@@ -52,7 +52,23 @@ function handleVisitsResult(array $params): void
     }
     $saveAccuracy = is_numeric($body['accuracy'] ?? null) ? (int)round((float)$body['accuracy']) : null;
     $saveGeoError = mb_substr(trim((string)($body['geo_error'] ?? '')), 0, 150);
+    // Android-приложение: координаты могли быть взяты из последней позиции телефона
+    // (в помещении без интернета спутники не ловятся). Поля нет (PWA) — как раньше.
+    $saveGeoAgeSec = is_numeric($body['geo_age_sec'] ?? null) ? max(0, (int)$body['geo_age_sec']) : 0;
     $savedAt      = new \DateTime('now');
+
+    // Android-приложение без интернета сохраняет итог на телефоне и отправляет позже.
+    // saved_at — когда сотрудник нажал «Сохранить»: его берём как время чекина и проверки фото.
+    // Поля нет (PWA) или оно неправдоподобно — всё как раньше, время сервера.
+    $sentLater     = false;
+    $clientSavedAt = pwaParseClientSavedAt($body['saved_at'] ?? null);
+    if ($clientSavedAt && $savedAt->getTimestamp() - $clientSavedAt->getTimestamp() > PWA_SENT_LATER_MIN_SEC) {
+        $savedAt   = $clientSavedAt;
+        $sentLater = true;
+    }
+    // Ключ итога от приложения: повторная отправка того же итога не применяется второй раз
+    // (сервер принял итог, а ответ до телефона не дошёл). Поля нет — проверки нет, как раньше.
+    $clientUid = preg_match('/^[A-Za-z0-9-]{8,64}$/', (string)($body['client_uid'] ?? '')) ? (string)$body['client_uid'] : '';
 
     if (empty($statusId) && empty($forceStage)) {
         pwaSendError('status_id или new_stage_id обязательны', 422);
@@ -78,6 +94,14 @@ function handleVisitsResult(array $params): void
 
     if (!$deal) {
         pwaSendError('Визит не найден или нет доступа', 404);
+    }
+
+    if ($clientUid !== '' && pwaResultUidSeen($mid, $clientUid, (int)$dealId)) {
+        pwaSendJson([
+            'deal_id'   => $dealId,
+            'duplicate' => true,
+            'message'   => 'Результат уже сохранён',
+        ]);
     }
 
     // Фото входной группы: обязательность задаётся в выбранном итоге;
@@ -115,7 +139,9 @@ function handleVisitsResult(array $params): void
             $point,
             $maxRange,
             pwaVisitPlannedAt($visitDateField ? ($deal[$visitDateField] ?? null) : null),
-            max(0, (int)($dirCfg['photo_max_time_diff'] ?? PWA_VISIT_PHOTO_DEFAULT_TIME_DIFF))
+            max(0, (int)($dirCfg['photo_max_time_diff'] ?? PWA_VISIT_PHOTO_DEFAULT_TIME_DIFF)),
+            // Итог отправлен из очереди позже — «сегодня» для проверки фото = день сохранения
+            $sentLater ? $savedAt : null
         );
         $photoRestFile = pwaVisitPhotoRestFile($photo, (int)$dealId);
     }
@@ -229,6 +255,11 @@ function handleVisitsResult(array $params): void
         }
     }
 
+    // Сделка обновлена — запоминаем ключ итога, чтобы повтор не применил его снова
+    if ($clientUid !== '') {
+        pwaResultUidRemember($mid, $clientUid, (int)$dealId);
+    }
+
     // Timeline-комментарий
     $tlText = $statusLabel ? "Результат: $statusLabel" : 'Визит завершён';
     if ($comment) {
@@ -243,6 +274,15 @@ function handleVisitsResult(array $params): void
         $tlText .= "\n\n📍 Сохранено в {$distanceM} м от точки визита{$accText}";
     } else {
         $tlText .= "\n\n📍 Местоположение при сохранении получено{$accText}, но у точки визита не заполнены координаты";
+    }
+    if ($saveLat !== null && $saveGeoAgeSec >= 120) {
+        $tlText .= "\n🕓 Координаты — последняя позиция телефона, получена за " . (int)round($saveGeoAgeSec / 60)
+            . ' мин до сохранения';
+    }
+
+    if ($sentLater) {
+        $tlText .= "\n\n🕓 Итог сохранён на телефоне без интернета " . $savedAt->format('d.m.Y H:i')
+            . ', отправлен в CRM позже';
     }
 
     // Фото входной группы: результат проверки
@@ -321,4 +361,67 @@ function pwaFinishResponse(array $data): void
     if (function_exists('fastcgi_finish_request')) {
         fastcgi_finish_request();
     }
+}
+
+// ── Итоги, отправленные из офлайн-очереди Android-приложения ────────────────
+
+/** Итог считается отправленным позже, если сохранён на телефоне раньше, чем за столько секунд */
+const PWA_SENT_LATER_MIN_SEC = 5 * 60;
+/** Самое старое допустимое saved_at: дольше итог в очереди не лежит */
+const PWA_SAVED_AT_MAX_AGE_SEC = 3 * 86400;
+
+/** Ключи уже применённых итогов: в одной настройке модуля, JSON { uid: [deal_id, время] } */
+const PWA_RESULT_UID_OPTION  = 'result_client_uids';
+const PWA_RESULT_UID_TTL_SEC = 7 * 86400;
+const PWA_RESULT_UID_MAX     = 600; // ~40 КБ, с запасом влезает в поле настройки
+
+/**
+ * saved_at из приложения (ISO 8601) → DateTime, если время правдоподобно:
+ * не в будущем (допуск 5 минут на расхождение часов) и не старше 3 суток.
+ */
+function pwaParseClientSavedAt($value): ?\DateTime
+{
+    if (!is_string($value) || trim($value) === '') {
+        return null;
+    }
+    try {
+        $dt = new \DateTime($value);
+    } catch (\Exception $e) {
+        return null;
+    }
+    $dt->setTimezone(new \DateTimeZone(date_default_timezone_get()));
+    $now = time();
+    if ($dt->getTimestamp() > $now + 5 * 60 || $dt->getTimestamp() < $now - PWA_SAVED_AT_MAX_AGE_SEC) {
+        return null;
+    }
+    return $dt;
+}
+
+function pwaResultUidLoad(string $mid): array
+{
+    $data = json_decode((string)Option::get($mid, PWA_RESULT_UID_OPTION, ''), true);
+    return is_array($data) ? $data : [];
+}
+
+/** Итог с этим ключом для этой сделки уже применён */
+function pwaResultUidSeen(string $mid, string $uid, int $dealId): bool
+{
+    $entry = pwaResultUidLoad($mid)[$uid] ?? null;
+    return is_array($entry) && (int)($entry[0] ?? 0) === $dealId;
+}
+
+function pwaResultUidRemember(string $mid, string $uid, int $dealId): void
+{
+    $store = pwaResultUidLoad($mid);
+    $now   = time();
+    foreach ($store as $k => $entry) {
+        if (!is_array($entry) || (int)($entry[1] ?? 0) < $now - PWA_RESULT_UID_TTL_SEC) {
+            unset($store[$k]);
+        }
+    }
+    $store[$uid] = [$dealId, $now];
+    if (count($store) > PWA_RESULT_UID_MAX) {
+        $store = array_slice($store, -PWA_RESULT_UID_MAX, null, true);
+    }
+    Option::set($mid, PWA_RESULT_UID_OPTION, json_encode($store));
 }

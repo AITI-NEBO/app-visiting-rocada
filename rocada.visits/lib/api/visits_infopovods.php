@@ -143,7 +143,7 @@ function handleVisitsInfopovods(array $params): void
     if ($params['method'] === 'GET') {
         getInfopovods($dealId, $cfg);
     } elseif ($params['method'] === 'POST') {
-        saveInfopovods($dealId, $userId, $params['body'] ?? [], $cfg);
+        saveInfopovods($dealId, $userId, $params['body'] ?? [], $cfg, $params['moduleId'] ?? 'rocada.visits');
     } else {
         pwaSendError('Method Not Allowed', 405);
     }
@@ -262,8 +262,16 @@ function getInfopovods(int $dealId, array $cfg): void
     ]);
 }
 
-function saveInfopovods(int $dealId, int $userId, array $bodyData, array $cfg): void
+function saveInfopovods(int $dealId, int $userId, array $bodyData, array $cfg, string $mid = 'rocada.visits'): void
 {
+    // Ключ отправки от Android-приложения (очередь без интернета): повтор того же
+    // запроса (сервер записал, а ответ до телефона не дошёл) второй раз не пишем.
+    // Поля нет (PWA) — проверки нет, как раньше.
+    $clientUid = preg_match('/^[A-Za-z0-9-]{8,64}$/', (string)($bodyData['client_uid'] ?? '')) ? (string)$bodyData['client_uid'] : '';
+    if ($clientUid !== '' && pwaInfopovodUidSeen($mid, $clientUid, $dealId)) {
+        pwaSendJson(['success' => true, 'processed' => 0, 'duplicate' => true]);
+    }
+
     $dbDeal = DealTable::getList([
         'select' => ['COMPANY_ID', 'ASSIGNED_BY_ID'],
         'filter' => ['=ID' => $dealId]
@@ -373,8 +381,46 @@ function saveInfopovods(int $dealId, int $userId, array $bodyData, array $cfg): 
         pwaSendError(implode('; ', $errors), 400);
     }
 
+    if ($clientUid !== '') {
+        pwaInfopovodUidRemember($mid, $clientUid, $dealId);
+    }
+
     pwaSendJson([
         'success' => true,
         'processed' => $processed
     ]);
+}
+
+// ── Ключи отправок Android-приложения (защита от повторной записи) ──
+
+const PWA_INFOPOVOD_UID_OPTION  = 'infopovod_client_uids';
+const PWA_INFOPOVOD_UID_TTL_SEC = 7 * 86400;
+const PWA_INFOPOVOD_UID_MAX     = 600;
+
+function pwaInfopovodUidLoad(string $mid): array
+{
+    $data = json_decode((string)Option::get($mid, PWA_INFOPOVOD_UID_OPTION, ''), true);
+    return is_array($data) ? $data : [];
+}
+
+function pwaInfopovodUidSeen(string $mid, string $uid, int $dealId): bool
+{
+    $entry = pwaInfopovodUidLoad($mid)[$uid] ?? null;
+    return is_array($entry) && (int)($entry[0] ?? 0) === $dealId;
+}
+
+function pwaInfopovodUidRemember(string $mid, string $uid, int $dealId): void
+{
+    $store = pwaInfopovodUidLoad($mid);
+    $now   = time();
+    foreach ($store as $k => $entry) {
+        if (!is_array($entry) || (int)($entry[1] ?? 0) < $now - PWA_INFOPOVOD_UID_TTL_SEC) {
+            unset($store[$k]);
+        }
+    }
+    $store[$uid] = [$dealId, $now];
+    if (count($store) > PWA_INFOPOVOD_UID_MAX) {
+        $store = array_slice($store, -PWA_INFOPOVOD_UID_MAX, null, true);
+    }
+    Option::set($mid, PWA_INFOPOVOD_UID_OPTION, json_encode($store));
 }

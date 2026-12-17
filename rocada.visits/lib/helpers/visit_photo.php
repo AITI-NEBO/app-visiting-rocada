@@ -183,7 +183,8 @@ function pwaCheckVisitPhoto(
     ?array $point,
     int $maxDistance,
     ?array $planned = null,
-    int $maxTimeDiffMin = PWA_VISIT_PHOTO_DEFAULT_TIME_DIFF
+    int $maxTimeDiffMin = PWA_VISIT_PHOTO_DEFAULT_TIME_DIFF,
+    ?\DateTime $now = null
 ): array {
     $tz     = new \DateTimeZone(date_default_timezone_get());
     $source = ($clientMeta['source'] ?? '') === 'camera' ? 'camera' : 'gallery';
@@ -257,7 +258,8 @@ function pwaCheckVisitPhoto(
                 . ' (разница ' . pwaFormatMinutes($diffMin) . ', допустимо ±' . pwaFormatMinutes($maxTimeDiffMin) . ')';
         }
     } else {
-        $visitDay = $planned ? $planned['at'] : new \DateTime('now', $tz);
+        // $now — время сохранения итога, если он отправлен из офлайн-очереди позже
+        $visitDay = $planned ? $planned['at'] : ($now ? (clone $now)->setTimezone($tz) : new \DateTime('now', $tz));
         if ($takenAt->format('Y-m-d') !== $visitDay->format('Y-m-d')) {
             $reasons[] = 'фото снято ' . $takenAt->format('d.m.Y') . ', а визит '
                 . ($planned ? 'запланирован на ' : 'проводится ') . $visitDay->format('d.m.Y');
