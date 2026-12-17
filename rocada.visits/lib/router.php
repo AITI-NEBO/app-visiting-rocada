@@ -164,6 +164,12 @@ switch ($resource) {
         handleConfig($params);
         break;
 
+    // Android-приложение RocadaMed (ТЗ № 20) — новые маршруты, PWA их не использует
+    case 'app':
+        require_once __DIR__ . '/api/app.php';
+        handleApp($params);
+        break;
+
     case 'deals':
         require_once __DIR__ . '/api/deals.php';
         handleDeals($params);

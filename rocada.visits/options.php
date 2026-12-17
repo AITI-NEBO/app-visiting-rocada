@@ -129,6 +129,55 @@ function getPwaCrmStages(): array
     return $stages;
 }
 
+// ── Android-приложение: выгрузка Журнала (CSV) ─────────────────────────────
+if (($_GET['app_log_export'] ?? '') === 'Y' && check_bitrix_sessid()) {
+    if (!$USER->IsAdmin() && $APPLICATION->GetGroupRight($moduleId) < 'W') {
+        $APPLICATION->AuthForm('Нет доступа');
+    }
+    require_once __DIR__ . '/lib/helpers/app.php';
+    $from = MakeTimeStamp((string)($_GET['from'] ?? ''), 'YYYY-MM-DD') ?: strtotime('-7 days');
+    $to   = MakeTimeStamp((string)($_GET['to'] ?? ''), 'YYYY-MM-DD') ?: time();
+    $filter = [
+        '>=UF_TS' => \Bitrix\Main\Type\DateTime::createFromTimestamp(strtotime(date('Y-m-d 00:00:00', $from))),
+        '<=UF_TS' => \Bitrix\Main\Type\DateTime::createFromTimestamp(strtotime(date('Y-m-d 23:59:59', $to))),
+    ];
+    if ((int)($_GET['user'] ?? 0) > 0) {
+        $filter['=UF_USER'] = (int)$_GET['user'];
+    }
+    $users = pwaGetActiveUsersForLog();
+    $logCls = pwaAppHl('RocadaAppLog');
+    $rows = $logCls::getList(['filter' => $filter, 'order' => ['UF_TS' => 'ASC', 'ID' => 'ASC'], 'limit' => 50000]);
+
+    $APPLICATION->RestartBuffer();
+    while (ob_get_level()) ob_end_clean();
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="rocadamed-log-' . date('Ymd', $from) . '-' . date('Ymd', $to) . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['Время', 'Сотрудник', 'Уровень', 'Тип', 'Сообщение', 'Сделка', 'Данные', 'Версия приложения', 'Телефон', 'Android', 'Получено сервером'], ';');
+    while ($r = $rows->fetch()) {
+        fputcsv($out, [
+            $r['UF_TS'] ? $r['UF_TS']->format('d.m.Y H:i:s') : '',
+            ($users[(int)$r['UF_USER']] ?? '') . ' [' . (int)$r['UF_USER'] . ']',
+            $r['UF_LEVEL'], $r['UF_TYPE'], $r['UF_MESSAGE'],
+            $r['UF_DEAL'] ?: '', $r['UF_DATA'], $r['UF_APP'], $r['UF_DEVICE'], $r['UF_ANDROID'],
+            $r['UF_RECEIVED'] ? $r['UF_RECEIVED']->format('d.m.Y H:i:s') : '',
+        ], ';');
+    }
+    fclose($out);
+    die();
+}
+
+function pwaGetActiveUsersForLog(): array
+{
+    $list = [];
+    $rs = \Bitrix\Main\UserTable::getList(['select' => ['ID', 'NAME', 'LAST_NAME', 'LOGIN']]);
+    while ($u = $rs->fetch()) {
+        $list[(int)$u['ID']] = trim($u['LAST_NAME'] . ' ' . $u['NAME']) ?: $u['LOGIN'];
+    }
+    return $list;
+}
+
 // ── Обработка сохранения POST ──────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_bitrix_sessid()) {
 
@@ -234,6 +283,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_bitrix_sessid()) {
         }
     }
 
+    // ⑤ Android-приложение (ТЗ № 20) — только если форма пришла с этой вкладкой
+    if (($_POST['app_settings_tab'] ?? '') === 'Y') {
+        require_once __DIR__ . '/lib/helpers/app.php';
+        $appPlain = [
+            'app_oauth_client_id', 'app_geo_radius', 'app_work_from', 'app_work_to',
+            'app_field_arrival', 'app_field_departure', 'app_field_duration', 'app_field_wifi', 'app_field_wifi_fp',
+            'app_version_code', 'app_version_name', 'app_apk_url', 'app_version_notes',
+            'app_web_version', 'app_web_url', 'app_web_min_native', 'app_log_days',
+        ];
+        foreach ($appPlain as $key) {
+            if (isset($_POST[$key])) {
+                Option::set($moduleId, $key, trim((string)$_POST[$key]));
+            }
+        }
+        Option::set($moduleId, 'app_geo_enabled', !empty($_POST['app_geo_enabled']) ? 'Y' : 'N');
+        Option::set($moduleId, 'app_work_days', implode(',', array_values(array_filter(array_map('intval', (array)($_POST['app_work_days'] ?? [])), fn($d) => $d >= 1 && $d <= 7))));
+        // Секреты: пустое поле — оставить сохранённое значение
+        if (trim((string)($_POST['app_oauth_client_secret'] ?? '')) !== '') {
+            Option::set($moduleId, 'app_oauth_client_secret', trim((string)$_POST['app_oauth_client_secret']));
+        }
+        $fcmJson = trim((string)($_POST['app_fcm_service_account'] ?? ''));
+        if ($fcmJson !== '') {
+            $fcmAcc = json_decode($fcmJson, true);
+            if (is_array($fcmAcc) && !empty($fcmAcc['project_id']) && !empty($fcmAcc['private_key'])) {
+                Option::set($moduleId, 'app_fcm_service_account', $fcmJson);
+                Option::delete($moduleId, ['name' => 'app_fcm_token_cache']);
+            } else {
+                $appMessages[] = 'Ключ Firebase не сохранён: это не JSON-файл сервисного аккаунта';
+            }
+        }
+
+        $appAction = $_POST['app_action'] ?? '';
+        if ($appAction === 'create_fields') {
+            $appMessages = array_merge($appMessages ?? [], pwaAppCreateFields($moduleId));
+        } elseif ($appAction === 'install_robot') {
+            $appMessages[] = pwaAppRobotInstall()
+                ? 'Робот «Отправить push в приложение» установлен. Он появится в списке роботов сделки (раздел «Уведомить сотрудника»)'
+                : 'Не удалось скопировать робота в /local/activities/custom — проверьте права на запись';
+        } elseif ($appAction === 'test_push') {
+            try {
+                $r = pwaAppPushSend([(int)$USER->GetID()], 'Проверка уведомлений', 'Push из настроек модуля дошёл до телефона', ['open' => 'today']);
+                $appMessages[] = 'Тестовый push: отправлено ' . $r['sent'] . ' из ' . $r['devices'] . ($r['errors'] ? '. ' . implode('; ', $r['errors']) : '');
+            } catch (\Throwable $e) {
+                $appMessages[] = 'Тестовый push не отправлен: ' . $e->getMessage();
+            }
+        }
+        if ($appAction !== '' || !empty($appMessages)) {
+            LocalRedirect($APPLICATION->GetCurPage() . '?mid=' . urlencode($moduleId) . '&lang=' . LANGUAGE_ID
+                . '&tabControl_active_tab=tab_app&app_msg=' . urlencode(implode("\n", $appMessages ?? ['Настройки сохранены'])));
+        }
+    }
+
     $APPLICATION->AuthForm('Настройки сохранены');
 }
 
@@ -302,6 +403,7 @@ $tabControl = new CAdminTabControl('tabControl', [
     ['DIV' => 'tab_fields',     'TAB' => 'Поля карточек',  'ICON' => ''],
     ['DIV' => 'tab_infopovod',  'TAB' => 'Инфоповоды',     'ICON' => ''],
     ['DIV' => 'tab_access',     'TAB' => 'Доступ',         'ICON' => ''],
+    ['DIV' => 'tab_app',        'TAB' => 'Android-приложение', 'ICON' => ''],
 ]);
 
 // ── Хелпер для HTML <select> (только для статичных табов) ─────────────────
@@ -911,6 +1013,120 @@ $tabControl->BeginNextTab();
             <?= pwaSel('pwa_allowed_users', $activeUsers, $pwaAllowedUsers, true) ?>
         </div>
         <br><small>Пусто = доступ для всех. Ctrl+клик — множественный выбор.</small>
+    </td>
+</tr>
+
+<?php
+// ─── ТАБ: Android-приложение (ТЗ № 20) ────────────────────────────────────
+$tabControl->BeginNextTab();
+require_once __DIR__ . '/lib/helpers/app.php';
+$appOpt = fn(string $k, string $d = '') => Option::get($moduleId, $k, $d);
+$appSet = pwaAppSettings($moduleId);
+$appFcm = pwaAppFcmAccount($moduleId);
+$appRobot = pwaAppRobotInstalled();
+$appDayNames = [1 => 'Пн', 2 => 'Вт', 3 => 'Ср', 4 => 'Чт', 5 => 'Пт', 6 => 'Сб', 7 => 'Вс'];
+?>
+<input type="hidden" name="app_settings_tab" value="Y">
+<input type="hidden" name="app_action" id="app_action" value="">
+<?php if (!empty($_GET['app_msg'])): ?>
+<tr><td colspan="2">
+    <div class="adm-info-message-wrap"><div class="adm-info-message"><?= nl2br(htmlspecialcharsbx($_GET['app_msg'])) ?></div></div>
+</td></tr>
+<?php endif; ?>
+
+<tr class="heading"><td colspan="2">Вход через Битрикс24</td></tr>
+<tr><td colspan="2" style="color:#888">Код входа меняется на токен на сервере портала: ключ приложения в телефоне не хранится.
+    Если поля пустые — используются «oauth_client_id / oauth_client_secret» модуля.</td></tr>
+<tr>
+    <td width="40%"><label for="app_oauth_client_id">Код приложения (client_id)</label></td>
+    <td><input type="text" name="app_oauth_client_id" id="app_oauth_client_id" size="50" value="<?= htmlspecialcharsbx($appOpt('app_oauth_client_id')) ?>" placeholder="local.xxxxxxxx.xxxxxxxx"></td>
+</tr>
+<tr>
+    <td><label for="app_oauth_client_secret">Ключ приложения (client_secret)</label></td>
+    <td><input type="password" name="app_oauth_client_secret" id="app_oauth_client_secret" size="50" value="" autocomplete="new-password"
+        placeholder="<?= $appOpt('app_oauth_client_secret') !== '' ? 'сохранён — оставьте пустым, чтобы не менять' : '' ?>"></td>
+</tr>
+
+<tr class="heading"><td colspan="2">Геозоны: автоматический чекин и чекаут</td></tr>
+<tr>
+    <td><label for="app_geo_enabled">Отслеживание</label></td>
+    <td><input type="checkbox" name="app_geo_enabled" id="app_geo_enabled" value="Y" <?= $appSet['geo_enabled'] ? 'checked' : '' ?>> включено</td>
+</tr>
+<tr>
+    <td><label for="app_geo_radius">Радиус геозоны, м</label></td>
+    <td><input type="number" name="app_geo_radius" id="app_geo_radius" min="50" max="500" step="10" value="<?= (int)$appSet['geo_radius'] ?>"> <small>от 50 до 500</small></td>
+</tr>
+<tr>
+    <td>Рабочие дни</td>
+    <td><?php foreach ($appDayNames as $n => $name): ?>
+        <label style="margin-right:8px"><input type="checkbox" name="app_work_days[]" value="<?= $n ?>" <?= in_array($n, $appSet['work_days'], true) ? 'checked' : '' ?>> <?= $name ?></label>
+    <?php endforeach; ?></td>
+</tr>
+<tr>
+    <td>Рабочее время</td>
+    <td>с <input type="time" name="app_work_from" value="<?= htmlspecialcharsbx($appSet['work_from']) ?>">
+        до <input type="time" name="app_work_to" value="<?= htmlspecialcharsbx($appSet['work_to']) ?>">
+        <br><small>Вне рабочего времени приложение местоположение в фоне не отслеживает</small></td>
+</tr>
+
+<tr class="heading"><td colspan="2">Поля для данных приложения</td></tr>
+<tr><td>Сделка: «Время прихода»</td><td><?= pwaSel('app_field_arrival', $ufFieldsDeal, $appSet['field_arrival']) ?></td></tr>
+<tr><td>Сделка: «Время ухода»</td><td><?= pwaSel('app_field_departure', $ufFieldsDeal, $appSet['field_departure']) ?></td></tr>
+<tr><td>Сделка: «Длительность визита, мин»</td><td><?= pwaSel('app_field_duration', $ufFieldsDeal, $appSet['field_duration']) ?></td></tr>
+<tr><td>Сделка: результат Wi-Fi-сверки</td><td><?= pwaSel('app_field_wifi', $ufFieldsDeal, $appSet['field_wifi']) ?></td></tr>
+<tr><td>Компания: Wi-Fi-отпечаток точки</td><td><?= pwaSel('app_field_wifi_fp', $ufFieldsCompany, $appSet['field_wifi_fp']) ?>
+    <br><small>Отпечаток хранится в модуле; поле компании — его читаемая копия</small></td></tr>
+<tr><td></td><td><button type="submit" class="adm-btn" onclick="document.getElementById('app_action').value='create_fields'">Создать недостающие поля автоматически</button>
+    <br><small>Создаёт поля только для пустых пунктов выше и сразу выбирает их</small></td></tr>
+
+<tr class="heading"><td colspan="2">Push-уведомления (Firebase Cloud Messaging)</td></tr>
+<tr>
+    <td><label for="app_fcm_service_account">Ключ сервисного аккаунта Firebase (JSON)</label></td>
+    <td>
+        <?php if ($appFcm): ?>
+            <div style="color:#3a7d0a;margin-bottom:4px">Ключ загружен: проект <b><?= htmlspecialcharsbx($appFcm['project_id']) ?></b>, <?= htmlspecialcharsbx($appFcm['client_email']) ?></div>
+        <?php endif; ?>
+        <textarea name="app_fcm_service_account" id="app_fcm_service_account" rows="4" cols="60"
+            placeholder="<?= $appFcm ? 'Оставьте пустым, чтобы не менять' : 'Firebase → Настройки проекта → Сервисные аккаунты → Создать закрытый ключ; вставьте содержимое файла' ?>"></textarea>
+    </td>
+</tr>
+<tr>
+    <td>Робот «Отправить push в приложение»</td>
+    <td>
+        <?= $appRobot ? '<span style="color:#3a7d0a">Установлен</span>' : '<span style="color:#c00">Не установлен или устарел</span>' ?>
+        <button type="submit" class="adm-btn" style="margin-left:8px" onclick="document.getElementById('app_action').value='install_robot'"><?= $appRobot ? 'Переустановить' : 'Установить' ?></button>
+        <br><small>Ставится на стадии сделки в «Роботах»; время — штатной отложенной отправкой робота</small>
+    </td>
+</tr>
+<tr>
+    <td>Проверка</td>
+    <td><button type="submit" class="adm-btn" onclick="document.getElementById('app_action').value='test_push'">Отправить тестовый push себе</button>
+        <br><small>Придёт на телефоны, где вы вошли в приложение под своим аккаунтом</small></td>
+</tr>
+
+<tr class="heading"><td colspan="2">Установка и обновление</td></tr>
+<tr><td colspan="2" style="color:#888">Приложение при запуске сверяется с этими данными и предлагает обновиться.
+    Интерфейс (веб-часть) обновляется без переустановки, если указан архив интерфейса.</td></tr>
+<tr><td>Номер версии APK (versionCode)</td><td><input type="number" name="app_version_code" min="0" value="<?= (int)$appOpt('app_version_code', '0') ?>"></td></tr>
+<tr><td>Название версии</td><td><input type="text" name="app_version_name" size="20" value="<?= htmlspecialcharsbx($appOpt('app_version_name')) ?>" placeholder="1.2.0"></td></tr>
+<tr><td>Ссылка на APK</td><td><input type="text" name="app_apk_url" size="70" value="<?= htmlspecialcharsbx($appOpt('app_apk_url')) ?>" placeholder="https://…/RocadaMed.apk"></td></tr>
+<tr><td>Что нового</td><td><textarea name="app_version_notes" rows="3" cols="60"><?= htmlspecialcharsbx($appOpt('app_version_notes')) ?></textarea></td></tr>
+<tr><td>Версия интерфейса</td><td><input type="text" name="app_web_version" size="20" value="<?= htmlspecialcharsbx($appOpt('app_web_version')) ?>" placeholder="202612171532"><br><small>Только цифры — номер, который напечатал <code>npm run bundle:web</code></small></td></tr>
+<tr><td>Ссылка на архив интерфейса (zip)</td><td><input type="text" name="app_web_url" size="70" value="<?= htmlspecialcharsbx($appOpt('app_web_url')) ?>" placeholder="https://…/rocadamed-web.zip"></td></tr>
+<tr><td>Минимальный versionCode для этого интерфейса</td><td><input type="number" name="app_web_min_native" min="0" value="<?= (int)$appOpt('app_web_min_native', '0') ?>">
+    <br><small>Телефоны со старой версией APK получат предложение обновить приложение</small></td></tr>
+
+<tr class="heading"><td colspan="2">Журнал ошибок и событий</td></tr>
+<tr><td>Хранить на сервере, дней</td><td><input type="number" name="app_log_days" min="1" max="3650" value="<?= (int)$appSet['log_days'] ?>"></td></tr>
+<tr>
+    <td>Выгрузка</td>
+    <td>
+        с <input type="date" id="app_log_from" value="<?= date('Y-m-d', strtotime('-7 days')) ?>">
+        по <input type="date" id="app_log_to" value="<?= date('Y-m-d') ?>">
+        <select id="app_log_user"><option value="">Все сотрудники</option>
+            <?php foreach ($activeUsers as $uid => $uname): ?><option value="<?= (int)$uid ?>"><?= htmlspecialcharsbx($uname) ?></option><?php endforeach; ?>
+        </select>
+        <button type="button" class="adm-btn" onclick="location.href='<?= $APPLICATION->GetCurPage() ?>?mid=<?= urlencode($moduleId) ?>&lang=<?= LANGUAGE_ID ?>&<?= bitrix_sessid_get() ?>&app_log_export=Y&from='+document.getElementById('app_log_from').value+'&to='+document.getElementById('app_log_to').value+'&user='+document.getElementById('app_log_user').value">Скачать CSV</button>
     </td>
 </tr>
 
