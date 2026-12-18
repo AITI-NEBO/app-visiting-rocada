@@ -15,6 +15,7 @@
     <BottomNav v-if="showNav" />
     <InstallPrompt v-if="showNav" />
     <PullToRefresh v-if="showNav" />
+    <PushPrompt v-if="showNav && isAuthenticated" />
   </div>
 
   <OnboardingOverlay ref="onboarding" />
@@ -22,7 +23,10 @@
 
 <script setup>
 import { computed, ref, watch, onMounted, provide } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import PushPrompt from './components/PushPrompt.vue'
+import { useAuth } from './composables/useAuth'
+import { syncPush, listenPushClicks } from './composables/usePush'
 import BottomNav from './components/BottomNav.vue'
 import SidebarNav from './components/SidebarNav.vue'
 import InstallPrompt from './components/InstallPrompt.vue'
@@ -31,7 +35,13 @@ import OnboardingOverlay from './components/OnboardingOverlay.vue'
 import AppSplash from './components/AppSplash.vue'
 
 const route = useRoute()
+const router = useRouter()
+const { isAuthenticated } = useAuth()
 const showNav = computed(() => route.path !== '/login')
+
+// Push: переход по нажатию на уведомление и обновление регистрации после входа
+listenPushClicks(router)
+watch(isAuthenticated, ok => { if (ok) syncPush() }, { immediate: true })
 const hasSidebar = computed(() => showNav.value)
 const onboarding = ref(null)
 

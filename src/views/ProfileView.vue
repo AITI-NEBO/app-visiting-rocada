@@ -101,15 +101,23 @@
           Настройки
         </h3>
         <div class="settings-list">
-          <!-- <div class="setting-item">
-            <div class="setting-left">
-              <span class="material-symbols-rounded setting-icon">notifications</span>
-              <span class="setting-label">Уведомления</span>
+          <div v-if="pushState !== 'hidden'" class="setting-item setting-item-push">
+            <div class="setting-row">
+              <div class="setting-left">
+                <span class="material-symbols-rounded setting-icon">notifications</span>
+                <span class="setting-label">Уведомления</span>
+              </div>
+              <div
+                v-if="pushToggleable"
+                class="toggle"
+                :class="{ on: pushState === 'on', busy: pushState === 'busy' }"
+                @click="togglePush"
+              >
+                <div class="toggle-thumb"></div>
+              </div>
             </div>
-            <div class="toggle" :class="{ on: notifyOn }" @click="notifyOn = !notifyOn">
-              <div class="toggle-thumb"></div>
-            </div>
-          </div> -->
+            <p v-if="pushHint" class="setting-hint">{{ pushHint }}</p>
+          </div>
           <div class="setting-item">
             <div class="setting-left">
               <span class="material-symbols-rounded setting-icon">{{ isDarkTheme ? 'dark_mode' : 'light_mode' }}</span>
@@ -152,10 +160,28 @@ import { ref, computed, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
 import { useAuth } from '../composables/useAuth'
+import { pushState, pushError, enablePush, disablePush, pushLogout } from '../composables/usePush'
 
 const router = useRouter()
 const auth   = useAuth()
-const notifyOn = ref(true)
+
+// Push-уведомления в браузере
+const pushToggleable = computed(() => ['on', 'off', 'busy', 'error'].includes(pushState.value))
+const pushHint = computed(() => ({
+  on:          'Новые визиты и напоминания придут, даже когда приложение закрыто',
+  off:         'Включите, чтобы получать новые визиты и напоминания',
+  denied:      'Запрещены в настройках браузера. Разрешите уведомления для этого сайта (значок слева от адреса) и обновите страницу',
+  unsupported: 'Этот браузер не поддерживает уведомления. Откройте приложение в Chrome',
+  'ios-install': 'На iPhone уведомления работают, если добавить приложение на экран «Домой»: «Поделиться» → «На экран Домой», и открывать его оттуда',
+  busy:        'Подождите…',
+  error:       'Не получилось включить: ' + pushError.value,
+}[pushState.value] || ''))
+
+function togglePush() {
+  if (pushState.value === 'busy') return
+  if (pushState.value === 'on') disablePush()
+  else enablePush()
+}
 
 const { isDarkTheme, toggleTheme } = inject('theme')
 
@@ -198,7 +224,9 @@ function formatCurrency(val) {
   return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(val || 0)
 }
 
-function handleLogout() {
+async function handleLogout() {
+  // До выхода: этот браузер больше не получает уведомления сотрудника
+  await pushLogout()
   auth.logout()
   router.push('/login')
 }
@@ -358,6 +386,14 @@ function handleLogout() {
 }
 
 .toggle.on .toggle-thumb { transform: translateX(18px); }
+.toggle.busy { opacity: .5; pointer-events: none; }
+
+.setting-item-push { flex-direction: column; align-items: stretch; gap: 6px; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; min-height: 26px; }
+.setting-hint {
+  margin: 0; padding-left: calc(22px + var(--space-md));
+  font-size: var(--font-size-sm); color: var(--color-text-tertiary); line-height: 1.4;
+}
 
 .logout-btn {
   width: 100%; padding: var(--space-base); border-radius: var(--radius-lg);

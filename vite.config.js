@@ -18,6 +18,8 @@ export default defineConfig({
         globIgnores: ['**/*.ttf'],
         // API-запросы никогда не кешируем
         navigateFallbackDenylist: [/^\/b24api/, /^\/b24oauth/, /^\/b24rest/],
+        // Показ push-уведомлений и переход по нажатию (см. src/composables/usePush.js)
+        importScripts: ['push-sw.js'],
       },
       manifest: {
         name: 'RocadaMed — Выездные сотрудники',
