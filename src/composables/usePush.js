@@ -14,13 +14,15 @@ import { ref } from 'vue'
 import { useAuth } from './useAuth'
 
 const env = import.meta.env
+// Значения по умолчанию — веб-приложение в проекте test-app-rocada. Они не секретные
+// (всё равно видны в коде страницы); .env нужен, только если проект Firebase другой.
 const FIREBASE = {
-    apiKey: env.VITE_FIREBASE_API_KEY || '',
-    projectId: env.VITE_FIREBASE_PROJECT_ID || '',
-    messagingSenderId: env.VITE_FIREBASE_SENDER_ID || '',
-    appId: env.VITE_FIREBASE_APP_ID || '',
+    apiKey: env.VITE_FIREBASE_API_KEY || 'AIzaSyArGQ0349WOg_yRitqz3rLuNoeyMBn0wFw',
+    projectId: env.VITE_FIREBASE_PROJECT_ID || 'test-app-rocada',
+    messagingSenderId: env.VITE_FIREBASE_SENDER_ID || '9153281570',
+    appId: env.VITE_FIREBASE_APP_ID || '1:9153281570:web:f8735010fa574203bf547b',
 }
-const VAPID_KEY = env.VITE_FIREBASE_VAPID_KEY || ''
+const VAPID_KEY = env.VITE_FIREBASE_VAPID_KEY || 'BL-rioRKtqNe4p_NkLTiiOzqjQsZquFQ5x-6k8kMvioQIydNsyz1Fhn_GcoVVsRsqY9QCpcTjrvCjlni_gUrqC0'
 const API_BASE = env.VITE_API_BASE_URL || '/b24api'
 
 const STORAGE_TOKEN = 'rocadamed_web_push_token'
