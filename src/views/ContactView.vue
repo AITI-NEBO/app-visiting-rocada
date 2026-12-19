@@ -47,8 +47,8 @@
     </div>
 
     <div v-else-if="loading" class="page-content">
-      <div class="skeleton" style="height:230px;border-radius:28px"></div>
-      <div class="skeleton" style="height:120px;border-radius:24px;margin-top:14px"></div>
+      <div class="skeleton" style="height:230px;border-radius: 14px"></div>
+      <div class="skeleton" style="height:120px;border-radius: 14px;margin-top:14px"></div>
     </div>
 
     <div v-else-if="error" class="page-content">
@@ -100,13 +100,13 @@ onMounted(async () => {
 <style scoped>
 .ent-hero {
   background: var(--color-bg-card);
-  border-radius: 24px;
+  border-radius: 10px;
   padding: 17.5px 16px 14.5px;
   box-shadow: var(--shadow-sm);
   animation: fadeInUp 0.5s var(--ease-out) both;
 }
 .ent-avatar {
-  width: 56.5px; height: 56.5px; border-radius: 17px;
+  width: 56.5px; height: 56.5px; border-radius: 8px;
   display: grid; place-items: center; margin-bottom: 13px;
   font: 700 22px var(--font-display);
 }
@@ -118,7 +118,7 @@ onMounted(async () => {
 .ent-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin-top: 14.5px; }
 .ent-act {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 9.5px 4px; border-radius: 15.5px;
+  padding: 9.5px 4px; border-radius: 8px;
   background: var(--color-bg-secondary); color: var(--color-text-primary);
   font-size: 12.5px; font-weight: 600; text-decoration: none;
   transition: transform 0.15s ease, background 0.2s ease;
@@ -129,7 +129,7 @@ onMounted(async () => {
 }
 .ent-act:active { transform: scale(0.95); }
 .ent-info { margin-top: 0; }
-.lr-ico { width: 35px; height: 35px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+.lr-ico { width: 35px; height: 35px; border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; }
 .lr-ico .material-symbols-rounded { font-size: 18.5px; }
 .lr-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .lr-label { font-size: 12.5px; color: var(--color-text-secondary); }
@@ -138,7 +138,7 @@ onMounted(async () => {
 .ent-ini {
   width: 35px; height: 35px; border-radius: 50%; flex-shrink: 0;
   display: grid; place-items: center;
-  background: var(--lime); color: #131417; font: 700 14px var(--font-display);
+  background: var(--lime); color: var(--on-lime); font: 700 14px var(--font-display);
 }
 .section-head { margin: 6px 0 -6px; }
 .ent-company { text-decoration: none; }

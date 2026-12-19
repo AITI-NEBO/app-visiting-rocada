@@ -1,65 +1,67 @@
 /* ============================================
-   RocadaMed Design System — «Ink & Lime»
-   Светлая тема по умолчанию. Тёплый светлый фон,
-   белые карточки, чернильный (ink) акцент и лайм.
+   RocadaMed Design System — фирменные цвета Rocada
+   (палитра и скругления из дизайн-системы rocadabox.ru / rocada.ru).
+   Имена токенов прежние: --lime — это акцент (фирменный красный),
+   --ink — основной тёмный.
    ============================================ */
 
 :root {
   /* ── Brand ── */
-  --ink: #131417;
-  --ink-2: #2A2C32;
-  --ink-soft: #3A3D45;
-  --lime: #C9F24D;
-  --lime-strong: #B6E52E;
-  --lime-soft: #F1FBD2;
-  --lime-text: #4C6B00;
-  --brand-red: #C1121F;
-  --on-ink: #FFFFFF;      /* текст на чернильном фоне */
-  --hero-bg: #131417;     /* тёмные «геро»-карточки — тёмные в обеих темах */
+  --ink: #1E1E1E;
+  --ink-2: #2D2F33;
+  --ink-soft: #354052;    /* графит Rocada */
+  --lime: #F50000;        /* акцент: фирменный красный */
+  --lime-strong: #D60000; /* акцент при нажатии */
+  --lime-soft: #FFF0F0;
+  --lime-text: #D60000;
+  --on-lime: #FFFFFF;     /* текст на акценте */
+  --brand-red: #F50000;
+  --on-ink: #FFFFFF;      /* текст на тёмном фоне */
+  --hero-bg: #1E1E1E;     /* тёмные «геро»-карточки — тёмные в обеих темах */
 
   /* ── Pastel palette (категории, иконки) ── */
-  --sky: #2F6BFF;      --sky-soft: #E6EEFF;
-  --mint: #12A150;     --mint-soft: #E2F6EA;
-  --lilac: #7353F0;    --lilac-soft: #EEE9FF;
-  --peach: #EE7A1F;    --peach-soft: #FFEEDF;
-  --rose: #E5484D;     --rose-soft: #FFE8E8;
-  --slate: #64748B;    --slate-soft: #EEF1F5;
+  --sky: #0386FF;      --sky-soft: #F0F9FF;
+  --mint: #2FA83B;     --mint-soft: #F2FFF0;   /* успех: #40C94E, чуть темнее для текста */
+  --lilac: #354052;    --lilac-soft: #EEF0F4;  /* графит вместо фиолетового */
+  --peach: #E58A00;    --peach-soft: #FFF3DC;  /* #FFA203, темнее для текста */
+  --rose: #EB5757;     --rose-soft: #FFF0F0;
+  --slate: #8F8F8F;    --slate-soft: #F5F5F5;
 
   /* ── Legacy names (используются в компонентах) ── */
   --color-primary: var(--ink);
   --color-primary-light: var(--ink-soft);
   --color-primary-dark: #000;
-  --color-primary-glow: rgba(19, 20, 23, 0.18);
+  --color-primary-glow: rgba(30, 30, 30, 0.18);
   --color-accent: var(--lime-text);
   --color-accent-light: var(--lime);
-  --color-accent-dark: #3B5400;
-  --color-accent-glow: rgba(201, 242, 77, 0.45);
+  --color-accent-dark: #B00000;
+  --color-accent-glow: rgba(245, 0, 0, 0.3);
 
-  --color-success: #12A150;
-  --color-warning: #E8960C;
-  --color-danger: #E5484D;
-  --color-info: #2F6BFF;
-  --color-link: #2F6BFF;
+  --color-success: #40C94E;
+  --color-warning: #FFA203;
+  --color-danger: #EB5757;
+  --color-info: #0386FF;
+  --color-link: #0386FF;
 
   /* ── Surfaces ── */
-  --color-bg-primary: #F3F3EF;
+  --color-bg-primary: #F7F7F7;
   --color-bg-secondary: #FFFFFF;
   --color-bg-card: #FFFFFF;
-  --color-bg-card-hover: #F7F7F4;
-  --color-bg-elevated: #ECECE6;
-  --color-bg-input: #F4F4F0;
-  --color-bg-overlay: rgba(19, 20, 23, 0.42);
+  --color-bg-card-hover: #FAFAFA;
+  --color-bg-elevated: #EFEFF0;
+  --color-bg-input: #F7F7F7;
+  --color-bg-overlay: rgba(30, 30, 30, 0.42);
   --color-bg-glass: rgba(255, 255, 255, 0.78);
 
   /* ── Borders ── */
-  --color-border: rgba(19, 20, 23, 0.07);
-  --color-border-light: rgba(19, 20, 23, 0.12);
+  --color-border: #EFEFF0;
+  --color-border-light: #DDDDDF;
   --color-border-focus: var(--ink);
 
   /* ── Text ── */
-  --color-text-primary: #131417;
-  --color-text-secondary: #5D616B;
-  --color-text-tertiary: #9A9DA5;
+  --color-text-primary: #1E1E1E;
+  --color-text-secondary: #717378;
+  --color-text-tertiary: #8F8F8F;
   --color-text-inverse: #FFFFFF;
 
   /* ── Typography ── */
@@ -95,21 +97,22 @@
   --space-2xl: 2.5rem;
 
   /* ── Radius ── */
-  --radius-sm: 10px;
-  --radius-md: 12px;
-  --radius-lg: 17px;
-  --radius-xl: 22.5px;
-  --radius-2xl: 32px;
+  /* Rocadabox: метки 4, кнопки и поля 6, карточки 10, шторки и диалоги 14 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
   --radius-full: 9999px;
 
   /* ── Shadows (мягкие, тёплые) ── */
-  --shadow-sm: 0 1px 2px rgba(19, 20, 23, 0.04), 0 2px 8px rgba(19, 20, 23, 0.04);
-  --shadow-md: 0 6px 24px rgba(19, 20, 23, 0.07);
-  --shadow-lg: 0 14px 40px rgba(19, 20, 23, 0.12);
-  --shadow-xl: 0 24px 64px rgba(19, 20, 23, 0.18);
-  --shadow-dock: 0 10px 30px rgba(19, 20, 23, 0.14), 0 2px 6px rgba(19, 20, 23, 0.06);
-  --shadow-glow-primary: 0 8px 24px rgba(19, 20, 23, 0.25);
-  --shadow-glow-accent: 0 8px 24px rgba(160, 210, 20, 0.45);
+  --shadow-sm: 0 1px 2px rgba(30, 30, 30, 0.04), 0 2px 8px rgba(30, 30, 30, 0.04);
+  --shadow-md: 0 6px 24px rgba(30, 30, 30, 0.07);
+  --shadow-lg: 0 14px 40px rgba(30, 30, 30, 0.12);
+  --shadow-xl: 0 24px 64px rgba(30, 30, 30, 0.18);
+  --shadow-dock: 0 10px 30px rgba(30, 30, 30, 0.14), 0 2px 6px rgba(30, 30, 30, 0.06);
+  --shadow-glow-primary: 0 8px 24px rgba(30, 30, 30, 0.25);
+  --shadow-glow-accent: 0 8px 24px rgba(245, 0, 0, 0.3);
 
   /* ── Motion ── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -136,19 +139,20 @@
 
 /* ── Dark Theme ── */
 [data-theme="dark"] {
-  --ink: #F2F3EE;
-  --ink-2: #DADBD5;
-  --ink-soft: #C8C9C2;
-  --on-ink: #131417;
-  --hero-bg: #22242B;
-  --lime-soft: rgba(201, 242, 77, 0.14);
-  --lime-text: #C9F24D;
+  --ink: #F2F2F2;
+  --ink-2: #DADADA;
+  --ink-soft: #C7C9D9;
+  --on-ink: #1E1E1E;
+  --hero-bg: #26282C;
+  --lime-soft: rgba(245, 0, 0, 0.16);
+  --lime-text: #FF4D4D;
 
-  --sky-soft: rgba(47, 107, 255, 0.18);
-  --mint-soft: rgba(18, 161, 80, 0.18);
-  --lilac-soft: rgba(115, 83, 240, 0.2);
-  --peach-soft: rgba(238, 122, 31, 0.18);
-  --rose-soft: rgba(229, 72, 77, 0.18);
+  --sky-soft: rgba(3, 134, 255, 0.18);
+  --mint-soft: rgba(64, 201, 78, 0.18);
+  --lilac: #C7C9D9;
+  --lilac-soft: rgba(199, 201, 217, 0.14);
+  --peach-soft: rgba(255, 162, 3, 0.18);
+  --rose-soft: rgba(235, 87, 87, 0.18);
   --slate-soft: rgba(148, 163, 184, 0.16);
 
   --color-primary-glow: rgba(0, 0, 0, 0.4);
@@ -164,10 +168,10 @@
   --color-border: rgba(255, 255, 255, 0.07);
   --color-border-light: rgba(255, 255, 255, 0.12);
 
-  --color-text-primary: #F2F3EE;
-  --color-text-secondary: rgba(242, 243, 238, 0.68);
-  --color-text-tertiary: rgba(242, 243, 238, 0.42);
-  --color-text-inverse: #131417;
+  --color-text-primary: #F2F2F2;
+  --color-text-secondary: rgba(242, 242, 242, 0.68);
+  --color-text-tertiary: rgba(242, 242, 242, 0.42);
+  --color-text-inverse: #1E1E1E;
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);

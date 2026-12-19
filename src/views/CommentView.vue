@@ -179,7 +179,7 @@ function formatCreated(s) {
   padding: 13px 13px 9.5px;
   transition: border-color var(--transition-base), box-shadow var(--transition-base);
 }
-.composer.focused { border-color: var(--ink); box-shadow: 0 0 0 5px rgba(201, 242, 77, 0.45); }
+.composer.focused { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(245, 0, 0, 0.12); }
 .composer.sent { opacity: 0.7; }
 .composer textarea {
   width: 100%;
@@ -202,9 +202,9 @@ function formatCreated(s) {
   padding: 13px;
   border-radius: var(--radius-xl);
   background: var(--lime);
-  color: #131417;
+  color: var(--on-lime);
 }
-.success-icon { width: 38.5px; height: 38.5px; border-radius: 12px; background: #131417; color: var(--lime); display: flex; align-items: center; justify-content: center; animation: successBounce 600ms var(--ease-spring) both; }
+.success-icon { width: 38.5px; height: 38.5px; border-radius: 6px; background: #1E1E1E; color: var(--lime); display: flex; align-items: center; justify-content: center; animation: successBounce 600ms var(--ease-spring) both; }
 .success-title { font-weight: 700; font-size: 14.5px; }
 .success-text { font-size: 13px; opacity: 0.7; }
 .after-actions { display: flex; flex-direction: column; gap: 6px; margin-top: -8px; }
@@ -212,12 +212,12 @@ function formatCreated(s) {
 .history { display: flex; flex-direction: column; gap: 9.5px; }
 .h-item { display: flex; gap: 8px; align-items: flex-start; }
 .h-avatar {
-  width: 31.5px; height: 31.5px; border-radius: 10.5px; flex-shrink: 0;
+  width: 31.5px; height: 31.5px; border-radius: 6px; flex-shrink: 0;
   background: var(--sky-soft); color: var(--sky);
   font-family: var(--font-display); font-size: 11px; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
 }
-.h-bubble { flex: 1; min-width: 0; padding: 9.5px 11px; border-radius: 6px 17px 17px 17px; background: var(--color-bg-card); border: 1px solid var(--color-border); }
+.h-bubble { flex: 1; min-width: 0; padding: 9.5px 11px; border-radius: 4px 8px 8px 8px; background: var(--color-bg-card); border: 1px solid var(--color-border); }
 .h-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .h-author { font-size: 13px; font-weight: 700; }
 .h-date { font-size: 12px; color: var(--color-text-tertiary); white-space: nowrap; }

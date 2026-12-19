@@ -207,7 +207,7 @@ watch(activeTab, async (tab) => {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   padding: 5px;
-  border-radius: 17px;
+  border-radius: 8px;
   background: var(--color-bg-elevated);
   margin-top: -6px;
 }
@@ -217,9 +217,9 @@ watch(activeTab, async (tab) => {
   bottom: 5px;
   left: 5px;
   width: calc((100% - 10px) / 3);
-  border-radius: 13px;
+  border-radius: 6px;
   background: var(--ink);
-  box-shadow: 0 6px 16px rgba(19, 20, 23, 0.2);
+  box-shadow: 0 6px 16px rgba(30, 30, 30, 0.2);
   transform: translateX(calc(var(--idx) * 100%));
   transition: transform 420ms var(--ease-spring);
 }
@@ -241,7 +241,7 @@ watch(activeTab, async (tab) => {
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 10px;
+  border-radius: 6px;
   font-size: 11px;
   font-weight: 700;
   display: inline-flex;
@@ -251,7 +251,7 @@ watch(activeTab, async (tab) => {
   color: var(--color-text-primary);
   transition: background 250ms, color 250ms;
 }
-.seg-btn.active .seg-count { background: var(--lime); color: #131417; }
+.seg-btn.active .seg-count { background: var(--lime); color: var(--on-lime); }
 
 /* Search */
 .search {
@@ -260,7 +260,7 @@ watch(activeTab, async (tab) => {
   gap: 8px;
   height: 44px;
   padding: 0 8px 0 13px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);

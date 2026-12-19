@@ -145,7 +145,7 @@ onMounted(async () => {
   color: var(--color-text-tertiary);
   transition: all 400ms var(--ease-spring);
 }
-.stp.active .stp-dot { background: var(--lime); border-color: var(--lime); color: #131417; transform: scale(1.06); box-shadow: 0 6px 16px rgba(170, 220, 30, 0.4); }
+.stp.active .stp-dot { background: var(--lime); border-color: var(--lime); color: var(--on-lime); transform: scale(1.06); box-shadow: 0 6px 16px rgba(245, 0, 0, 0.25); }
 .stp.done .stp-dot { background: var(--ink); border-color: var(--ink); color: var(--lime); transform: none; box-shadow: none; }
 .stp-dot .material-symbols-rounded { font-size: 18.5px; font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 24; }
 .stp-label { font-size: 12px; font-weight: 600; color: var(--color-text-tertiary); }

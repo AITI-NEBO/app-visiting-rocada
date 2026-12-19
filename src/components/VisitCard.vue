@@ -113,9 +113,9 @@ function truncate(str, len) {
   color: var(--color-text-secondary);
   background: var(--color-bg-primary);
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
 }
-.vc-rel.now { background: var(--lime); color: #131417; }
+.vc-rel.now { background: var(--lime); color: var(--on-lime); }
 
 .vc-title {
   font-size: 14.5px;
@@ -147,7 +147,7 @@ function truncate(str, len) {
   max-width: 100%;
   height: 23px;
   padding: 0 9px;
-  border-radius: 9px;
+  border-radius: 6px;
   background: var(--color-bg-primary);
   font-size: 12px;
   font-weight: 500;
@@ -157,7 +157,7 @@ function truncate(str, len) {
   text-overflow: ellipsis;
 }
 .vc-tag .material-symbols-rounded { font-size: 14.5px; }
-.vc-tag-money { background: var(--lime-soft); color: var(--lime-text); font-weight: 700; }
+.vc-tag-money { background: var(--mint-soft); color: var(--mint); font-weight: 700; }
 .vc-tag-comment { font-style: italic; }
 
 .vc-go {

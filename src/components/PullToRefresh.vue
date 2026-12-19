@@ -143,8 +143,8 @@ onBeforeUnmount(() => {
 }
 .ptr .material-symbols-rounded { font-size: 20px; transition: color 0.2s ease; }
 .ptr-active { opacity: 1; }
-.ptr-ready { background: var(--lime); color: #131417; }
-.ptr-ready .material-symbols-rounded { color: #131417; }
+.ptr-ready { background: var(--lime); color: var(--on-lime); }
+.ptr-ready .material-symbols-rounded { color: var(--on-lime); }
 .spin { animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>

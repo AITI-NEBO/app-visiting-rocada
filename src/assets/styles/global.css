@@ -74,7 +74,7 @@ ol {
     list-style: none;
 }
 
-::selection { background: var(--lime); color: #131417; }
+::selection { background: var(--lime); color: var(--on-lime); }
 
 /* ── Scrollbar ── */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -264,7 +264,7 @@ html:not(.fonts-icons-ready) .material-symbols-rounded {
     height: 229px;
     right: -90px;
     top: -110px;
-    background: radial-gradient(circle, rgba(201, 242, 77, 0.38), transparent 65%);
+    background: radial-gradient(circle, rgba(245, 0, 0, 0.38), transparent 65%);
     z-index: -1;
 }
 .hero-card::after {
@@ -282,7 +282,7 @@ html:not(.fonts-icons-ready) .material-symbols-rounded {
 .tile {
     width: 37px;
     height: 37px;
-    border-radius: 12px;
+    border-radius: 6px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -295,7 +295,7 @@ html:not(.fonts-icons-ready) .material-symbols-rounded {
 .tile-peach { background: var(--peach-soft); color: var(--peach); }
 .tile-rose  { background: var(--rose-soft);  color: var(--rose); }
 .tile-slate { background: var(--slate-soft); color: var(--slate); }
-.tile-lime  { background: var(--lime);       color: #131417; }
+.tile-lime  { background: var(--lime);       color: var(--on-lime); }
 .tile-ink   { background: var(--ink);        color: var(--on-ink); }
 
 /* ============================================
@@ -305,7 +305,7 @@ html:not(.fonts-icons-ready) .material-symbols-rounded {
     --btn-h: 47.5px;
     height: var(--btn-h);
     padding: 0 17.5px;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-md);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -328,9 +328,9 @@ html:not(.fonts-icons-ready) .material-symbols-rounded {
 .btn-sm { --btn-h: 35px; padding: 0 13px; font-size: 13px; gap: 6px; }
 .btn-sm .material-symbols-rounded { font-size: 16.5px; }
 
-.btn-ink { background: var(--ink); color: var(--on-ink); box-shadow: 0 8px 20px rgba(19, 20, 23, 0.18); }
-.btn-lime { background: var(--lime); color: #131417; box-shadow: 0 8px 22px rgba(170, 220, 30, 0.38); }
-.btn-lime:hover { background: var(--lime-strong); }
+.btn-ink { background: var(--ink); color: var(--on-ink); box-shadow: 0 8px 20px rgba(30, 30, 30, 0.18); }
+.btn-lime { background: var(--lime); color: var(--on-lime); box-shadow: 0 8px 22px rgba(245, 0, 0, 0.25); }
+.btn-lime:hover { background: var(--lime-strong); color: var(--on-lime) }
 .btn-soft { background: var(--color-bg-card); color: var(--color-text-primary); border: 1px solid var(--color-border-light); }
 .btn-ghost { background: transparent; color: var(--color-text-secondary); }
 .btn-danger-soft { background: var(--rose-soft); color: var(--rose); }
@@ -338,7 +338,7 @@ html:not(.fonts-icons-ready) .material-symbols-rounded {
 .icon-btn {
     width: 38.5px;
     height: 38.5px;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-md);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -351,7 +351,7 @@ html:not(.fonts-icons-ready) .material-symbols-rounded {
 }
 .icon-btn:active { transform: scale(0.92); }
 .icon-btn.ink { background: var(--ink); color: var(--on-ink); border-color: transparent; }
-.icon-btn.lime { background: var(--lime); color: #131417; border-color: transparent; }
+.icon-btn.lime { background: var(--lime); color: var(--on-lime); border-color: transparent; }
 
 /* ============================================
    Chips, badges, status
@@ -359,7 +359,7 @@ html:not(.fonts-icons-ready) .material-symbols-rounded {
 .chip {
     height: 30px;
     padding: 0 11px;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-md);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -374,7 +374,7 @@ html:not(.fonts-icons-ready) .material-symbols-rounded {
 }
 .chip .material-symbols-rounded { font-size: 15.5px; }
 .chip.active { background: var(--ink); color: var(--on-ink); border-color: transparent; }
-.chip.lime { background: var(--lime); color: #131417; border-color: transparent; }
+.chip.lime { background: var(--lime); color: var(--on-lime); border-color: transparent; }
 
 .status-pill {
     display: inline-flex;
@@ -382,7 +382,7 @@ html:not(.fonts-icons-ready) .material-symbols-rounded {
     gap: 6px;
     height: 23px;
     padding: 0 8px;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-sm);
     font-size: 11.5px;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -486,7 +486,7 @@ button.list-row { width: 100%; text-align: left; font: inherit; }
 .select:focus {
     background: var(--color-bg-card);
     border-color: var(--ink);
-    box-shadow: 0 0 0 4px rgba(201, 242, 77, 0.45);
+    box-shadow: 0 0 0 4px rgba(245, 0, 0, 0.12);
 }
 .input::placeholder,
 .textarea::placeholder { color: var(--color-text-tertiary); }
@@ -543,7 +543,7 @@ button.list-row { width: 100%; text-align: left; font: inherit; }
 .empty-art {
     width: 84.5px;
     height: 84.5px;
-    border-radius: 27.5px;
+    border-radius: 14px;
     background: var(--color-bg-card);
     border: 1px solid var(--color-border);
     box-shadow: var(--shadow-md);
@@ -569,8 +569,8 @@ button.list-row { width: 100%; text-align: left; font: inherit; }
     gap: 8px;
     max-width: calc(100vw - 32px);
     padding: 9.5px 14.5px;
-    border-radius: var(--radius-full);
-    background: #131417;
+    border-radius: var(--radius-lg);
+    background: #1E1E1E;
     color: #fff;
     font-size: 13.5px;
     font-weight: 500;
@@ -601,12 +601,12 @@ button.list-row { width: 100%; text-align: left; font: inherit; }
     display: flex;
     flex-direction: column;
     background: var(--color-bg-card);
-    border-radius: 26px 26px 0 0;
+    border-radius: 10px 10px 0 0;
     box-shadow: var(--shadow-xl);
     padding-bottom: var(--safe-area-bottom);
 }
 @media (min-width: 768px) {
-    .sheet-panel { left: 50%; right: auto; width: 422.5px; transform: translateX(-50%); bottom: 24px; border-radius: 26px; }
+    .sheet-panel { left: 50%; right: auto; width: 422.5px; transform: translateX(-50%); bottom: 24px; border-radius: 10px; }
 }
 .sheet-grip { display: flex; justify-content: center; padding: 8px 0 6px; cursor: pointer; }
 .sheet-grip span { width: 35px; height: 5px; border-radius: 3px; background: var(--color-border-light); }

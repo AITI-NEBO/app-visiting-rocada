@@ -72,7 +72,7 @@
         <div class="done-badge">
           <span class="material-symbols-rounded">check</span>
           <span class="confetti" aria-hidden="true">
-            <i v-for="n in 14" :key="n" :style="{ '--r': (n * 360 / 14) + 'deg', '--c': ['#C9F24D', '#131417', '#7353F0', '#2F6BFF', '#EE7A1F'][n % 5] }"></i>
+            <i v-for="n in 14" :key="n" :style="{ '--r': (n * 360 / 14) + 'deg', '--c': ['#F50000', '#1E1E1E', '#354052', '#0386FF', '#FFA203'][n % 5] }"></i>
           </span>
         </div>
         <h3 class="done-title">Визит завершён!</h3>
@@ -251,7 +251,7 @@ async function submit() {
 .block-title .opt { font-family: var(--font-family); font-size: 12px; font-weight: 500; color: var(--color-text-tertiary); }
 .block-title .req { font-family: var(--font-family); font-size: 12px; font-weight: 600; color: var(--rose); }
 .block-num {
-  width: 21px; height: 21px; border-radius: 8px;
+  width: 21px; height: 21px; border-radius: 4px;
   background: var(--ink); color: var(--on-ink);
   font-size: 12px; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center;
@@ -268,7 +268,7 @@ async function submit() {
   width: 100%;
   min-height: 51px;
   padding: 9.5px 11px;
-  border-radius: 15.5px;
+  border-radius: 8px;
   background: var(--color-bg-primary);
   border: 2px solid transparent;
   text-align: left;
@@ -293,29 +293,29 @@ async function submit() {
 .success-badge {
   display: inline-flex; align-items: center; gap: 4px;
   font-size: 11px; font-weight: 700;
-  padding: 4px 8px; border-radius: 999px;
-  background: var(--lime-soft); color: var(--lime-text);
+  padding: 4px 8px; border-radius: 4px;
+  background: var(--mint-soft); color: var(--mint);
 }
 .success-badge .material-symbols-rounded { font-size: 13.5px; }
 .section-hint { font-size: 13px; color: var(--color-text-tertiary); }
 
 .success-hint {
   display: flex; align-items: center; gap: 8px;
-  padding: 9.5px 11px; border-radius: 14px;
-  background: var(--lime-soft); color: var(--lime-text);
+  padding: 9.5px 11px; border-radius: 8px;
+  background: var(--mint-soft); color: var(--mint);
   font-size: 13px; font-weight: 600;
 }
 
 
 
 .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.photo-thumb { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--color-bg-elevated); }
+.photo-thumb { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--color-bg-elevated); }
 .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.photo-label { position: absolute; left: 6px; bottom: 6px; right: 6px; font-size: 10px; font-weight: 600; color: #fff; background: rgba(0,0,0,0.55); padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.photo-remove { position: absolute; top: 6px; right: 6px; width: 23px; height: 23px; border-radius: 50%; background: rgba(19,20,23,0.7); color: #fff; display: flex; align-items: center; justify-content: center; }
+.photo-label { position: absolute; left: 6px; bottom: 6px; right: 6px; font-size: 10px; font-weight: 600; color: #fff; background: rgba(0,0,0,0.55); padding: 2px 6px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.photo-remove { position: absolute; top: 6px; right: 6px; width: 23px; height: 23px; border-radius: 50%; background: rgba(30, 30, 30,0.7); color: #fff; display: flex; align-items: center; justify-content: center; }
 .photo-remove .material-symbols-rounded { font-size: 14.5px; }
 .photo-add {
-  aspect-ratio: 1; border-radius: 14px;
+  aspect-ratio: 1; border-radius: 8px;
   border: 2px dashed var(--color-border-light);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-align: center; padding: 6px;
@@ -332,14 +332,14 @@ async function submit() {
 .done-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 16px 0 4px; }
 .done-badge {
   position: relative;
-  width: 98.5px; height: 98.5px; border-radius: 32.5px;
-  background: var(--lime);
+  width: 98.5px; height: 98.5px; border-radius: 14px;
+  background: #40C94E;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 18px 40px rgba(160, 210, 20, 0.45);
+  box-shadow: 0 18px 40px rgba(64, 201, 78, 0.4);
   animation: successBounce 700ms var(--ease-spring) both;
-  margin-bottom: 8px;
+  margin-bottom: 8px; color: var(--on-lime)
 }
-.done-badge .material-symbols-rounded { font-size: 48.5px; color: #131417; font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 48; }
+.done-badge .material-symbols-rounded { font-size: 48.5px; color: #fff; font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 48; }
 .confetti { position: absolute; inset: 0; pointer-events: none; }
 .confetti i {
   position: absolute; left: 50%; top: 50%;

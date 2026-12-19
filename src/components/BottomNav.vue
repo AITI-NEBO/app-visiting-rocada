@@ -65,7 +65,7 @@ function isActive(item) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-radius: 24px;
+  border-radius: 10px;
   background: var(--color-bg-glass);
   backdrop-filter: saturate(1.8) blur(22px);
   -webkit-backdrop-filter: saturate(1.8) blur(22px);
@@ -91,7 +91,7 @@ function isActive(item) {
   position: relative;
   width: 40.5px;
   height: 28px;
-  border-radius: 14px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -119,10 +119,10 @@ function isActive(item) {
 .dock-item.center .dock-icon {
   width: 47.5px;
   height: 47.5px;
-  border-radius: 17px;
+  border-radius: 8px;
   background: var(--lime);
-  color: #131417;
-  box-shadow: 0 8px 20px rgba(160, 210, 20, 0.45);
+  color: var(--on-lime);
+  box-shadow: 0 8px 20px rgba(245, 0, 0, 0.3);
   transform: translateY(-4px) rotate(0deg);
 }
 .dock-item.center .dock-icon .material-symbols-rounded { font-size: 23.5px; font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24; }
@@ -136,7 +136,7 @@ function isActive(item) {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: 6px;
   background: var(--brand-red);
   color: #fff;
   font-size: 10px;

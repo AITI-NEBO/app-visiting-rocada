@@ -70,7 +70,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 }
 .app-header.scrolled {
   border-bottom-color: var(--color-border);
-  box-shadow: 0 6px 20px rgba(19, 20, 23, 0.04);
+  box-shadow: 0 6px 20px rgba(30, 30, 30, 0.04);
 }
 
 @media (min-width: 768px) {
@@ -97,7 +97,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 .logo-img {
   width: 33.5px;
   height: 33.5px;
-  border-radius: 10.5px;
+  border-radius: 6px;
   object-fit: cover;
   box-shadow: 0 4px 12px rgba(193, 18, 31, 0.25);
 }
@@ -138,7 +138,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  box-shadow: inset 0 0 0 2px rgba(19, 20, 23, 0.06);
+  box-shadow: inset 0 0 0 2px rgba(30, 30, 30, 0.06); color: var(--on-lime)
 }
 
 @media (min-width: 768px) {
@@ -149,7 +149,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 700;
-  color: #131417;
+  color: var(--on-lime);
 }
 
 .avatar-status {

@@ -4,8 +4,8 @@
 
     <div class="page-content">
       <div v-if="loading" class="info-loading">
-        <div class="skeleton" style="height: 90px; border-radius: 26px"></div>
-        <div class="skeleton" style="height: 260px; border-radius: 26px"></div>
+        <div class="skeleton" style="height: 90px; border-radius: 14px"></div>
+        <div class="skeleton" style="height: 260px; border-radius: 14px"></div>
       </div>
 
       <div v-else-if="errorMsg" class="banner banner-error">
@@ -463,8 +463,8 @@ function finish() {
 .ih-title { font-size: 17.5px; line-height: 1.25; font-weight: 600; margin-top: 8px; color: #fff; }
 .ih-progress { display: flex; align-items: center; gap: 9.5px; margin-top: 13px; }
 .ih-bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
-.ih-bar span { display: block; height: 100%; background: var(--lime); border-radius: 4px; transition: width 600ms var(--ease-out); }
-.ih-count { font-size: 14.5px; font-weight: 600; color: var(--lime); }
+.ih-bar span { display: block; height: 100%; background: #40C94E; border-radius: 4px; transition: width 600ms var(--ease-out); }
+.ih-count { font-size: 14.5px; font-weight: 600; color: #40C94E; }
 
 .povod-form { display: flex; flex-direction: column; gap: 11px; }
 .povod-card {
@@ -478,19 +478,19 @@ function finish() {
   box-shadow: var(--shadow-sm);
   transition: border-color 300ms;
 }
-.povod-card.filled { border-color: var(--lime-strong); }
+.povod-card.filled { border-color: #40C94E; }
 .povod-head { display: flex; align-items: flex-start; gap: 9.5px; }
 .povod-idx {
-  width: 28px; height: 28px; border-radius: 11px; flex-shrink: 0;
+  width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   background: var(--ink); color: var(--on-ink); font-size: 13.5px; font-weight: 700;
 }
 .povod-name { flex: 1; font-size: 14.5px; font-weight: 700; line-height: 1.3; padding-top: 4px; }
-.povod-done { color: var(--lime-text); font-size: 22px; opacity: 0; transform: scale(0.4); transition: all 400ms var(--ease-spring); }
+.povod-done { color: var(--mint); font-size: 22px; opacity: 0; transform: scale(0.4); transition: all 400ms var(--ease-spring); }
 .povod-card.filled .povod-done { opacity: 1; transform: scale(1); }
 
 .povod-products { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
-.prod-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; padding: 5px 8px; border-radius: 999px; background: var(--peach-soft); color: var(--peach); }
+.prod-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; padding: 5px 8px; border-radius: 6px; background: var(--peach-soft); color: var(--peach); }
 .prod-chip .material-symbols-rounded { font-size: 14.5px; }
 
 .field-label .hint { font-weight: 500; color: var(--color-text-tertiary); font-size: 12px; }
@@ -507,7 +507,7 @@ function finish() {
 .st-btn {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 37px; padding: 8px 11px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--color-bg-primary);
   border: 2px solid transparent;
   font-size: 13.5px; font-weight: 600; color: var(--color-text-primary);
@@ -518,15 +518,15 @@ function finish() {
 .st-btn.selected { background: var(--gs); border-color: var(--g); color: var(--g); }
 .st-req { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.6; }
 
-.dyn-fields { display: flex; flex-direction: column; gap: 11px; padding: 11px; border-radius: 15.5px; background: var(--color-bg-primary); }
+.dyn-fields { display: flex; flex-direction: column; gap: 11px; padding: 11px; border-radius: 8px; background: var(--color-bg-primary); }
 .dyn-fields .input, .dyn-fields .select { background: var(--color-bg-card); }
 .pay-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.voice-card { display: flex; align-items: center; gap: 9.5px; padding: 11px 13px; border-radius: 17px; border: 1.5px dashed var(--color-border-light); opacity: 0.8; }
+.voice-card { display: flex; align-items: center; gap: 9.5px; padding: 11px 13px; border-radius: 8px; border: 1.5px dashed var(--color-border-light); opacity: 0.8; }
 .voice-text { flex: 1; }
 .voice-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .voice-desc { font-size: 12.5px; color: var(--color-text-tertiary); }
-.dev-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: var(--lilac-soft); color: var(--lilac); }
+.dev-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 3px 7px; border-radius: 4px; background: var(--lilac-soft); color: var(--lilac); }
 
 .form-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 </style>

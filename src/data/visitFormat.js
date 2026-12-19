@@ -34,12 +34,12 @@ export function initials(name = '') {
 
 // ── Стадии → тон ────────────────────────────────────────────────────────────
 const TONES = {
-  success: { color: '#12A150', bg: 'var(--mint-soft)', fg: 'var(--mint)', icon: 'check_circle' },
-  fail:    { color: '#E5484D', bg: 'var(--rose-soft)', fg: 'var(--rose)', icon: 'cancel' },
-  today:   { color: '#7353F0', bg: 'var(--lilac-soft)', fg: 'var(--lilac)', icon: 'today' },
-  tomorrow:{ color: '#2F6BFF', bg: 'var(--sky-soft)', fg: 'var(--sky)', icon: 'event' },
-  new:     { color: '#64748B', bg: 'var(--slate-soft)', fg: 'var(--slate)', icon: 'fiber_new' },
-  other:   { color: '#EE7A1F', bg: 'var(--peach-soft)', fg: 'var(--peach)', icon: 'pending' },
+  success: { color: '#40C94E', bg: 'var(--mint-soft)', fg: 'var(--mint)', icon: 'check_circle' },
+  fail:    { color: '#EB5757', bg: 'var(--rose-soft)', fg: 'var(--rose)', icon: 'cancel' },
+  today:   { color: '#354052', bg: 'var(--lilac-soft)', fg: 'var(--lilac)', icon: 'today' },
+  tomorrow:{ color: '#0386FF', bg: 'var(--sky-soft)', fg: 'var(--sky)', icon: 'event' },
+  new:     { color: '#8F8F8F', bg: 'var(--slate-soft)', fg: 'var(--slate)', icon: 'fiber_new' },
+  other:   { color: '#FFA203', bg: 'var(--peach-soft)', fg: 'var(--peach)', icon: 'pending' },
 }
 
 export function stageKind(stageId = '', stageName = '') {

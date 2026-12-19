@@ -414,7 +414,7 @@ onBeforeUnmount(() => {
 
 .vp-preview {
   position: relative;
-  border-radius: 17px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--color-bg-elevated);
   animation: scaleIn 360ms var(--ease-out) both;
@@ -423,14 +423,14 @@ onBeforeUnmount(() => {
 .vp-remove {
   position: absolute; top: 10px; right: 10px;
   width: 31.5px; height: 31.5px; border-radius: 50%;
-  background: rgba(19, 20, 23, 0.72); color: #fff;
+  background: rgba(30, 30, 30, 0.72); color: #fff;
   display: flex; align-items: center; justify-content: center;
   backdrop-filter: blur(6px);
 }
 
 .vp-reading {
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  height: 105.5px; border-radius: 17px;
+  height: 105.5px; border-radius: 8px;
   background: var(--color-bg-primary); color: var(--color-text-secondary); font-size: 13.5px;
 }
 
@@ -438,7 +438,7 @@ onBeforeUnmount(() => {
 .vp-buttons-single { grid-template-columns: 1fr; }
 .vp-btn {
   height: 98.5px;
-  border-radius: 17px;
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -465,7 +465,7 @@ onBeforeUnmount(() => {
 .vp-meta { display: flex; flex-direction: column; gap: 8px; }
 .vp-meta-row {
   display: flex; align-items: flex-start; gap: 8px;
-  padding: 8px 9.5px; border-radius: 12px;
+  padding: 8px 9.5px; border-radius: 6px;
   font-size: 13px; font-weight: 500; line-height: 1.4;
 }
 .vp-meta-row .material-symbols-rounded { font-size: 16.5px; }
@@ -474,7 +474,7 @@ onBeforeUnmount(() => {
 .vp-meta-row span:last-child { color: var(--color-text-primary); }
 
 .vp-retry {
-  height: 40.5px; border-radius: 999px;
+  height: 40.5px; border-radius: 6px;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   background: var(--color-bg-card); border: 1px solid var(--color-border-light);
   font-size: 13.5px; font-weight: 600; color: var(--color-text-primary);

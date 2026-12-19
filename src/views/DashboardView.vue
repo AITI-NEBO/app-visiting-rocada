@@ -88,7 +88,7 @@
       <!-- Skeleton while first load -->
       <section v-else-if="loading" class="next-skeleton">
         <div class="skeleton" style="height: 18px; width: 40%; margin-bottom: 14px"></div>
-        <div class="skeleton" style="height: 190px; border-radius: 28px"></div>
+        <div class="skeleton" style="height: 190px; border-radius: 14px"></div>
       </section>
 
       <!-- All done -->
@@ -270,8 +270,8 @@ const restOfDay = computed(() => sortedToday.value.filter(v => v.id !== nextVisi
 .ring { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dasharray 1.2s var(--ease-out), stroke-dashoffset 1.2s var(--ease-out); }
 .ring-track { stroke: rgba(255, 255, 255, 0.1); }
-.ring-done { stroke: var(--lime); filter: drop-shadow(0 0 6px rgba(201, 242, 77, 0.6)); }
-.ring-fail { stroke: #FF6B6F; }
+.ring-done { stroke: #40C94E; filter: drop-shadow(0 0 6px rgba(64, 201, 78, 0.55)); }
+.ring-fail { stroke: #FF6B6B; }
 .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .ring-pct { font-size: 18px; font-weight: 600; color: #fff; }
 .ring-sub { font-size: 11px; color: rgba(255, 255, 255, 0.5); margin-top: 2px; }
@@ -285,12 +285,12 @@ const restOfDay = computed(() => sortedToday.value.filter(v => v.id !== nextVisi
 .day-chips { display: flex; gap: 6px; margin-top: 9.5px; flex-wrap: wrap; }
 .day-chip {
   display: inline-flex; align-items: center; gap: 3px;
-  height: 23px; padding: 0 9px 0 6px; border-radius: 999px;
+  height: 23px; padding: 0 9px 0 6px; border-radius: 6px;
   font-size: 12px; font-weight: 700;
   background: rgba(255, 255, 255, 0.08); color: #fff;
 }
 .day-chip .material-symbols-rounded { font-size: 14.5px; }
-.day-chip.ok .material-symbols-rounded { color: var(--lime); }
+.day-chip.ok .material-symbols-rounded { color: #40C94E; }
 .day-chip.bad .material-symbols-rounded { color: #FF8A8D; }
 .day-chip.left .material-symbols-rounded { color: rgba(255, 255, 255, 0.6); }
 
@@ -301,8 +301,8 @@ const restOfDay = computed(() => sortedToday.value.filter(v => v.id !== nextVisi
   padding: 16px;
   border-radius: var(--radius-2xl);
   background: var(--lime);
-  color: #131417;
-  box-shadow: 0 16px 36px rgba(160, 210, 20, 0.35);
+  color: var(--on-lime);
+  box-shadow: 0 14px 30px rgba(245, 0, 0, 0.25);
   isolation: isolate;
 }
 .next-card::after {
@@ -322,17 +322,17 @@ const restOfDay = computed(() => sortedToday.value.filter(v => v.id !== nextVisi
 .next-day { font-size: 13px; font-weight: 600; opacity: 0.6; }
 .next-rel {
   display: inline-flex; align-items: center; gap: 6px;
-  height: 26.5px; padding: 0 9.5px; border-radius: 999px;
-  background: #131417; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap;
+  height: 26.5px; padding: 0 9.5px; border-radius: 6px;
+  background: #1E1E1E; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap;
 }
-.pulse-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
-.pulse-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--lime); animation: ping 1.6s ease-out infinite; }
+.pulse-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #40C94E; }
+.pulse-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #40C94E; animation: ping 1.6s ease-out infinite; }
 .next-name { font-size: 17.5px; font-weight: 700; line-height: 1.25; margin-top: 13px; letter-spacing: -0.015em; }
 .next-addr { display: flex; gap: 6px; font-size: 13.5px; margin-top: 8px; opacity: 0.72; line-height: 1.4; }
 .next-addr .material-symbols-rounded { font-size: 16.5px; }
 .next-actions { display: flex; gap: 8px; margin-top: 14.5px; }
-.next-open { flex: 1; --btn-h: 42px; background: #131417; color: #fff; }
-.next-route { width: 42px; height: 42px; background: rgba(255, 255, 255, 0.55); border-color: transparent; color: #131417; }
+.next-open { flex: 1; --btn-h: 42px; background: #1E1E1E; color: #fff; }
+.next-route { width: 42px; height: 42px; background: rgba(255, 255, 255, 0.55); border-color: transparent; color: #1E1E1E; }
 
 .all-done {
   display: flex; align-items: center; gap: 11px;
@@ -383,9 +383,9 @@ const restOfDay = computed(() => sortedToday.value.filter(v => v.id !== nextVisi
 .b-map .bento-hint { color: rgba(255, 255, 255, 0.55); }
 .b-map-text { display: flex; flex-direction: column; gap: 2px; flex: 1; position: relative; z-index: 1; }
 .b-map-go { position: relative; z-index: 1; }
-.b-map-art { position: absolute; inset: 0; color: rgba(201, 242, 77, 0.55); background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; }
+.b-map-art { position: absolute; inset: 0; color: rgba(245, 0, 0, 0.55); background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; }
 .b-map-art svg { position: absolute; inset: 10px 0 30px; width: 100%; height: 60%; }
-.pin { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 5px rgba(201, 242, 77, 0.2); }
+.pin { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 5px rgba(245, 0, 0, 0.2); color: var(--on-lime) }
 .pin.p1 { left: 8%; top: 58%; }
 .pin.p2 { left: 58%; top: 30%; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,0.15); }
 .pin.p3 { right: 6%; top: 42%; }

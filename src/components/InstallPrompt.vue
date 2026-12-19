@@ -68,21 +68,21 @@ onBeforeUnmount(() => {
   z-index: var(--z-toast);
   display: flex; align-items: center; gap: 9.5px;
   padding: 9.5px 8px 9.5px 9.5px;
-  border-radius: 20.5px;
-  background: #131417; color: #fff;
+  border-radius: 10px;
+  background: #1E1E1E; color: #fff;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
   max-width: 520px; margin: 0 auto;
 }
 @media (min-width: 1024px) { .install-prompt { bottom: 24px; left: calc(var(--sidebar-width) + 24px); } }
-.install-logo { width: 40.5px; height: 40.5px; border-radius: 12px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 3px #C9F24D; }
+.install-logo { width: 40.5px; height: 40.5px; border-radius: 6px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 3px #F50000; }
 .install-text { flex: 1; min-width: 0; }
 .install-title { font: 700 15px var(--font-family); }
 .install-desc { font-size: 12.5px; color: rgba(255, 255, 255, 0.6); margin-top: 2px; line-height: 1.35; }
 .install-btn {
   flex-shrink: 0; border: 0; cursor: pointer;
-  background: #C9F24D; color: #131417;
+  background: #F50000; color: var(--on-lime);
   font: 700 14px var(--font-family);
-  height: 35px; padding: 0 13px; border-radius: 85px;
+  height: 35px; padding: 0 13px; border-radius: 14px;
   transition: transform 0.15s ease;
 }
 .install-btn:active { transform: scale(0.95); }

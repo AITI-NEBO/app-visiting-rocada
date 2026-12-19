@@ -128,7 +128,7 @@ async function handleDemo() {
 .login-grid {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(19, 20, 23, 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(30, 30, 30, 0.09) 1px, transparent 1px);
   background-size: 18px 18px;
   mask-image: radial-gradient(ellipse at 70% 25%, #000 10%, transparent 65%);
   -webkit-mask-image: radial-gradient(ellipse at 70% 25%, #000 10%, transparent 65%);
@@ -136,7 +136,7 @@ async function handleDemo() {
 }
 
 .login-top { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.login-logo { width: 38.5px; height: 38.5px; border-radius: 12px; object-fit: cover; box-shadow: 0 8px 20px rgba(193, 18, 31, 0.28); }
+.login-logo { width: 38.5px; height: 38.5px; border-radius: 6px; object-fit: cover; box-shadow: 0 8px 20px rgba(193, 18, 31, 0.28); }
 .login-brand { font-family: var(--font-display); font-weight: 700; font-size: 15.5px; letter-spacing: -0.02em; }
 .login-tag { font-size: 12px; color: var(--color-text-tertiary); width: 100%; margin-left: 43px; margin-top: -8px; }
 
@@ -147,7 +147,7 @@ async function handleDemo() {
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-lg);
-  border-radius: 19px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -158,19 +158,19 @@ async function handleDemo() {
 .fc-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }
 .fc-line { height: 7px; border-radius: 4px; background: var(--color-bg-elevated); }
 .fc-line.w80 { width: 80%; } .fc-line.w60 { width: 55%; }
-.fc-pill { font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: var(--lilac-soft); color: var(--lilac); }
+.fc-pill { font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: var(--lilac-soft); color: var(--lilac); }
 
-.fc-ring { right: 6px; top: 0; width: 91.5px; height: 91.5px; justify-content: center; background: var(--hero-bg); border-color: transparent; border-radius: 26px; transform: rotate(6deg); animation-delay: -3s; }
+.fc-ring { right: 6px; top: 0; width: 91.5px; height: 91.5px; justify-content: center; background: var(--hero-bg); border-color: transparent; border-radius: 10px; transform: rotate(6deg); animation-delay: -3s; }
 .fc-ring svg { position: absolute; inset: 14px; width: calc(100% - 24.5px); height: calc(100% - 24.5px); transform: rotate(-90deg); }
 .fc-ring circle { fill: none; stroke-width: 6; stroke-linecap: round; }
 .fc-ring .t { stroke: rgba(255,255,255,0.12); }
-.fc-ring .f { stroke: var(--lime); stroke-dasharray: 108 151; animation: ringFill 2.4s var(--ease-out) both; }
+.fc-ring .f { stroke: #40C94E; stroke-dasharray: 108 151; animation: ringFill 2.4s var(--ease-out) both; }
 .fc-ring .num { color: #fff; font-size: 14.5px; font-weight: 600; }
 
-.fc-pin { right: 30px; top: 150px; padding: 8px 13px 8px 8px; font-size: 13px; font-weight: 700; background: var(--lime); border-color: transparent; color: #131417; transform: rotate(-3deg); animation-delay: -2s; }
-.fc-pin .material-symbols-rounded { width: 28px; height: 28px; border-radius: 50%; background: #131417; color: var(--lime); display: flex; align-items: center; justify-content: center; font-size: 16.5px; }
+.fc-pin { right: 30px; top: 150px; padding: 8px 13px 8px 8px; font-size: 13px; font-weight: 700; background: var(--lime); border-color: transparent; color: var(--on-lime); transform: rotate(-3deg); animation-delay: -2s; }
+.fc-pin .material-symbols-rounded { width: 28px; height: 28px; border-radius: 50%; background: #1E1E1E; color: var(--lime); display: flex; align-items: center; justify-content: center; font-size: 16.5px; }
 
-.fc-check { left: 40px; top: 150px; width: 46px; height: 46px; border-radius: 15.5px; justify-content: center; color: var(--mint); background: var(--mint-soft); border-color: transparent; transform: rotate(8deg); animation-delay: -4s; }
+.fc-check { left: 40px; top: 150px; width: 46px; height: 46px; border-radius: 8px; justify-content: center; color: var(--mint); background: var(--mint-soft); border-color: transparent; transform: rotate(8deg); animation-delay: -4s; }
 
 @keyframes drift {
   0%, 100% { translate: 0 0; }
@@ -182,9 +182,7 @@ async function handleDemo() {
 .login-hero { position: relative; margin-top: auto; }
 .login-title { font-size: 35.5px; line-height: 1.04; font-weight: 700; letter-spacing: -0.035em; }
 .login-title .hl {
-  background: linear-gradient(transparent 58%, var(--lime) 58%, var(--lime) 92%, transparent 92%);
-  padding: 0 4px;
-  margin: 0 -4px;
+  color: var(--lime);
 }
 .login-sub { margin-top: 11px; font-size: 14.5px; color: var(--color-text-secondary); max-width: 320px; line-height: 1.5; }
 
@@ -192,7 +190,7 @@ async function handleDemo() {
 .oauth-btn { --btn-h: 51px; justify-content: space-between; padding: 0 8px 0 8px; }
 .b24-badge {
   width: 33.5px; height: 33.5px; border-radius: 50%;
-  background: var(--lime); color: #131417;
+  background: var(--lime); color: var(--on-lime);
   font-family: var(--font-display); font-weight: 800; font-size: 13px;
   display: flex; align-items: center; justify-content: center;
 }

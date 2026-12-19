@@ -13,8 +13,8 @@
         {{ pos.lat.toFixed(6) }}, {{ pos.lng.toFixed(6) }}<template v-if="pos.accuracy"> · ±{{ Math.round(pos.accuracy) }} м</template>
       </p>
       <div class="ga-legend">
-        <span><i style="background:#E5484D"></i>Вы</span>
-        <span v-if="hasPoint"><i style="background:#2F6BFF"></i>Точка визита</span>
+        <span><i style="background:#EB5757"></i>Вы</span>
+        <span v-if="hasPoint"><i style="background:#0386FF"></i>Точка визита</span>
       </div>
       <p class="ga-hint">Если метка стоит не там, нажмите «Определить заново».</p>
       <p v-if="relocateError" class="ga-err">Не удалось обновить: {{ relocateError }}</p>
@@ -170,7 +170,7 @@ onMounted(check)
   position: relative;
   width: 84.5px; height: 84.5px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: var(--lime);
+  background: var(--lime); color: var(--on-lime)
 }
 .ga-radar::before, .ga-radar::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
@@ -178,10 +178,10 @@ onMounted(check)
   animation: ping 2s ease-out infinite;
 }
 .ga-radar::after { animation-delay: 1s; }
-.ga-radar .material-symbols-rounded { font-size: 33.5px; color: #131417; }
+.ga-radar .material-symbols-rounded { font-size: 33.5px; color: var(--on-lime); }
 .ga-icon { font-size: 37px; color: var(--color-text-primary); }
 .ga-icon-bad {
-  width: 74px; height: 74px; border-radius: 24px;
+  width: 74px; height: 74px; border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
   background: var(--rose-soft); color: var(--rose); font-size: 33.5px;
 }
@@ -190,18 +190,18 @@ onMounted(check)
 .ga-ok {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 13.5px; color: var(--mint); font-weight: 700;
-  background: var(--mint-soft); padding: 6px 9.5px; border-radius: 999px;
+  background: var(--mint-soft); padding: 6px 9.5px; border-radius: 6px;
 }
 .ga-hint { font-size: 12.5px; color: var(--color-text-tertiary); max-width: 340px; line-height: 1.5; }
 .ga-err { font-size: 12.5px; color: var(--rose); }
 .ga-map-wrap { position: relative; width: 100%; }
-.ga-map { width: 100%; height: 190px; border-radius: 17px; overflow: hidden; background: var(--color-bg-elevated); }
+.ga-map { width: 100%; height: 190px; border-radius: 8px; overflow: hidden; background: var(--color-bg-elevated); }
 .ga-map :deep([class*="ground-pane"]) { filter: grayscale(1) contrast(1.05); }
 .ga-map-overlay {
   position: absolute; inset: 0;
   background: color-mix(in srgb, var(--color-bg-card) 70%, transparent);
   display: flex; align-items: center; justify-content: center;
-  border-radius: 17px; z-index: 10;
+  border-radius: 8px; z-index: 10;
 }
 .ga-legend { display: flex; gap: 11px; justify-content: center; font-size: 12px; color: var(--color-text-secondary); }
 .ga-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }

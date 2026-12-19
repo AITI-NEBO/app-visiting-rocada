@@ -126,7 +126,7 @@ defineExpose({ checkAndShow })
   justify-content: center;
   padding: 13px;
   padding-bottom: calc(13px + env(safe-area-inset-bottom));
-  background: rgba(19, 20, 23, 0.45);
+  background: rgba(30, 30, 30, 0.45);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -136,7 +136,7 @@ defineExpose({ checkAndShow })
   width: 100%;
   max-width: 420px;
   background: var(--color-bg-card);
-  border-radius: 27.5px;
+  border-radius: 14px;
   padding: 16px 17.5px 17.5px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
   overflow: hidden;
@@ -145,7 +145,7 @@ defineExpose({ checkAndShow })
 .onb-top { display: flex; align-items: center; justify-content: space-between; }
 .onb-dots { display: flex; gap: 6px; }
 .onb-dot {
-  width: 8px; height: 8px; border-radius: 85px;
+  width: 8px; height: 8px; border-radius: 14px;
   background: var(--color-border);
   transition: all 0.35s var(--ease-out);
 }
@@ -162,35 +162,35 @@ defineExpose({ checkAndShow })
 .onb-art {
   position: relative;
   height: 158.5px;
-  border-radius: 22.5px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   overflow: hidden;
   margin-bottom: 16px;
 }
-.tone-lime { background: #C9F24D; }
+.tone-lime { background: #F50000; color: var(--on-lime) }
 .tone-sky { background: var(--sky-soft); }
 .tone-mint { background: var(--mint-soft); }
 .tone-lilac { background: var(--lilac-soft); }
 .tone-peach { background: var(--peach-soft); }
 .onb-logo {
-  width: 74px; height: 74px; border-radius: 20.5px; object-fit: cover;
+  width: 74px; height: 74px; border-radius: 10px; object-fit: cover;
   position: relative; z-index: 1;
   box-shadow: 0 12px 30px rgba(0,0,0,.18);
   animation: float 4s ease-in-out infinite;
 }
 .onb-icon {
   position: relative; z-index: 1;
-  width: 77.5px; height: 77.5px; border-radius: 24px;
+  width: 77.5px; height: 77.5px; border-radius: 10px;
   display: grid; place-items: center;
   font-size: 37px;
-  background: #131417; color: #C9F24D;
+  background: #1E1E1E; color: #F50000;
   box-shadow: 0 14px 30px rgba(0,0,0,.22);
   animation: float 4s ease-in-out infinite;
 }
 .onb-ring {
   position: absolute; border-radius: 50%;
-  border: 1.5px solid rgba(19,20,23,.12);
+  border: 1.5px solid rgba(30, 30, 30,.12);
   animation: ping 3.2s var(--ease-out) infinite;
 }
 .r1 { width: 132px; height: 132px; }
