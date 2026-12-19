@@ -1,20 +1,21 @@
 <template>
-  <transition name="push-slide">
-    <div v-if="show" class="push-prompt">
-      <button class="push-close" @click="later" aria-label="Закрыть">
+  <transition name="install-slide">
+    <div v-if="show" class="install-prompt push-prompt">
+      <div class="push-bell">
+        <span class="material-symbols-rounded fill">notifications_active</span>
+      </div>
+      <div class="install-text">
+        <h3 class="install-title">Включить уведомления?</h3>
+        <p class="install-desc">Новые визиты и напоминания придут, даже когда приложение закрыто</p>
+      </div>
+      <button class="install-btn" @click="enable">Включить</button>
+      <button class="install-close" @click="later" aria-label="Закрыть">
         <span class="material-symbols-rounded">close</span>
       </button>
-      <div class="push-content">
-        <span class="material-symbols-rounded push-icon">notifications_active</span>
-        <div>
-          <h3 class="push-title">Включить уведомления?</h3>
-          <p class="push-desc">Новые визиты и напоминания из Битрикс24 придут, даже когда приложение закрыто</p>
-        </div>
-      </div>
-      <button class="push-btn" @click="enable">Включить</button>
     </div>
   </transition>
 </template>
+
 
 <script setup>
 // Одноразовое приглашение включить push после входа. Потом — только в «Профиле».
@@ -49,70 +50,45 @@ function later() {
 </script>
 
 <style scoped>
-.push-prompt {
+.install-prompt {
   position: fixed;
-  bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + var(--space-base));
-  left: var(--space-base);
-  right: var(--space-base);
-  max-width: 420px;
-  margin: 0 auto;
-  padding: var(--space-lg);
-  border-radius: var(--radius-xl);
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border-light);
-  box-shadow: var(--shadow-xl);
-  z-index: var(--z-modal);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-base);
+  left: 12px; right: 12px;
+  bottom: calc(var(--bottom-nav-height) + 14px + env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 10px 12px 12px;
+  border-radius: 24px;
+  background: #131417; color: #fff;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  max-width: 520px; margin: 0 auto;
 }
-
-@media (min-width: 768px) {
-  .push-prompt { bottom: var(--space-xl); left: auto; right: var(--space-xl); max-width: 360px; }
+@media (min-width: 1024px) { .install-prompt { bottom: 24px; left: calc(var(--sidebar-width) + 24px); } }
+.install-logo { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 3px #C9F24D; }
+.install-text { flex: 1; min-width: 0; }
+.install-title { font: 700 15px var(--font-family); }
+.install-desc { font-size: 12.5px; color: rgba(255, 255, 255, 0.6); margin-top: 2px; line-height: 1.35; }
+.install-btn {
+  flex-shrink: 0; border: 0; cursor: pointer;
+  background: #C9F24D; color: #131417;
+  font: 700 14px var(--font-family);
+  height: 40px; padding: 0 16px; border-radius: 99px;
+  transition: transform 0.15s ease;
 }
-
-.push-close {
-  position: absolute;
-  top: var(--space-sm);
-  right: var(--space-sm);
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-tertiary);
+.install-btn:active { transform: scale(0.95); }
+.install-close {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.7);
 }
-
-.push-content { display: flex; align-items: center; gap: var(--space-base); padding-right: 24px; }
-.push-icon { font-size: 36px; color: var(--color-accent); flex-shrink: 0; }
-
-.push-title {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  margin-bottom: 2px;
+.install-close .material-symbols-rounded { font-size: 18px; }
+.install-slide-enter-active { transition: all 0.5s cubic-bezier(.34, 1.56, .64, 1); }
+.install-slide-leave-active { transition: all 0.25s ease; }
+.install-slide-enter-from, .install-slide-leave-to { opacity: 0; transform: translateY(30px) scale(0.96); }
+.push-bell {
+  width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: #C9F24D; color: #131417;
 }
-
-.push-desc {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  line-height: var(--line-height-normal);
-}
-
-.push-btn {
-  width: 100%;
-  height: 44px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-  color: white;
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-}
-
-.push-btn:active { transform: scale(0.97); }
-
-.push-slide-enter-active { transition: opacity .3s, transform .3s; }
-.push-slide-leave-active { transition: opacity .2s, transform .2s; }
-.push-slide-enter-from, .push-slide-leave-to { opacity: 0; transform: translateY(40px); }
+.push-bell .material-symbols-rounded { font-size: 24px; animation: bellRing 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
+@keyframes bellRing { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(14deg); } 82% { transform: rotate(-12deg); } 89% { transform: rotate(8deg); } }
 </style>

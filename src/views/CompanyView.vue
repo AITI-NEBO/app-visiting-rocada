@@ -1,84 +1,85 @@
 <template>
-  <div class="entity-page">
+  <div class="page entity-page">
     <AppHeader :title="company?.TITLE || 'Компания'" :showBack="true" />
 
     <div class="page-content" v-if="!loading && !error">
-      <div class="entity-card animate-fade-in-up">
-        <!-- Аватар / иконка -->
-        <div class="entity-avatar">
-          <span class="material-symbols-rounded">business</span>
-        </div>
-        <h2 class="entity-name">{{ company?.TITLE }}</h2>
-        <p v-if="company?.ADDRESS" class="entity-meta">
-          <span class="material-symbols-rounded" style="font-size:14px">location_on</span>
-          {{ company.ADDRESS }}
+      <section class="ent-hero">
+        <div class="ent-avatar tile-sky"><span class="material-symbols-rounded">apartment</span></div>
+        <div class="eyebrow">Компания</div>
+        <h1 class="ent-name display">{{ company?.TITLE }}</h1>
+        <p v-if="company?.ADDRESS" class="ent-meta">
+          <span class="material-symbols-rounded">location_on</span>{{ company.ADDRESS }}
         </p>
-      </div>
+        <div class="ent-actions">
+          <a v-if="company?.PHONE?.length" :href="`tel:${company.PHONE[0]?.VALUE}`" class="ent-act">
+            <span class="material-symbols-rounded">call</span>Позвонить
+          </a>
+          <a v-if="company?.EMAIL?.length" :href="`mailto:${company.EMAIL[0]?.VALUE}`" class="ent-act">
+            <span class="material-symbols-rounded">mail</span>Написать
+          </a>
+          <a v-if="company?.ADDRESS" :href="`https://yandex.ru/maps/?text=${encodeURIComponent(company.ADDRESS)}`" target="_blank" class="ent-act">
+            <span class="material-symbols-rounded">near_me</span>Маршрут
+          </a>
+          <a v-if="company?.WEBSITE" :href="company.WEBSITE" target="_blank" class="ent-act">
+            <span class="material-symbols-rounded">language</span>Сайт
+          </a>
+        </div>
+      </section>
 
-      <div class="info-section animate-fade-in-up" style="animation-delay:60ms">
-        <div class="info-row" v-if="company?.PHONE?.length">
-          <span class="info-label">Телефон</span>
-          <a :href="`tel:${company.PHONE[0]?.VALUE}`" class="info-value info-link">
-            {{ company.PHONE[0]?.VALUE }}
-          </a>
-        </div>
-        <div class="info-row" v-if="company?.EMAIL?.length">
-          <span class="info-label">Email</span>
-          <a :href="`mailto:${company.EMAIL[0]?.VALUE}`" class="info-value info-link">
-            {{ company.EMAIL[0]?.VALUE }}
-          </a>
-        </div>
-        <div class="info-row" v-if="company?.WEBSITE">
-          <span class="info-label">Сайт</span>
-          <a :href="company.WEBSITE" target="_blank" class="info-value info-link">{{ company.WEBSITE }}</a>
-        </div>
-        <!-- Доп. поля из конфига -->
+      <div class="list-group ent-info stagger-children" v-if="hasInfo">
+        <a v-for="p in (company?.PHONE || [])" :key="'p'+p.VALUE" :href="`tel:${p.VALUE}`" class="list-row">
+          <span class="lr-ico tile-mint"><span class="material-symbols-rounded">call</span></span>
+          <span class="lr-body"><span class="lr-label">Телефон</span><span class="lr-val">{{ p.VALUE }}</span></span>
+        </a>
+        <a v-for="m in (company?.EMAIL || [])" :key="'m'+m.VALUE" :href="`mailto:${m.VALUE}`" class="list-row">
+          <span class="lr-ico tile-lilac"><span class="material-symbols-rounded">mail</span></span>
+          <span class="lr-body"><span class="lr-label">Email</span><span class="lr-val">{{ m.VALUE }}</span></span>
+        </a>
+        <a v-if="company?.WEBSITE" :href="company.WEBSITE" target="_blank" class="list-row">
+          <span class="lr-ico tile-sky"><span class="material-symbols-rounded">language</span></span>
+          <span class="lr-body"><span class="lr-label">Сайт</span><span class="lr-val">{{ company.WEBSITE }}</span></span>
+        </a>
         <template v-for="field in extraFields" :key="field.code">
-          <div class="info-row" v-if="company?.[field.code]">
-            <span class="info-label">{{ field.label }}</span>
-            <span class="info-value">{{ company[field.code] }}</span>
+          <div class="list-row" v-if="company?.[field.code]">
+            <span class="lr-ico tile-slate"><span class="material-symbols-rounded">info</span></span>
+            <span class="lr-body"><span class="lr-label">{{ field.label }}</span><span class="lr-val">{{ company[field.code] }}</span></span>
           </div>
         </template>
       </div>
 
-      <!-- Контакты компании -->
-      <div v-if="contacts?.length" class="section-card animate-fade-in-up" style="animation-delay:100ms">
-        <h3 class="section-title">
-          <span class="material-symbols-rounded">contacts</span>
-          Контакты
-        </h3>
-        <div class="contact-list">
-          <router-link
-            v-for="c in contacts"
-            :key="c.ID"
-            :to="`/contact/${c.ID}`"
-            class="contact-item"
-          >
-            <div class="contact-avatar">{{ getInitials(c.NAME, c.LAST_NAME) }}</div>
-            <div class="contact-info">
-              <div class="contact-name">{{ c.NAME }} {{ c.LAST_NAME }}</div>
-              <div class="contact-phone" v-if="c.PHONE?.[0]">{{ c.PHONE[0].VALUE }}</div>
-            </div>
-            <span class="material-symbols-rounded" style="color:var(--color-text-tertiary)">chevron_right</span>
+      <template v-if="contacts?.length">
+        <div class="section-head"><h2>Контакты</h2><span class="count-badge">{{ contacts.length }}</span></div>
+        <div class="list-group stagger-children">
+          <router-link v-for="c in contacts" :key="c.ID" :to="`/contact/${c.ID}`" class="list-row">
+            <span class="ent-ini">{{ getInitials(c.NAME, c.LAST_NAME) }}</span>
+            <span class="lr-body">
+              <span class="lr-val">{{ c.NAME }} {{ c.LAST_NAME }}</span>
+              <span class="lr-label" v-if="c.PHONE?.[0]">{{ c.PHONE[0].VALUE }}</span>
+            </span>
+            <span class="material-symbols-rounded lr-chev">chevron_right</span>
           </router-link>
         </div>
+      </template>
+    </div>
+
+    <div v-else-if="loading" class="page-content">
+      <div class="skeleton" style="height:230px;border-radius:28px"></div>
+      <div class="skeleton" style="height:150px;border-radius:24px;margin-top:14px"></div>
+    </div>
+
+    <div v-else-if="error" class="page-content">
+      <div class="empty-state">
+        <div class="empty-art"><span class="material-symbols-rounded">cloud_off</span></div>
+        <h3>Не удалось загрузить</h3>
+        <p>{{ error }}</p>
       </div>
-    </div>
-
-    <div v-else-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
-      <p>Загрузка…</p>
-    </div>
-
-    <div v-else-if="error" class="error-state">
-      <span class="material-symbols-rounded">error</span>
-      <p>{{ error }}</p>
     </div>
   </div>
 </template>
 
+
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
 import { useApi } from '../composables/useApi'
@@ -90,6 +91,11 @@ const contacts = ref([])
 const loading  = ref(true)
 const error    = ref('')
 const extraFields = ref([])
+const hasInfo = computed(() => {
+  const c = company.value
+  if (!c) return false
+  return !!(c.PHONE?.length || c.EMAIL?.length || c.WEBSITE || extraFields.value.some(f => c[f.code]))
+})
 
 onMounted(async () => {
   try {
@@ -110,35 +116,47 @@ function getInitials(name, lastName) {
 </script>
 
 <style scoped>
-.entity-page { display: flex; flex-direction: column; min-height: 100dvh; }
-.page-content { flex: 1; padding: var(--space-base); padding-bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + var(--space-xl)); display: flex; flex-direction: column; gap: var(--space-base); }
-
-.entity-card { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); background: var(--color-bg-card); border-radius: var(--radius-xl); padding: var(--space-xl); border: 1px solid var(--color-border); }
-.entity-avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--color-primary), var(--color-accent)); display: flex; align-items: center; justify-content: center; }
-.entity-avatar .material-symbols-rounded { font-size: 36px; color: white; }
-.entity-name { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); text-align: center; }
-.entity-meta { display: flex; align-items: center; gap: 4px; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
-
-.info-section { background: var(--color-bg-card); border-radius: var(--radius-xl); padding: var(--space-base); border: 1px solid var(--color-border); }
-.info-row { display: flex; justify-content: space-between; align-items: center; padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-border); gap: var(--space-base); }
-.info-row:last-child { border-bottom: none; }
-.info-label { font-size: var(--font-size-sm); color: var(--color-text-secondary); flex-shrink: 0; }
-.info-value { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); text-align: right; }
-.info-link { color: var(--color-primary); text-decoration: none; }
-
-.section-card { background: var(--color-bg-card); border-radius: var(--radius-xl); padding: var(--space-base); border: 1px solid var(--color-border); }
-.section-title { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-base); }
-.section-title .material-symbols-rounded { font-size: 20px; color: var(--color-primary); }
-.contact-list { display: flex; flex-direction: column; gap: var(--space-sm); }
-.contact-item { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-sm); border-radius: var(--radius-md); background: var(--color-bg-elevated); text-decoration: none; color: inherit; }
-.contact-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--color-accent), var(--color-primary)); display: flex; align-items: center; justify-content: center; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: white; flex-shrink: 0; }
-.contact-info { flex: 1; }
-.contact-name { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
-.contact-phone { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
-
-.loading-state, .error-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-md); color: var(--color-text-secondary); }
-.loading-state .material-symbols-rounded { font-size: 40px; }
-.error-state .material-symbols-rounded { font-size: 40px; color: var(--color-danger); }
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.ent-hero {
+  background: var(--color-bg-card);
+  border-radius: 28px;
+  padding: 22px 20px 18px;
+  box-shadow: var(--shadow-sm);
+  animation: fadeInUp 0.5s var(--ease-out) both;
+}
+.ent-avatar {
+  width: 64px; height: 64px; border-radius: 20px;
+  display: grid; place-items: center; margin-bottom: 16px;
+  font: 700 22px var(--font-display);
+}
+.ent-avatar .material-symbols-rounded { font-size: 32px; }
+.ent-avatar.ink { background: var(--ink); color: var(--lime); }
+.ent-name { font-size: 24px; line-height: 1.15; margin: 4px 0 8px; word-break: break-word; }
+.ent-meta { display: flex; gap: 6px; align-items: flex-start; color: var(--color-text-secondary); font-size: 14px; line-height: 1.45; margin-top: 4px; }
+.ent-meta .material-symbols-rounded { font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+.ent-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin-top: 18px; }
+.ent-act {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 4px; border-radius: 18px;
+  background: var(--color-bg-secondary); color: var(--color-text-primary);
+  font-size: 12.5px; font-weight: 600; text-decoration: none;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.ent-act .material-symbols-rounded {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ink); color: var(--lime); font-size: 20px;
+}
+.ent-act:active { transform: scale(0.95); }
+.ent-info { margin-top: 0; }
+.lr-ico { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
+.lr-ico .material-symbols-rounded { font-size: 20px; }
+.lr-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lr-label { font-size: 12.5px; color: var(--color-text-secondary); }
+.lr-val { font-size: 15px; font-weight: 600; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.lr-chev { color: var(--color-text-tertiary); }
+.ent-ini {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: var(--lime); color: #131417; font: 700 14px var(--font-display);
+}
+.section-head { margin: 6px 0 -6px; }
 </style>

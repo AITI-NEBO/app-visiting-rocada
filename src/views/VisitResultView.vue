@@ -1,25 +1,29 @@
 <template>
-  <div class="result-page">
+  <div class="page result-page">
     <AppHeader title="Завершение визита" :showBack="true" />
 
     <div class="page-content">
-      <!-- Step indicator -->
-      <div class="steps animate-fade-in-up">
-        <div class="step" :class="{ active: currentStep >= 1, done: currentStep > 1 }">
-          <div class="step-dot">{{ currentStep > 1 ? '✓' : '1' }}</div>
-          <span class="step-label">Геолокация</span>
+      <!-- Visit + steps -->
+      <section class="result-head animate-fade-in-up">
+        <p v-if="visitName" class="rh-visit">
+          <span class="material-symbols-rounded">person</span>{{ visitName }}
+        </p>
+        <div class="stepper" :style="{ '--p': (currentStep - 1) / 2 }">
+          <div class="stepper-track"><span class="stepper-fill"></span></div>
+          <div
+            v-for="(s, i) in stepsList"
+            :key="s"
+            class="stp"
+            :class="{ active: currentStep >= i + 1, done: currentStep > i + 1 }"
+          >
+            <span class="stp-dot">
+              <span v-if="currentStep > i + 1" class="material-symbols-rounded">check</span>
+              <template v-else>{{ i + 1 }}</template>
+            </span>
+            <span class="stp-label">{{ s }}</span>
+          </div>
         </div>
-        <div class="step-line" :class="{ active: currentStep > 1 }"></div>
-        <div class="step" :class="{ active: currentStep >= 2, done: currentStep > 2 }">
-          <div class="step-dot">{{ currentStep > 2 ? '✓' : '2' }}</div>
-          <span class="step-label">Результат</span>
-        </div>
-        <div class="step-line" :class="{ active: currentStep > 2 }"></div>
-        <div class="step" :class="{ active: currentStep >= 3 }">
-          <div class="step-dot">3</div>
-          <span class="step-label">Готово</span>
-        </div>
-      </div>
+      </section>
 
       <!-- Диспетчер: загружаем нужный completion-компонент -->
       <Suspense>
@@ -40,16 +44,29 @@
 </template>
 
 <script setup>
-import { ref, shallowRef, onMounted } from 'vue'
+import { ref, shallowRef, computed, onMounted, provide } from 'vue'
+import { useRoute } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
 import { useDirections } from '../composables/useDirections'
+import { useVisits } from '../composables/useVisits'
+import { splitTitle } from '../data/visitFormat'
 import { getCompletionComponent } from './completions/registry'
 
+const route = useRoute()
 const { currentDirection, loadDirections } = useDirections()
+const { findVisit } = useVisits()
 const completionComponent = shallowRef(null)
 
-// Текущий шаг пробрасывается через хранилище (для синхронизации индикатора)
+const stepsList = ['Геолокация', 'Итог', 'Готово']
+
+// Текущий шаг: completion-компонент сообщает его через inject('resultStep')
 const currentStep = ref(1)
+provide('resultStep', currentStep)
+
+const visitName = computed(() => {
+  const v = findVisit(route.params.id)
+  return v ? splitTitle(v.title).name : ''
+})
 
 onMounted(async () => {
   // Убеждаемся что направления загружены
@@ -70,21 +87,69 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.result-page { display: flex; flex-direction: column; min-height: 100dvh; }
-.page-content { flex: 1; padding: var(--space-base); padding-bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + var(--space-xl)); display: flex; flex-direction: column; gap: var(--space-lg); }
+.result-head {
+  padding: 16px 18px 18px;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+.rh-visit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rh-visit .material-symbols-rounded { font-size: 17px; }
 
-/* Steps indicator */
-.steps { display: flex; align-items: center; justify-content: center; padding: var(--space-base) 0; }
-.step { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.step-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--color-bg-elevated); display: flex; align-items: center; justify-content: center; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--color-text-tertiary); transition: all var(--transition-base); }
-.step.active .step-dot { background: linear-gradient(135deg, var(--color-accent), var(--color-primary)); color: white; }
-.step.done .step-dot { background: var(--color-success); color: white; }
-.step-label { font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
-.step.active .step-label { color: var(--color-text-primary); font-weight: var(--font-weight-medium); }
-.step-line { width: 40px; height: 2px; background: var(--color-bg-elevated); margin: 0 var(--space-sm); margin-bottom: 20px; transition: background var(--transition-base); }
-.step-line.active { background: var(--color-accent); }
+.stepper { position: relative; display: flex; justify-content: space-between; }
+.stepper-track {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 17px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-bg-elevated);
+  overflow: hidden;
+}
+.stepper-fill {
+  display: block;
+  height: 100%;
+  width: calc(var(--p) * 100%);
+  background: var(--ink);
+  border-radius: 2px;
+  transition: width 600ms var(--ease-out);
+}
+.stp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; }
+.stp:first-of-type { align-items: flex-start; }
+.stp:last-of-type { align-items: flex-end; }
+.stp-dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--color-bg-card);
+  border: 2px solid var(--color-bg-elevated);
+  color: var(--color-text-tertiary);
+  transition: all 400ms var(--ease-spring);
+}
+.stp.active .stp-dot { background: var(--lime); border-color: var(--lime); color: #131417; transform: scale(1.06); box-shadow: 0 6px 16px rgba(170, 220, 30, 0.4); }
+.stp.done .stp-dot { background: var(--ink); border-color: var(--ink); color: var(--lime); transform: none; box-shadow: none; }
+.stp-dot .material-symbols-rounded { font-size: 20px; font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 24; }
+.stp-label { font-size: 12px; font-weight: 600; color: var(--color-text-tertiary); }
+.stp.active .stp-label { color: var(--color-text-primary); }
 
-.loading-hint { display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.loading-hint { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 40px 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 </style>

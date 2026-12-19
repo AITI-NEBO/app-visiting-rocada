@@ -1,29 +1,21 @@
 <template>
   <transition name="splash-fade">
-    <div v-if="visible" class="splash-screen">
-      <div class="splash-bg">
-        <div class="splash-orb splash-orb-1"></div>
-        <div class="splash-orb splash-orb-2"></div>
-        <div class="splash-orb splash-orb-3"></div>
-      </div>
-
+    <div v-if="visible" class="splash">
+      <div class="splash-grid"></div>
       <div class="splash-content">
-        <div class="splash-logo-container">
-          <div class="splash-ring"></div>
-          <div class="splash-ring splash-ring-2"></div>
+        <div class="splash-logo-wrap">
+          <span class="splash-ring"></span>
+          <span class="splash-ring r2"></span>
           <img src="/logo.jpeg" alt="RocadaMed" class="splash-logo" />
         </div>
-        <h1 class="splash-brand">
-          <span class="text-gradient">RocadaMed</span>
-        </h1>
-        <div class="splash-loader">
-          <div class="splash-loader-bar"></div>
-        </div>
-        <p class="splash-subtitle">Загрузка приложения...</p>
+        <h1 class="splash-brand display">Rocada<span>Med</span></h1>
+        <p class="splash-sub">Визиты · Маршруты · Итоги</p>
+        <div class="splash-bar"><span></span></div>
       </div>
     </div>
   </transition>
 </template>
+
 
 <script setup>
 import { ref, onMounted } from 'vue'
@@ -38,157 +30,40 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.splash-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-bg-primary);
-  overflow: hidden;
+.splash {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center;
+  background: #131417; color: #fff; overflow: hidden;
 }
-
-.splash-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+.splash-grid {
+  position: absolute; inset: -50%;
+  background-image: radial-gradient(rgba(201, 242, 77, 0.16) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(circle at center, #000 0, transparent 45%);
+  -webkit-mask-image: radial-gradient(circle at center, #000 0, transparent 45%);
+  animation: splashDrift 6s linear infinite;
 }
-
-.splash-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.3;
-}
-
-.splash-orb-1 {
-  width: 300px;
-  height: 300px;
-  background: var(--color-primary);
-  top: -80px;
-  right: -80px;
-  animation: float 6s ease-in-out infinite;
-}
-
-.splash-orb-2 {
-  width: 250px;
-  height: 250px;
-  background: var(--color-accent);
-  bottom: -60px;
-  left: -60px;
-  animation: float 8s ease-in-out infinite reverse;
-}
-
-.splash-orb-3 {
-  width: 150px;
-  height: 150px;
-  background: #7C3AED;
-  top: 50%;
-  left: 30%;
-  animation: float 10s ease-in-out infinite;
-}
-
-.splash-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xl);
-  position: relative;
-  z-index: 1;
-  animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.splash-logo-container {
-  position: relative;
-  width: 120px;
-  height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.splash-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary)) border-box;
-  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: spin 4s linear infinite;
-}
-
-.splash-ring-2 {
-  inset: -8px;
-  opacity: 0.4;
-  animation: spin 6s linear infinite reverse;
-}
-
+@keyframes splashDrift { to { transform: translate(22px, 22px); } }
+.splash-content { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.splash-logo-wrap { position: relative; width: 96px; height: 96px; display: grid; place-items: center; margin-bottom: 26px; }
 .splash-logo {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  object-fit: cover;
-  position: relative;
-  z-index: 1;
-  animation: splash-pulse 1.5s ease-in-out infinite;
+  width: 96px; height: 96px; border-radius: 28px; object-fit: cover; position: relative; z-index: 1;
+  box-shadow: 0 0 0 6px rgba(201, 242, 77, 0.9), 0 20px 50px rgba(0, 0, 0, 0.5);
+  animation: splashPop 0.7s cubic-bezier(.34, 1.56, .64, 1) both;
 }
-
-@keyframes splash-pulse {
-  0%, 100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(0, 212, 170, 0.3);
-  }
-  50% {
-    transform: scale(1.05);
-    box-shadow: 0 0 30px 10px rgba(0, 212, 170, 0.15);
-  }
+.splash-ring {
+  position: absolute; inset: -14px; border-radius: 40px;
+  border: 1.5px solid rgba(201, 242, 77, 0.5);
+  animation: ping 2.2s cubic-bezier(.22, 1, .36, 1) infinite;
 }
-
-.splash-brand {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-extrabold);
-  letter-spacing: -0.5px;
-}
-
-.splash-loader {
-  width: 120px;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-full);
-  overflow: hidden;
-}
-
-.splash-loader-bar {
-  width: 0%;
-  height: 100%;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-primary));
-  border-radius: var(--radius-full);
-  animation: splash-load 1.6s ease-in-out forwards;
-}
-
-@keyframes splash-load {
-  0% { width: 0%; }
-  30% { width: 40%; }
-  60% { width: 70%; }
-  100% { width: 100%; }
-}
-
-.splash-subtitle {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-tertiary);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.3px;
-}
-
-/* Fade out transition */
-.splash-fade-leave-active {
-  transition: opacity 0.5s ease;
-}
-
-.splash-fade-leave-to {
-  opacity: 0;
-}
+.splash-ring.r2 { animation-delay: 0.8s; }
+.splash-brand { font-size: 32px; letter-spacing: -0.02em; animation: fadeInUp 0.6s 0.15s both; }
+.splash-brand span { color: #C9F24D; }
+.splash-sub { margin-top: 8px; font-size: 14px; color: rgba(255, 255, 255, 0.55); letter-spacing: 0.04em; animation: fadeInUp 0.6s 0.25s both; }
+.splash-bar { margin-top: 28px; width: 140px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.splash-bar span { display: block; height: 100%; width: 40%; border-radius: inherit; background: #C9F24D; animation: splashLoad 1.1s ease-in-out infinite; }
+@keyframes splashLoad { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+@keyframes splashPop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.splash-fade-leave-active { transition: opacity 0.5s ease, transform 0.5s ease; }
+.splash-fade-leave-to { opacity: 0; transform: scale(1.04); }
 </style>

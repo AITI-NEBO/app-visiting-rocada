@@ -1,26 +1,19 @@
 <template>
   <transition name="install-slide">
-    <div v-if="showPrompt" class="install-prompt glass">
+    <div v-if="showPrompt" class="install-prompt">
+      <img src="/logo.jpeg" alt="RocadaMed" class="install-logo" />
+      <div class="install-text">
+        <h3 class="install-title">Установите приложение</h3>
+        <p class="install-desc">Визиты — в один тап с главного экрана</p>
+      </div>
+      <button class="install-btn" @click="install">Установить</button>
       <button class="install-close" @click="dismiss" aria-label="Закрыть">
         <span class="material-symbols-rounded">close</span>
-      </button>
-      <div class="install-content">
-        <div class="install-logo-wrap">
-          <img src="/logo.jpeg" alt="RocadaMed" class="install-logo" />
-          <div class="install-logo-ring"></div>
-        </div>
-        <div class="install-text">
-          <h3 class="install-title">Установите приложение</h3>
-          <p class="install-desc">Быстрый доступ к визитам прямо с главного экрана</p>
-        </div>
-      </div>
-      <button class="install-btn" @click="install">
-        <span class="material-symbols-rounded install-btn-icon">download</span>
-        Установить
       </button>
     </div>
   </transition>
 </template>
+
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
@@ -70,151 +63,36 @@ onBeforeUnmount(() => {
 <style scoped>
 .install-prompt {
   position: fixed;
-  bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + var(--space-base));
-  left: var(--space-base);
-  right: var(--space-base);
-  max-width: 420px;
-  margin: 0 auto;
-  padding: var(--space-lg);
-  border-radius: var(--radius-xl);
-  background: var(--color-bg-card);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--color-border-light);
-  box-shadow: var(--shadow-xl);
-  z-index: var(--z-modal);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-base);
+  left: 12px; right: 12px;
+  bottom: calc(var(--bottom-nav-height) + 14px + env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 10px 12px 12px;
+  border-radius: 24px;
+  background: #131417; color: #fff;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  max-width: 520px; margin: 0 auto;
 }
-
-@media (min-width: 768px) {
-  .install-prompt {
-    bottom: var(--space-xl);
-    left: auto;
-    right: var(--space-xl);
-    max-width: 360px;
-  }
-}
-
-.install-close {
-  position: absolute;
-  top: var(--space-sm);
-  right: var(--space-sm);
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-tertiary);
-  transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.install-close:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--color-text-primary);
-}
-
-.install-content {
-  display: flex;
-  align-items: center;
-  gap: var(--space-base);
-}
-
-.install-logo-wrap {
-  position: relative;
-  width: 52px;
-  height: 52px;
-  flex-shrink: 0;
-}
-
-.install-logo {
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-md);
-  object-fit: cover;
-  position: relative;
-  z-index: 1;
-}
-
-.install-logo-ring {
-  position: absolute;
-  inset: -3px;
-  border-radius: calc(var(--radius-md) + 3px);
-  border: 2px solid transparent;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary)) border-box;
-  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: spin 6s linear infinite;
-}
-
-.install-title {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  margin-bottom: 2px;
-}
-
-.install-desc {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  line-height: var(--line-height-normal);
-}
-
+@media (min-width: 1024px) { .install-prompt { bottom: 24px; left: calc(var(--sidebar-width) + 24px); } }
+.install-logo { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 3px #C9F24D; }
+.install-text { flex: 1; min-width: 0; }
+.install-title { font: 700 15px var(--font-family); }
+.install-desc { font-size: 12.5px; color: rgba(255, 255, 255, 0.6); margin-top: 2px; line-height: 1.35; }
 .install-btn {
-  width: 100%;
-  height: 44px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-  color: white;
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-  box-shadow: var(--shadow-glow-accent);
+  flex-shrink: 0; border: 0; cursor: pointer;
+  background: #C9F24D; color: #131417;
+  font: 700 14px var(--font-family);
+  height: 40px; padding: 0 16px; border-radius: 99px;
+  transition: transform 0.15s ease;
 }
-
-.install-btn:active {
-  transform: scale(0.97);
+.install-btn:active { transform: scale(0.95); }
+.install-close {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.7);
 }
-
-.install-btn-icon {
-  font-size: 20px;
-}
-
-/* Transition */
-.install-slide-enter-active {
-  animation: slideInUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.install-slide-leave-active {
-  animation: slideOutDown 0.3s ease forwards;
-}
-
-@keyframes slideInUp {
-  from {
-    opacity: 0;
-    transform: translateY(100%);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes slideOutDown {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(100%);
-  }
-}
+.install-close .material-symbols-rounded { font-size: 18px; }
+.install-slide-enter-active { transition: all 0.5s cubic-bezier(.34, 1.56, .64, 1); }
+.install-slide-leave-active { transition: all 0.25s ease; }
+.install-slide-enter-from, .install-slide-leave-to { opacity: 0; transform: translateY(30px) scale(0.96); }
 </style>

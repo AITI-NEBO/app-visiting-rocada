@@ -1,15 +1,18 @@
 <template>
-  <header class="app-header glass">
+  <header class="app-header" :class="{ scrolled, 'is-sub': showBack }">
     <div class="header-left">
-      <button v-if="showBack" class="header-back" @click="$router.back()">
+      <button v-if="showBack" class="hdr-btn" aria-label="Назад" @click="goBack">
         <span class="material-symbols-rounded">arrow_back</span>
       </button>
       <div v-else class="header-logo">
         <img src="/logo.jpeg" alt="RocadaMed" class="logo-img" />
       </div>
     </div>
-    <h1 class="header-title">{{ title }}</h1>
+
+    <h1 class="header-title" :class="{ 'title-left': !showBack }">{{ title }}</h1>
+
     <div class="header-right">
+      <slot name="right" />
       <router-link to="/profile" class="header-avatar" aria-label="Профиль">
         <span class="avatar-initials">{{ userInitials }}</span>
         <span class="avatar-status"></span>
@@ -19,7 +22,8 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuth } from '../composables/useAuth'
 
 defineProps({
@@ -27,134 +31,134 @@ defineProps({
   showBack: { type: Boolean, default: false }
 })
 
+const router = useRouter()
 const auth = useAuth()
 
 const userInitials = computed(() => {
   const u = auth.user.value || {}
-  const firstName = u.firstName || ''
-  const lastName  = u.lastName  || ''
-  const initials  = (firstName[0] || '') + (lastName[0] || '')
+  const initials = (u.firstName?.[0] || '') + (u.lastName?.[0] || '')
   return initials.toUpperCase() || 'U'
 })
+
+// Если открыли страницу напрямую (истории нет) — назад ведёт на главную
+function goBack() {
+  if (window.history.length > 1) router.back()
+  else router.push('/')
+}
+
+const scrolled = ref(false)
+function onScroll() { scrolled.value = window.scrollY > 4 }
+onMounted(() => { onScroll(); window.addEventListener('scroll', onScroll, { passive: true }) })
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 </script>
 
 <style scoped>
 .app-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: var(--header-height);
-  padding: 0 var(--space-base);
+  gap: 12px;
+  height: calc(var(--header-height) + var(--safe-area-top));
+  padding: var(--safe-area-top) var(--space-base) 0;
   position: sticky;
   top: 0;
   z-index: var(--z-dropdown);
-  background: var(--color-bg-secondary);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-bg-primary) 82%, transparent);
+  backdrop-filter: saturate(1.6) blur(18px);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+}
+.app-header.scrolled {
+  border-bottom-color: var(--color-border);
+  box-shadow: 0 6px 20px rgba(19, 20, 23, 0.04);
 }
 
 @media (min-width: 768px) {
-  .app-header {
-    padding: 0 var(--space-xl);
-  }
+  .app-header { padding: 0 var(--space-xl); }
 }
 
-.header-left {
-  width: 40px;
-  display: flex;
-  align-items: center;
-}
+.header-left { display: flex; align-items: center; flex-shrink: 0; }
 
-.header-back {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-full);
+.hdr-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
   color: var(--color-text-primary);
-  transition: background var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast);
 }
-
-.header-back:hover {
-  background: var(--color-bg-card);
-}
-
-.header-back:active {
-  background: var(--color-bg-card);
-}
-
-.header-logo {
-  display: flex;
-  align-items: center;
-}
+.hdr-btn:active { transform: scale(0.9); }
 
 .logo-img {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
   object-fit: cover;
+  box-shadow: 0 4px 12px rgba(193, 18, 31, 0.25);
 }
 
-/* Hide logo in header on desktop (sidebar has it) */
 @media (min-width: 768px) {
-  .header-logo {
-    display: none;
-  }
+  .header-logo { display: none; }
 }
 
 .header-title {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--color-text-primary);
   text-align: center;
-  flex: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.header-title.title-left { text-align: left; font-size: 18px; }
 
 .header-right {
-  width: 40px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-}
-
-/* Hide avatar in header on desktop (sidebar has it) */
-@media (min-width: 768px) {
-  .header-right {
-    display: none;
-  }
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .header-avatar {
   position: relative;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--lime);
   display: flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
+  box-shadow: inset 0 0 0 2px rgba(19, 20, 23, 0.06);
+}
+
+@media (min-width: 768px) {
+  .header-avatar { display: none; }
 }
 
 .avatar-initials {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  color: white;
-  letter-spacing: 0.5px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: #131417;
 }
 
 .avatar-status {
   position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 10px;
-  height: 10px;
-  border-radius: var(--radius-full);
+  bottom: 1px;
+  right: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
   background: var(--color-success);
   border: 2px solid var(--color-bg-primary);
 }

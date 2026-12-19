@@ -20,6 +20,14 @@ const user = ref(JSON.parse(localStorage.getItem(STORAGE_USER) || 'null'))
 export function useAuth() {
   const isAuthenticated = computed(() => !!token.value)
   const hasOAuth = computed(() => !!CLIENT_ID)
+  const isDemo = import.meta.env.VITE_DEMO === '1'
+
+  // ── Демо-вход (только в сборке npm run demo) ────────────────────────────
+  async function loginDemo() {
+    if (!isDemo) return
+    const { DEMO_USER } = await import('../demo/mockApi.js')
+    persist('demo-token', DEMO_USER)
+  }
 
   // ── Сохранение ──────────────────────────────────────────────────────────
   function persist(accessToken, userData) {
@@ -144,6 +152,8 @@ export function useAuth() {
     user,
     isAuthenticated,
     hasOAuth,
+    isDemo,
+    loginDemo,
     loginOAuth,
     handleOAuthCallback,
     logout,

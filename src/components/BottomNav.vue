@@ -1,18 +1,20 @@
 <template>
-  <nav class="bottom-nav glass">
-    <router-link
-      v-for="item in navItems"
-      :key="item.to"
-      :to="item.to"
-      class="nav-item"
-      :class="{ active: isActive(item) }"
-    >
-      <div class="nav-icon-wrap">
-        <span class="material-symbols-rounded nav-icon">{{ item.icon }}</span>
-        <span v-if="item.badge" class="nav-badge">{{ item.badge }}</span>
-      </div>
-      <span class="nav-label">{{ item.label }}</span>
-    </router-link>
+  <nav class="dock-wrap" aria-label="Основное меню">
+    <div class="dock">
+      <router-link
+        v-for="item in navItems"
+        :key="item.to"
+        :to="item.to"
+        class="dock-item"
+        :class="{ active: isActive(item), center: item.center }"
+      >
+        <span class="dock-icon">
+          <span class="material-symbols-rounded" :class="{ fill: isActive(item) }">{{ item.icon }}</span>
+          <span v-if="item.badge" class="dock-badge">{{ item.badge }}</span>
+        </span>
+        <span class="dock-label">{{ item.label }}</span>
+      </router-link>
+    </div>
   </nav>
 </template>
 
@@ -26,8 +28,8 @@ const { todayCount } = useVisits()
 
 const navItems = computed(() => [
   { to: '/', icon: 'home', label: 'Главная', exact: true },
-  { to: '/visits', icon: 'assignment', label: 'Визиты', badge: todayCount.value || null },
-  { to: '/plan', icon: 'calendar_add_on', label: 'Планировать' },
+  { to: '/visits', icon: 'event_note', label: 'Визиты', badge: todayCount.value || null },
+  { to: '/plan', icon: 'add', label: 'План', center: true },
   { to: '/map', icon: 'map', label: 'Карта' },
   { to: '/profile', icon: 'person', label: 'Профиль' },
 ])
@@ -39,93 +41,110 @@ function isActive(item) {
 </script>
 
 <style scoped>
-.bottom-nav {
+.dock-wrap {
   position: fixed;
-  bottom: 0;
   left: 0;
   right: 0;
-  width: 100%;
-  height: var(--bottom-nav-height);
-  padding-bottom: var(--safe-area-bottom);
+  bottom: 0;
+  padding: 0 14px calc(12px + var(--safe-area-bottom));
+  z-index: var(--z-dropdown);
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-bg-primary) 30%, transparent);
+}
+
+@media (min-width: 768px) {
+  .dock-wrap { display: none; }
+}
+
+.dock {
+  pointer-events: auto;
+  max-width: 460px;
+  margin: 0 auto;
+  height: 70px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  background: var(--color-bg-secondary);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-top: 1px solid var(--color-border);
-  z-index: var(--z-dropdown);
+  justify-content: space-between;
+  border-radius: 28px;
+  background: var(--color-bg-glass);
+  backdrop-filter: saturate(1.8) blur(22px);
+  -webkit-backdrop-filter: saturate(1.8) blur(22px);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-dock);
 }
 
-/* Hide on desktop when sidebar is shown */
-@media (min-width: 768px) {
-  .bottom-nav {
-    display: none;
-  }
-}
-
-.nav-item {
+.dock-item {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 3px;
   text-decoration: none;
   color: var(--color-text-tertiary);
-  transition: color var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dock-icon {
   position: relative;
-  padding: var(--space-sm) var(--space-sm);
-  border-radius: var(--radius-md);
-  flex: 1;
-  min-width: 0;
-}
-
-.nav-item.active {
-  color: var(--color-accent);
-}
-
-.nav-item:active {
-  transform: scale(0.95);
-}
-
-.nav-icon-wrap {
-  position: relative;
-  width: 28px;
-  height: 28px;
+  width: 46px;
+  height: 32px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background var(--transition-base), color var(--transition-base), transform var(--transition-spring);
+}
+.dock-icon .material-symbols-rounded { font-size: 24px; }
+
+.dock-item:active .dock-icon { transform: scale(0.88); }
+
+.dock-item.active { color: var(--color-text-primary); }
+.dock-item.active .dock-icon {
+  background: var(--ink);
+  color: var(--on-ink);
+  transform: translateY(-1px);
 }
 
-.nav-icon {
-  font-size: 26px;
-  transition: font-variation-settings var(--transition-fast);
+.dock-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: color var(--transition-base);
 }
 
-.nav-item.active .nav-icon {
-  font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+/* Центральная кнопка «План» — лаймовая */
+.dock-item.center .dock-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 20px;
+  background: var(--lime);
+  color: #131417;
+  box-shadow: 0 8px 20px rgba(160, 210, 20, 0.45);
+  transform: translateY(-4px) rotate(0deg);
 }
+.dock-item.center .dock-icon .material-symbols-rounded { font-size: 28px; font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24; }
+.dock-item.center .dock-label { display: none; }
+.dock-item.center.active .dock-icon { background: var(--ink); color: var(--lime); transform: translateY(-4px); box-shadow: var(--shadow-glow-primary); }
 
-.nav-badge {
+.dock-badge {
   position: absolute;
-  top: -4px;
-  right: -8px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: var(--radius-full);
-  background: var(--color-danger);
-  color: white;
+  top: -5px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--brand-red);
+  color: #fff;
   font-size: 10px;
-  font-weight: var(--font-weight-bold);
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  line-height: 1;
-}
-
-.nav-label {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.2px;
+  border: 2px solid var(--color-bg-card);
+  animation: successBounce 500ms var(--ease-spring) both;
 }
 </style>

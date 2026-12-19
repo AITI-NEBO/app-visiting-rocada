@@ -1,57 +1,88 @@
 <template>
-  <div class="infopovod-page">
-    <AppHeader title="Заполнение инфоповодов" :showBack="false" />
+  <div class="page infopovod-page">
+    <AppHeader title="Инфоповоды" :showBack="false" />
 
     <div class="page-content">
-      <div v-if="loading" class="loading-state glass">
-        <span class="material-symbols-rounded spin">progress_activity</span>
-        <p>Загрузка инфоповодов...</p>
+      <div v-if="loading" class="info-loading">
+        <div class="skeleton" style="height: 90px; border-radius: 26px"></div>
+        <div class="skeleton" style="height: 260px; border-radius: 26px"></div>
       </div>
 
-      <div v-else-if="errorMsg" class="error-banner">
+      <div v-else-if="errorMsg" class="banner banner-error">
         <span class="material-symbols-rounded">error</span>
         <span>{{ errorMsg }}</span>
       </div>
 
-      <div v-else-if="!items.length" class="empty-state glass">
-        <span class="material-symbols-rounded">info</span>
-        <h3>Инфоповоды не найдены</h3>
-        <p>Для данной сделки нет доступных инфоповодов.</p>
-        <button class="primary-btn mt-4" @click="finish">На главную</button>
+      <div v-else-if="!items.length" class="empty-state animate-fade-in-up">
+        <div class="empty-art"><span class="material-symbols-rounded">lightbulb</span></div>
+        <p class="empty-title">Инфоповоды не найдены</p>
+        <p class="empty-text">Для данной сделки нет доступных инфоповодов.</p>
+        <button class="btn btn-ink btn-sm" style="margin-top: 8px" @click="finish">На главную</button>
       </div>
 
       <div v-else class="infopovod-container">
-        <!-- Form Block -->
-        <form @submit.prevent="submitForm" class="povod-form">
-          <div v-for="item in items" :key="item.id" class="card povod-card glass">
-            <h3 class="povod-name">{{ item.name }}</h3>
+        <!-- Progress -->
+        <section class="info-hero hero-card animate-fade-in-up">
+          <span class="ih-eyebrow">Обратная связь клиента</span>
+          <p class="ih-title display">Расскажите, как клиент отнёсся к инфоповодам</p>
+          <div class="ih-progress">
+            <div class="ih-bar"><span :style="{ width: (filledCount / items.length * 100) + '%' }"></span></div>
+            <span class="ih-count num">{{ filledCount }}/{{ items.length }}</span>
+          </div>
+        </section>
 
-            <div class="field">
-              <label>Статус</label>
-              <select class="form-select" v-model="formData[item.id].status_id" required>
-                <option value="0" disabled>Выберите статус</option>
-                <template v-if="item.statuses.success && item.statuses.success.length">
-                  <option v-for="st in item.statuses.success" :key="st.id" :value="st.id">
-                    {{ st.name }} {{ st.is_comment_required ? '(Обязателен комментарий)' : '' }}
-                  </option>
-                </template>
-                <template v-if="item.statuses.error && item.statuses.error.length">
-                  <option v-for="st in item.statuses.error" :key="st.id" :value="st.id">
-                    {{ st.name }} {{ st.is_comment_required ? '(Обязателен комментарий)' : '' }}
-                  </option>
-                </template>
-                <template v-if="item.statuses.potential && item.statuses.potential.length">
-                  <option v-for="st in item.statuses.potential" :key="st.id" :value="st.id">
-                    {{ st.name }} {{ st.is_comment_required ? '(Обязателен комментарий)' : '' }}
-                  </option>
-                </template>
-              </select>
+        <form @submit.prevent="submitForm" class="povod-form">
+          <div
+            v-for="(item, idx) in items"
+            :key="item.id"
+            class="povod-card animate-fade-in-up"
+            :class="{ filled: formData[item.id]?.status_id && formData[item.id].status_id !== '0' }"
+            :style="{ animationDelay: (idx * 60 + 80) + 'ms' }"
+          >
+            <div class="povod-head">
+              <span class="povod-idx num">{{ idx + 1 }}</span>
+              <h3 class="povod-name">{{ item.name }}</h3>
+              <span class="material-symbols-rounded povod-done fill">check_circle</span>
             </div>
 
-            <div class="field mt-3">
-              <label>Комментарий {{ isCommentRequired(item.id) ? '*' : '(Важна любая обратная связь)' }}</label>
+            <div v-if="item.products?.length" class="povod-products">
+              <span v-for="p in item.products" :key="p.xml_id" class="prod-chip">
+                <span class="material-symbols-rounded">package_2</span>{{ p.name }}
+              </span>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Реакция клиента <span class="req">*</span></label>
+              <div class="status-groups">
+                <template v-for="grp in statusGroups" :key="grp.key">
+                  <div v-if="item.statuses[grp.key] && item.statuses[grp.key].length" class="status-group" :class="'g-' + grp.key">
+                    <span class="sg-label"><span class="material-symbols-rounded">{{ grp.icon }}</span>{{ grp.label }}</span>
+                    <div class="sg-options">
+                      <button
+                        v-for="st in item.statuses[grp.key]"
+                        :key="st.id"
+                        type="button"
+                        class="st-btn"
+                        :class="{ selected: formData[item.id].status_id == st.id }"
+                        @click="formData[item.id].status_id = st.id"
+                      >
+                        {{ st.name }}
+                        <span v-if="st.is_comment_required" class="st-req" title="Обязателен комментарий">комментарий</span>
+                      </button>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">
+                Комментарий
+                <span v-if="isCommentRequired(item.id)" class="req">*</span>
+                <span v-else class="hint">важна любая обратная связь</span>
+              </label>
               <textarea
-                class="form-textarea"
+                class="textarea form-textarea"
                 rows="3"
                 v-model="formData[item.id].comment"
                 :placeholder="commentPlaceholder(item.id)"
@@ -60,80 +91,86 @@
             </div>
 
             <!-- Динамические поля выбранного статуса завершения -->
-            <template v-if="statusFields(item.id)">
-              <div v-if="statusFields(item.id).add_date" class="field mt-3">
-                <label>Дата следующей коммуникации</label>
-                <input type="date" class="form-input" v-model="formData[item.id].next_comm_date" />
-              </div>
+            <transition name="fade">
+              <div v-if="statusFields(item.id)" class="dyn-fields">
+                <div v-if="statusFields(item.id).add_date" class="field">
+                  <label class="field-label"><span class="material-symbols-rounded">event</span>Дата следующей коммуникации</label>
+                  <input type="date" class="input form-input" v-model="formData[item.id].next_comm_date" />
+                </div>
 
-              <div v-if="statusFields(item.id).fio" class="field mt-3">
-                <label>ФИО *</label>
-                <input type="text" class="form-input" v-model="formData[item.id].fio" required />
-              </div>
+                <div v-if="statusFields(item.id).fio" class="field">
+                  <label class="field-label"><span class="material-symbols-rounded">badge</span>ФИО <span class="req">*</span></label>
+                  <input type="text" class="input form-input" v-model="formData[item.id].fio" required />
+                </div>
 
-              <div v-if="statusFields(item.id).phone" class="field mt-3">
-                <label>Номер телефона *</label>
-                <input type="tel" class="form-input" v-model="formData[item.id].phone" required />
-              </div>
+                <div v-if="statusFields(item.id).phone" class="field">
+                  <label class="field-label"><span class="material-symbols-rounded">call</span>Номер телефона <span class="req">*</span></label>
+                  <input type="tel" class="input form-input" v-model="formData[item.id].phone" required />
+                </div>
 
-              <div v-if="statusFields(item.id).payment_type" class="field mt-3">
-                <label>Форма оплаты</label>
-                <select v-if="paymentTypes.length" class="form-select" v-model="formData[item.id].payment_type">
-                  <option value="">Выберите форму оплаты (опц.)</option>
-                  <option v-for="pt in paymentTypes" :key="pt.id" :value="pt.id">{{ pt.name }}</option>
-                </select>
-                <input v-else type="text" class="form-input" v-model="formData[item.id].payment_type" />
-              </div>
+                <div v-if="statusFields(item.id).payment_type" class="field">
+                  <label class="field-label"><span class="material-symbols-rounded">credit_card</span>Форма оплаты</label>
+                  <div v-if="paymentTypes.length" class="pay-chips">
+                    <button
+                      v-for="pt in paymentTypes"
+                      :key="pt.id"
+                      type="button"
+                      class="chip"
+                      :class="{ active: formData[item.id].payment_type === pt.id }"
+                      @click="formData[item.id].payment_type = formData[item.id].payment_type === pt.id ? '' : pt.id"
+                    >{{ pt.name }}</button>
+                  </div>
+                  <input v-else type="text" class="input form-input" v-model="formData[item.id].payment_type" />
+                </div>
 
-              <div v-if="statusFields(item.id).launch_bp && item.products && item.products.length" class="field mt-3">
-                <label>Продукт</label>
-                <select class="form-select" v-model="formData[item.id].product">
-                  <option value="">Выберите продукт (опц.)</option>
-                  <option v-for="p in item.products" :key="p.xml_id" :value="p.xml_id">{{ p.name }}</option>
-                </select>
+                <div v-if="statusFields(item.id).launch_bp && item.products && item.products.length" class="field">
+                  <label class="field-label"><span class="material-symbols-rounded">package_2</span>Продукт</label>
+                  <select class="select form-select" v-model="formData[item.id].product">
+                    <option value="">Выберите продукт (опц.)</option>
+                    <option v-for="p in item.products" :key="p.xml_id" :value="p.xml_id">{{ p.name }}</option>
+                  </select>
+                </div>
               </div>
-            </template>
+            </transition>
           </div>
 
-          <button type="submit" class="primary-btn submit-btn" :disabled="submitting">
-            <span v-if="submitting" class="material-symbols-rounded spin">progress_activity</span>
-            <span v-else class="material-symbols-rounded">check_circle</span>
-            {{ submitting ? 'Сохранение...' : 'Отправить результаты' }}
-          </button>
+          <!-- Голосовой ввод — в разработке -->
+          <div class="voice-card">
+            <span class="tile tile-slate"><span class="material-symbols-rounded">mic</span></span>
+            <div class="voice-text">
+              <p class="voice-title">Голосовой ввод <span class="dev-badge">скоро</span></p>
+              <p class="voice-desc">Продиктуйте итоги — AI сам заполнит поля.</p>
+            </div>
+          </div>
 
-          <button type="button" class="no-result-btn" :disabled="submitting" @click="finish">
-            <span class="material-symbols-rounded">block</span>
-            Без результата
-          </button>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-lime btn-block submit-btn" :disabled="submitting">
+              <span v-if="submitting" class="material-symbols-rounded spin">progress_activity</span>
+              <span v-else class="material-symbols-rounded">send</span>
+              {{ submitting ? 'Сохранение…' : 'Отправить результаты' }}
+            </button>
+
+            <button type="button" class="btn btn-ghost btn-block no-result-btn" :disabled="submitting" @click="finish">
+              <span class="material-symbols-rounded">block</span>
+              Без результата
+            </button>
+          </div>
         </form>
-
-        <!-- Voice Input Block (Moved & Disabled) -->
-        <div class="card voice-card glass in-development">
-          <div class="dev-badge">В разработке</div>
-          <h3 class="card-title text-gray-400">Голосовой ввод</h3>
-          <p class="card-desc text-gray-500">Продиктуйте итоги по всем инфоповодам, и AI автоматически заполнит поля.</p>
-
-          <button class="voice-btn disabled-btn" disabled>
-            <span class="material-symbols-rounded">mic_off</span>
-            <span class="font-bold">Начать запись</span>
-          </button>
-        </div>
       </div>
-
     </div>
 
-    <!-- Toast внутри корневого div -->
-    <div class="toast-container" v-if="toastMsg">
-      <div class="toast animate-fade-in-up">
+    <transition name="toast">
+      <div class="toast" v-if="toastMsg">
         <span class="material-symbols-rounded">info</span>
         {{ toastMsg }}
       </div>
-    </div>
+    </transition>
   </div>
 </template>
 
+
 <script setup>
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useVisits } from '../composables/useVisits'
 import AppHeader from '../components/AppHeader.vue'
@@ -171,6 +208,18 @@ function showToast(msg) {
 
 // Варианты «Формы оплаты» из настроек модуля
 const paymentTypes = ref([])
+
+// Группы статусов — кнопками вместо выпадающего списка
+const statusGroups = [
+  { key: 'success', label: 'Положительно', icon: 'thumb_up' },
+  { key: 'potential', label: 'Потенциал', icon: 'schedule' },
+  { key: 'error', label: 'Отрицательно', icon: 'thumb_down' },
+]
+
+// Сколько инфоповодов уже со статусом
+const filledCount = computed(() =>
+  items.value.filter(i => formData[i.id] && formData[i.id].status_id && formData[i.id].status_id !== '0').length
+)
 
 onMounted(async () => {
   try {
@@ -406,120 +455,78 @@ function finish() {
 </script>
 
 <style scoped>
-.infopovod-page {
-  display: flex; flex-direction: column; min-height: 100dvh;
+.info-loading { display: flex; flex-direction: column; gap: 14px; }
+.infopovod-container { display: flex; flex-direction: column; gap: 16px; }
+
+.info-hero { padding: 20px; }
+.ih-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
+.ih-title { font-size: 19px; line-height: 1.25; font-weight: 600; margin-top: 8px; color: #fff; }
+.ih-progress { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.ih-bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.ih-bar span { display: block; height: 100%; background: var(--lime); border-radius: 4px; transition: width 600ms var(--ease-out); }
+.ih-count { font-size: 15px; font-weight: 600; color: var(--lime); }
+
+.povod-form { display: flex; flex-direction: column; gap: 14px; }
+.povod-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
+  border: 2px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 300ms;
 }
-.page-content {
-  flex: 1; padding: var(--space-base); padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 80px);
+.povod-card.filled { border-color: var(--lime-strong); }
+.povod-head { display: flex; align-items: flex-start; gap: 12px; }
+.povod-idx {
+  width: 32px; height: 32px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink); color: var(--on-ink); font-size: 14px; font-weight: 700;
 }
+.povod-name { flex: 1; font-size: 16px; font-weight: 700; line-height: 1.3; padding-top: 4px; }
+.povod-done { color: var(--lime-text); font-size: 26px; opacity: 0; transform: scale(0.4); transition: all 400ms var(--ease-spring); }
+.povod-card.filled .povod-done { opacity: 1; transform: scale(1); }
 
-.loading-state, .empty-state {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 40px var(--space-lg); text-align: center; gap: var(--space-md);
-  color: var(--color-text-secondary);
+.povod-products { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
+.prod-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 999px; background: var(--peach-soft); color: var(--peach); }
+.prod-chip .material-symbols-rounded { font-size: 15px; }
+
+.field-label .hint { font-weight: 500; color: var(--color-text-tertiary); font-size: 12px; }
+.field-label .material-symbols-rounded { font-size: 18px; }
+
+.status-groups { display: flex; flex-direction: column; gap: 12px; }
+.status-group { --g: var(--slate); --gs: var(--slate-soft); }
+.g-success { --g: var(--mint); --gs: var(--mint-soft); }
+.g-potential { --g: var(--peach); --gs: var(--peach-soft); }
+.g-error { --g: var(--rose); --gs: var(--rose-soft); }
+.sg-label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--g); margin-bottom: 6px; }
+.sg-label .material-symbols-rounded { font-size: 15px; }
+.sg-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 42px; padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--color-bg-primary);
+  border: 2px solid transparent;
+  font-size: 14px; font-weight: 600; color: var(--color-text-primary);
+  text-align: left;
+  transition: all 220ms var(--ease-out);
 }
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { 100% { transform: rotate(360deg); } }
+.st-btn:active { transform: scale(0.97); }
+.st-btn.selected { background: var(--gs); border-color: var(--g); color: var(--g); }
+.st-req { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.6; }
 
-.error-banner {
-  display: flex; align-items: center; gap: 8px; padding: 16px;
-  background: rgba(255, 68, 68, 0.1); color: var(--color-danger); border-radius: 12px;
-}
+.dyn-fields { display: flex; flex-direction: column; gap: 14px; padding: 14px; border-radius: 18px; background: var(--color-bg-primary); }
+.dyn-fields .input, .dyn-fields .select { background: var(--color-bg-card); }
+.pay-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.infopovod-container { display: flex; flex-direction: column; gap: var(--space-lg); }
+.voice-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; border: 1.5px dashed var(--color-border-light); opacity: 0.8; }
+.voice-text { flex: 1; }
+.voice-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.voice-desc { font-size: 12.5px; color: var(--color-text-tertiary); }
+.dev-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: var(--lilac-soft); color: var(--lilac); }
 
-.card { padding: var(--space-lg); border-radius: var(--radius-xl); background: var(--color-bg-card); box-shadow: var(--shadow-sm); }
-.card-title { font-size: var(--font-size-md); font-weight: var(--font-weight-bold); margin-bottom: 4px; }
-.card-desc { font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-bottom: var(--space-md); }
-
-.voice-btn {
-  width: 100%; padding: 16px; display: flex; align-items: center; justify-content: center; gap: 8px;
-  background: var(--color-primary); color: white; border-radius: var(--radius-lg);
-  border: none; cursor: pointer; transition: opacity 0.2s;
-}
-.voice-btn:active { opacity: 0.8; }
-
-.recording-state {
-  display: flex; flex-direction: column; align-items: center; gap: var(--space-md);
-  padding: var(--space-md); background: rgba(239, 68, 68, 0.1); border-radius: var(--radius-lg); border: 1px solid rgba(239,68,68,0.3);
-}
-.recording-indicator { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: bold; color: var(--color-danger); }
-.rec-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--color-danger); }
-
-.recording-actions { display: flex; gap: 10px; width: 100%; }
-.stop-btn, .cancel-btn {
-  flex: 1; padding: 12px; display: flex; align-items: center; justify-content: center; gap: 6px;
-  border-radius: var(--radius-md); border: none; cursor: pointer; font-weight: 500; font-size: 14px;
-}
-.stop-btn { background: var(--color-success); color: white; }
-.cancel-btn { background: var(--color-bg-elevated); color: var(--color-text-secondary); }
-
-.audio-processing {
-  display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px;
-  color: var(--color-accent); font-weight: bold; font-size: 14px;
-}
-
-.povod-form { display: flex; flex-direction: column; gap: var(--space-md); }
-.povod-card { display: flex; flex-direction: column; }
-.povod-name { font-size: var(--font-size-md); font-weight: 600; margin-bottom: 12px; color: var(--color-text-primary); }
-
-.field label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; color: var(--color-text-tertiary); margin-bottom: 6px; }
-.form-select, .form-input, .form-textarea {
-  width: 100%; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border);
-  background: var(--color-bg-input); color: var(--color-text-primary); font-size: 14px;
-}
-.form-select:focus, .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--color-primary); }
-.form-select:required:invalid { color: var(--color-text-tertiary); }
-
-.submit-btn {
-  width: 100%; padding: 16px; margin-top: 20px; border-radius: var(--radius-xl); border: none;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-  color: white; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px;
-}
-.submit-btn:disabled { opacity: 0.7; pointer-events: none; }
-
-.no-result-btn {
-  width: 100%; padding: 14px; margin-top: 10px; border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border); background: var(--color-bg-card);
-  color: var(--color-text-secondary); font-size: 15px; font-weight: 500;
-  cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px;
-}
-.no-result-btn:disabled { opacity: 0.6; pointer-events: none; }
-
-.mt-2 { margin-top: 8px; }
-.mt-3 { margin-top: 12px; }
-.mt-4 { margin-top: 16px; }
-
-.primary-btn { padding: 12px 24px; border-radius: var(--radius-lg); background: var(--color-primary); color: white; border: none; cursor: pointer; font-weight: 500; }
-
-.in-development {
-  opacity: 0.6;
-  filter: grayscale(100%);
-  position: relative;
-  pointer-events: none;
-}
-
-.dev-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: var(--color-bg-elevated);
-  color: var(--color-text-tertiary);
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  font-size: 10px;
-  font-weight: bold;
-  text-transform: uppercase;
-  border: 1px solid var(--color-border);
-}
-
-.disabled-btn {
-  background: var(--color-border) !important;
-  color: var(--color-text-secondary) !important;
-  cursor: not-allowed;
-  opacity: 1 !important;
-}
-
-.toast-container { position: fixed; bottom: 80px; left: 0; right: 0; display: flex; justify-content: center; z-index: 100; pointer-events: none; }
-.toast { background: var(--color-text-primary); color: var(--color-bg-base); padding: 12px 20px; border-radius: 30px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.form-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 </style>

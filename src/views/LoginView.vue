@@ -1,69 +1,80 @@
 <template>
   <div class="login-page">
-    <!-- Background orbs -->
-    <div class="bg-orb bg-orb-1"></div>
-    <div class="bg-orb bg-orb-2"></div>
-    <div class="bg-orb bg-orb-3"></div>
+    <div class="login-grid" aria-hidden="true"></div>
 
-    <div class="login-content">
-      <!-- Logo -->
-      <div class="logo-section animate-fade-in-up">
-        <div class="logo-wrapper">
-          <div class="logo-ring"></div>
-          <div class="logo-ring logo-ring-outer"></div>
-          <div class="logo-icon">
-            <img src="/logo.jpeg" alt="RocadaMed" class="logo-img" />
-          </div>
+    <header class="login-top animate-fade-in-down">
+      <img src="/logo.jpeg" alt="RocadaMed" class="login-logo" />
+      <span class="login-brand">RocadaMed</span>
+      <span class="login-tag">для выездных сотрудников</span>
+    </header>
+
+    <!-- Плавающие «превью» интерфейса -->
+    <div class="login-art" aria-hidden="true">
+      <div class="float-card fc-visit">
+        <span class="fc-time num">10:00</span>
+        <div class="fc-lines">
+          <span class="fc-line w80"></span>
+          <span class="fc-line w60"></span>
         </div>
-        <h1 class="brand-name">
-          <span class="text-gradient">RocadaMed</span>
-        </h1>
-        <p class="brand-tagline">Мобильное приложение для<br/>выездных сотрудников</p>
+        <span class="fc-pill">Сегодня</span>
       </div>
-
-      <!-- Auth box -->
-      <div class="auth-box animate-fade-in-up" style="animation-delay: 200ms">
-        <!-- Сессия истекла -->
-        <div v-if="sessionExpired" class="error-banner expired-banner">
-          <span class="material-symbols-rounded error-icon">schedule</span>
-          <span>Срок действия сессии истёк. Авторизуйтесь снова.</span>
-        </div>
-
-        <!-- Error -->
-        <div v-if="errorMsg" class="error-banner">
-          <span class="material-symbols-rounded error-icon">error</span>
-          <span>{{ errorMsg }}</span>
-        </div>
-
-        <!-- OAuth кнопка -->
-        <button
-          class="oauth-btn"
-          :disabled="loading"
-          @click="handleOAuth"
-        >
-          <span v-if="loading" class="btn-loading">
-            <span class="material-symbols-rounded spinning">progress_activity</span>
-            Выполняется вход...
-          </span>
-          <span v-else class="btn-content">
-            <span class="b24-logo">
-              <img src="/logo.jpeg" alt="" class="oauth-logo" />
-            </span>
-            Войти через Битрикс24
-          </span>
-        </button>
-
-        <p class="portal-hint">
-          Портал: <a href="https://office.rocadatech.ru" target="_blank" class="portal-link">office.rocadatech.ru</a>
-        </p>
+      <div class="float-card fc-ring">
+        <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" class="t" /><circle cx="30" cy="30" r="24" class="f" /></svg>
+        <span class="num">72%</span>
+      </div>
+      <div class="float-card fc-pin">
+        <span class="material-symbols-rounded fill">location_on</span>
+        <span>Вы на месте</span>
+      </div>
+      <div class="float-card fc-check">
+        <span class="material-symbols-rounded">check</span>
       </div>
     </div>
 
-    <!-- Footer -->
-    <div class="login-footer">
-      <span class="material-symbols-rounded" style="font-size:16px">lock</span>
-      Защищённое подключение
-    </div>
+    <section class="login-hero">
+      <h1 class="login-title display animate-fade-in-up">
+        Визиты.<br />
+        <span class="hl">Маршруты.</span><br />
+        Итоги.
+      </h1>
+      <p class="login-sub animate-fade-in-up" style="animation-delay: 80ms">
+        Весь рабочий день в одном приложении — от плана до отчёта в CRM.
+      </p>
+    </section>
+
+    <section class="auth-box animate-fade-in-up" style="animation-delay: 160ms">
+      <div v-if="sessionExpired" class="banner banner-warn">
+        <span class="material-symbols-rounded">schedule</span>
+        <span>Срок действия сессии истёк. Авторизуйтесь снова.</span>
+      </div>
+
+      <div v-if="errorMsg" class="banner banner-error">
+        <span class="material-symbols-rounded">error</span>
+        <span>{{ errorMsg }}</span>
+      </div>
+
+      <button class="btn btn-ink btn-block oauth-btn" :disabled="loading" @click="handleOAuth">
+        <template v-if="loading">
+          <span class="material-symbols-rounded spin">progress_activity</span>
+          Выполняется вход…
+        </template>
+        <template v-else>
+          <span class="b24-badge">24</span>
+          Войти через Битрикс24
+          <span class="material-symbols-rounded">arrow_forward</span>
+        </template>
+      </button>
+
+      <button v-if="isDemo" class="btn btn-lime btn-block" @click="handleDemo">
+        <span class="material-symbols-rounded">play_circle</span>
+        Демо-режим (без входа)
+      </button>
+
+      <p class="portal-hint">
+        Портал <a href="https://office.rocadatech.ru" target="_blank" rel="noopener">office.rocadatech.ru</a>
+        · <span class="material-symbols-rounded">lock</span> защищённое подключение
+      </p>
+    </section>
   </div>
 </template>
 
@@ -75,6 +86,7 @@ import { useAuth } from '../composables/useAuth'
 const router = useRouter()
 const route  = useRoute()
 const auth   = useAuth()
+const isDemo = auth.isDemo
 
 const loading  = ref(false)
 const errorMsg = ref('')
@@ -93,212 +105,103 @@ function handleOAuth() {
     loading.value  = false
   }
 }
+
+async function handleDemo() {
+  await auth.loginDemo()
+  router.replace(route.query.redirect || '/')
+}
 </script>
 
 <style scoped>
-/* Page */
 .login-page {
+  position: relative;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-xl) var(--space-lg);
-  position: relative;
-  overflow: hidden;
+  padding: calc(20px + var(--safe-area-top)) 22px calc(24px + var(--safe-area-bottom));
   background: var(--color-bg-primary);
-}
-
-/* Background orbs */
-.bg-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  pointer-events: none;
-  animation: float 6s ease-in-out infinite;
-}
-.bg-orb-1 {
-  width: 300px; height: 300px; top: -80px; right: -60px;
-  background: radial-gradient(circle, rgba(99,102,241,.25), transparent 70%);
-}
-.bg-orb-2 {
-  width: 250px; height: 250px; bottom: -60px; left: -40px;
-  background: radial-gradient(circle, rgba(16,185,129,.15), transparent 70%);
-  animation-delay: -3s;
-}
-.bg-orb-3 {
-  width: 200px; height: 200px; top: 40%; left: 50%;
-  transform: translateX(-50%);
-  background: radial-gradient(circle, rgba(139,92,246,.1), transparent 70%);
-  animation-delay: -1.5s;
-}
-
-/* Content */
-.login-content {
+  overflow: hidden;
+  max-width: 560px;
+  margin: 0 auto;
   width: 100%;
-  max-width: 380px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xl);
-  z-index: 1;
 }
-
-/* Logo */
-.logo-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-md);
-}
-
-.logo-wrapper {
-  position: relative;
-  width: 96px; height: 96px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.logo-ring {
+.login-grid {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary)) border-box;
-  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: spin 8s linear infinite;
-}
-.logo-ring-outer {
-  inset: -8px; opacity: .4;
-  animation: spin 12s linear infinite reverse;
+  background-image: radial-gradient(rgba(19, 20, 23, 0.09) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse at 70% 25%, #000 10%, transparent 65%);
+  -webkit-mask-image: radial-gradient(ellipse at 70% 25%, #000 10%, transparent 65%);
+  pointer-events: none;
 }
 
-.logo-icon {
-  width: 72px; height: 72px;
-  border-radius: 50%;
-  overflow: hidden;
-  position: relative;
-  z-index: 1;
-}
-.logo-img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  animation: float 4s ease-in-out infinite;
-}
+.login-top { position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.login-logo { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; box-shadow: 0 8px 20px rgba(193, 18, 31, 0.28); }
+.login-brand { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: -0.02em; }
+.login-tag { font-size: 12px; color: var(--color-text-tertiary); width: 100%; margin-left: 54px; margin-top: -10px; }
 
-.brand-name {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-extrabold);
-  letter-spacing: -0.5px;
-}
-.brand-tagline {
-  font-size: var(--font-size-base);
-  color: var(--color-text-secondary);
-  text-align: center;
-  line-height: var(--line-height-relaxed);
-}
-
-/* Auth box */
-.auth-box {
-  width: 100%;
-  background: rgba(255,255,255,.04);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-xl);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  align-items: center;
-}
-
-/* Error */
-.error-banner {
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 12px 14px;
-  background: rgba(239,68,68,.12);
-  border: 1px solid rgba(239,68,68,.3);
-  border-radius: var(--radius-md);
-  color: #fca5a5;
-  font-size: var(--font-size-sm);
-  line-height: 1.4;
-}
-
-.expired-banner {
-  background: rgba(245,158,11,.12);
-  border-color: rgba(245,158,11,.3);
-  color: #fcd34d;
-}
-.error-icon { font-size: 18px; flex-shrink: 0; color: #ef4444; margin-top: 1px; }
-
-/* OAuth button */
-.oauth-btn {
-  width: 100%;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-  color: white;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: transform .15s, box-shadow .15s, opacity .15s;
-  box-shadow: var(--shadow-glow-accent);
-  border: none;
-}
-.oauth-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 0 36px var(--color-accent-glow);
-}
-.oauth-btn:active:not(:disabled) { transform: scale(.97); }
-.oauth-btn:disabled { opacity: .6; cursor: not-allowed; }
-
-.btn-content, .btn-loading {
-  display: flex; align-items: center; gap: 10px;
-}
-
-.b24-logo {
-  width: 26px; height: 26px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid rgba(255,255,255,.4);
-  flex-shrink: 0;
-}
-.oauth-logo { width: 100%; height: 100%; object-fit: cover; }
-
-.spinning { animation: spin .8s linear infinite; font-size: 20px; }
-
-/* Hint */
-.portal-hint {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-}
-.portal-link { color: var(--color-accent); text-decoration: underline dotted; }
-
-/* Footer */
-.login-footer {
+/* Art */
+.login-art { position: relative; height: 230px; margin: 10px 0 0; }
+.float-card {
   position: absolute;
-  bottom: var(--space-xl);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  border-radius: 22px;
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+  gap: 10px;
+  animation: drift 6s ease-in-out infinite;
 }
+.fc-visit { left: 0; top: 34px; padding: 14px 16px; width: 230px; transform: rotate(-4deg); animation-delay: -1s; }
+.fc-time { font-size: 18px; font-weight: 700; }
+.fc-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+.fc-line { height: 7px; border-radius: 4px; background: var(--color-bg-elevated); }
+.fc-line.w80 { width: 80%; } .fc-line.w60 { width: 55%; }
+.fc-pill { font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: var(--lilac-soft); color: var(--lilac); }
 
-/* Desktop */
-@media (min-width: 768px) {
-  .login-content { max-width: 420px; }
-  .logo-wrapper { width: 110px; height: 110px; }
-  .logo-icon { width: 80px; height: 80px; }
-  .brand-name { font-size: 2.5rem; }
+.fc-ring { right: 6px; top: 0; width: 104px; height: 104px; justify-content: center; background: var(--hero-bg); border-color: transparent; border-radius: 30px; transform: rotate(6deg); animation-delay: -3s; }
+.fc-ring svg { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); transform: rotate(-90deg); }
+.fc-ring circle { fill: none; stroke-width: 6; stroke-linecap: round; }
+.fc-ring .t { stroke: rgba(255,255,255,0.12); }
+.fc-ring .f { stroke: var(--lime); stroke-dasharray: 108 151; animation: ringFill 2.4s var(--ease-out) both; }
+.fc-ring .num { color: #fff; font-size: 16px; font-weight: 600; }
+
+.fc-pin { right: 30px; top: 150px; padding: 10px 16px 10px 10px; font-size: 13px; font-weight: 700; background: var(--lime); border-color: transparent; color: #131417; transform: rotate(-3deg); animation-delay: -2s; }
+.fc-pin .material-symbols-rounded { width: 32px; height: 32px; border-radius: 50%; background: #131417; color: var(--lime); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+.fc-check { left: 40px; top: 150px; width: 52px; height: 52px; border-radius: 18px; justify-content: center; color: var(--mint); background: var(--mint-soft); border-color: transparent; transform: rotate(8deg); animation-delay: -4s; }
+
+@keyframes drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
 }
+@keyframes ringFill { from { stroke-dasharray: 0 151; } }
+
+/* Hero */
+.login-hero { position: relative; margin-top: auto; }
+.login-title { font-size: 42px; line-height: 1.04; font-weight: 700; letter-spacing: -0.035em; }
+.login-title .hl {
+  background: linear-gradient(transparent 58%, var(--lime) 58%, var(--lime) 92%, transparent 92%);
+  padding: 0 4px;
+  margin: 0 -4px;
+}
+.login-sub { margin-top: 14px; font-size: 15px; color: var(--color-text-secondary); max-width: 320px; line-height: 1.5; }
+
+.auth-box { position: relative; display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+.oauth-btn { --btn-h: 58px; justify-content: space-between; padding: 0 10px 0 10px; }
+.b24-badge {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--lime); color: #131417;
+  font-family: var(--font-display); font-weight: 800; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+}
+.oauth-btn > .material-symbols-rounded:last-child { width: 38px; }
+
+.portal-hint {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px;
+  margin-top: 6px; font-size: 12px; color: var(--color-text-tertiary); text-align: center;
+}
+.portal-hint a { color: var(--color-text-secondary); font-weight: 600; }
+.portal-hint .material-symbols-rounded { font-size: 14px; }
 </style>

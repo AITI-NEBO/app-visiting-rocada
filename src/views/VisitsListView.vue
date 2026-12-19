@@ -1,92 +1,89 @@
 <template>
-  <div class="visits-page">
+  <div class="page visits-page">
     <AppHeader title="Визиты" />
 
     <div class="page-content">
+      <!-- Title + summary -->
+      <section class="list-head animate-fade-in-up">
+        <h2 class="list-title display">{{ tabMeta.title }}</h2>
+        <p class="list-sub">{{ summary }}</p>
+      </section>
+
       <!-- Переключатель направлений -->
       <div v-if="hasMultiple" class="direction-bar animate-fade-in-down">
         <button
           v-for="dir in directions"
           :key="dir.id"
-          class="dir-btn"
+          class="chip"
           :class="{ active: currentDirection?.id === dir.id }"
           @click="switchDirection(dir.id)"
         >
+          <span class="material-symbols-rounded">{{ dirIcon(dir.icon) }}</span>
           {{ dir.name }}
         </button>
       </div>
 
-      <!-- Tab switcher -->
-      <div class="tab-bar animate-fade-in-down">
+      <!-- Segmented tabs -->
+      <div class="segmented animate-fade-in-down" role="tablist" :style="{ '--idx': tabIndex }">
+        <span class="seg-indicator" aria-hidden="true"></span>
         <button
-          class="tab-btn"
-          :class="{ active: activeTab === 'today' }"
-          @click="activeTab = 'today'"
+          v-for="t in tabs"
+          :key="t.key"
+          class="seg-btn"
+          :class="{ active: activeTab === t.key }"
+          role="tab"
+          :aria-selected="activeTab === t.key"
+          @click="activeTab = t.key"
         >
-          <span class="material-symbols-rounded tab-icon">today</span>
-          Сегодня
-          <span class="tab-count">{{ todayTotal }}</span>
-        </button>
-        <button
-          class="tab-btn"
-          :class="{ active: activeTab === 'tomorrow' }"
-          @click="activeTab = 'tomorrow'"
-        >
-          <span class="material-symbols-rounded tab-icon">event</span>
-          Завтра
-          <span class="tab-count">{{ tomorrowTotal }}</span>
-        </button>
-        <button
-          class="tab-btn"
-          :class="{ active: activeTab === 'completed' }"
-          @click="activeTab = 'completed'"
-        >
-          <span class="material-symbols-rounded tab-icon">task_alt</span>
-          Заверш.
-          <span class="tab-count">{{ completedTotal }}</span>
+          {{ t.label }}
+          <span class="seg-count">{{ t.count }}</span>
         </button>
       </div>
 
-      <!-- Stats mini bar -->
-      <div class="mini-stats animate-fade-in-up" style="animation-delay: 80ms">
-        <div class="mini-stat">
-          <span class="mini-dot" style="background: var(--color-primary)"></span>
-          <span>{{ currentVisits.length }} загружено</span>
-        </div>
-        <div class="mini-stat">
-          <span class="mini-dot" style="background: var(--color-text-tertiary)"></span>
-          <span>{{ currentTotal }} всего</span>
-        </div>
+      <!-- Search -->
+      <div v-if="currentVisits.length > 2 || query" class="search animate-fade-in-up">
+        <span class="material-symbols-rounded">search</span>
+        <input v-model="query" type="search" placeholder="Поиск по имени, адресу, клинике" inputmode="search" />
+        <button v-if="query" class="search-clear" aria-label="Очистить" @click="query = ''">
+          <span class="material-symbols-rounded">close</span>
+        </button>
       </div>
 
       <!-- Visit list -->
-      <div class="visits-list stagger-children" ref="listRef">
-        <VisitCard
-          v-for="visit in currentVisits"
-          :key="visit.id"
-          :visit="visit"
-        />
+      <transition name="fade" mode="out-in">
+        <div :key="activeTab + (currentDirection?.id || '')" class="visits-list stagger-children">
+          <VisitCard v-for="visit in filteredVisits" :key="visit.id" :visit="visit" />
 
-        <!-- Кнопка "Загрузить ещё" -->
-        <button
-          v-if="currentHasMore"
-          class="load-more-btn"
-          :disabled="loadingMore"
-          @click="loadMore"
-        >
-          <span v-if="loadingMore" class="material-symbols-rounded spin">progress_activity</span>
-          <span v-else>Загрузить ещё</span>
-        </button>
+          <button v-if="currentHasMore && !query" class="btn btn-soft btn-block" :disabled="loadingMore" @click="loadMore">
+            <span v-if="loadingMore" class="material-symbols-rounded spin">progress_activity</span>
+            <template v-else>
+              <span class="material-symbols-rounded">expand_more</span>
+              Показать ещё · {{ currentVisits.length }} из {{ currentTotal }}
+            </template>
+          </button>
+        </div>
+      </transition>
+
+      <!-- Skeletons -->
+      <div v-if="(loading || loadingMore) && !currentVisits.length" class="visits-list">
+        <div v-for="n in 3" :key="n" class="skel-card">
+          <div class="skeleton" style="width: 52px; height: 40px"></div>
+          <div style="flex: 1">
+            <div class="skeleton skeleton-text" style="width: 40%"></div>
+            <div class="skeleton skeleton-text" style="width: 85%; height: 18px"></div>
+            <div class="skeleton skeleton-text short"></div>
+          </div>
+        </div>
       </div>
 
-      <div v-if="loading && !currentVisits.length" class="empty-state animate-fade-in-up">
-        <span class="material-symbols-rounded spin" style="font-size:32px; color: var(--color-primary)">progress_activity</span>
-        <p class="empty-text">Загрузка…</p>
-      </div>
-
-      <div v-if="!loading && !currentVisits.length" class="empty-state animate-fade-in-up">
-        <span class="material-symbols-rounded empty-icon">event_busy</span>
-        <p class="empty-text">Визитов нет</p>
+      <!-- Empty -->
+      <div v-if="!loading && !loadingMore && !filteredVisits.length" class="empty-state animate-fade-in-up">
+        <div class="empty-art"><span class="material-symbols-rounded">{{ query ? 'search_off' : tabMeta.emptyIcon }}</span></div>
+        <p class="empty-title">{{ query ? 'Ничего не нашлось' : tabMeta.emptyTitle }}</p>
+        <p class="empty-text">{{ query ? 'Попробуйте другое имя или адрес.' : tabMeta.emptyText }}</p>
+        <router-link v-if="!query && activeTab !== 'completed'" to="/plan" class="btn btn-lime btn-sm" style="margin-top: 8px">
+          <span class="material-symbols-rounded">add</span>Запланировать визит
+        </router-link>
       </div>
     </div>
   </div>
@@ -99,6 +96,7 @@ import AppHeader from '../components/AppHeader.vue'
 import VisitCard from '../components/VisitCard.vue'
 import { useVisits } from '../composables/useVisits'
 import { useDirections } from '../composables/useDirections'
+import { plural, toDate, fmtTime } from '../data/visitFormat'
 
 const route = useRoute()
 const {
@@ -123,8 +121,28 @@ async function switchDirection(id) {
   await loadVisits(true)
 }
 
+// Иконки направлений из настроек модуля (briefcase и т.п.) → Material Symbols
+function dirIcon(icon) {
+  const map = { briefcase: 'work', build: 'build', service: 'build', sales: 'storefront', truck: 'local_shipping', star: 'star' }
+  return map[icon] || 'work'
+}
+
 const activeTab = ref(route.query.tab === 'tomorrow' ? 'tomorrow' : (route.query.tab === 'completed' ? 'completed' : 'today'))
 const loadingMore = ref(false)
+const query = ref('')
+
+const tabs = computed(() => [
+  { key: 'today', label: 'Сегодня', count: todayTotal.value },
+  { key: 'tomorrow', label: 'Завтра', count: tomorrowTotal.value },
+  { key: 'completed', label: 'Завершено', count: completedTotal.value },
+])
+const tabIndex = computed(() => tabs.value.findIndex(t => t.key === activeTab.value))
+
+const tabMeta = computed(() => ({
+  today: { title: 'Сегодня', emptyIcon: 'event_available', emptyTitle: 'На сегодня визитов нет', emptyText: 'Новые визиты из CRM появятся здесь сами — потяните экран вниз, чтобы обновить.' },
+  tomorrow: { title: 'Завтра', emptyIcon: 'event_upcoming', emptyTitle: 'На завтра пока пусто', emptyText: 'Запланируйте визиты заранее — так проще построить маршрут.' },
+  completed: { title: 'Завершённые', emptyIcon: 'task_alt', emptyTitle: 'Сегодня ещё нет завершённых', emptyText: 'Завершите визит — он появится в этом списке.' },
+}[activeTab.value]))
 
 const currentVisits = computed(() =>
   activeTab.value === 'today' ? visitsToday.value : (activeTab.value === 'completed' ? visitsCompleted.value : visitsTomorrow.value)
@@ -133,6 +151,25 @@ const currentVisits = computed(() =>
 const currentTotal = computed(() =>
   activeTab.value === 'today' ? todayTotal.value : (activeTab.value === 'completed' ? completedTotal.value : tomorrowTotal.value)
 )
+
+// Сортировка по времени визита + поиск по имени/адресу/названию
+const filteredVisits = computed(() => {
+  const q = query.value.trim().toLowerCase()
+  const list = [...currentVisits.value].sort((a, b) =>
+    (toDate(a.visit_date || a.date)?.getTime() ?? Infinity) - (toDate(b.visit_date || b.date)?.getTime() ?? Infinity))
+  if (!q) return list
+  return list.filter(v => [v.title, v.company_address, v.stage_name, v.comments].filter(Boolean).join(' ').toLowerCase().includes(q))
+})
+
+const summary = computed(() => {
+  const n = currentTotal.value
+  if (!n) return 'Пока ничего нет'
+  const word = `${n} ${plural(n, 'визит', 'визита', 'визитов')}`
+  if (activeTab.value === 'completed') return `${word} за сегодня`
+  const first = filteredVisits.value[0]
+  const t = first ? fmtTime(first.visit_date || first.date) : ''
+  return t ? `${word} · первый в ${t}` : word
+})
 
 const currentHasMore = computed(() => hasMore(activeTab.value))
 
@@ -147,6 +184,7 @@ async function loadMore() {
 
 // При переключении таба — если ещё не загружено, подгрузить первую страницу
 watch(activeTab, async (tab) => {
+  query.value = ''
   if (!currentVisits.value.length && hasMore(tab)) {
     loadingMore.value = true
     try { await loadNextPage(tab) }
@@ -156,204 +194,92 @@ watch(activeTab, async (tab) => {
 </script>
 
 <style scoped>
-.visits-page {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
+.list-head { padding-top: 2px; }
+.list-title { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.list-sub { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
 
-.page-content {
-  flex: 1;
-  padding: var(--space-base);
-  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + var(--space-xl));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-base);
-}
-
-@media (min-width: 768px) {
-  .page-content {
-    padding: var(--space-xl);
-    padding-bottom: var(--space-xl);
-  }
-}
-
-/* Direction switcher */
-.direction-bar {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
-}
-
+.direction-bar { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -8px -16px 0; padding: 0 16px; }
 .direction-bar::-webkit-scrollbar { display: none; }
 
-.dir-btn {
-  flex-shrink: 0;
-  padding: 7px 18px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #555;
-  background: #f0f0f0;
-  border: none;
-  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.dir-btn:hover:not(.active) {
-  background: #e0e0e0;
-  color: #222;
-}
-
-.dir-btn.active {
-  background: #0066ff;
-  color: #fff;
-  box-shadow: 0 2px 10px rgba(0, 102, 255, 0.35);
-  font-weight: 700;
-}
-
-/* Tabs */
-.tab-bar {
-  display: flex;
-  gap: 3px;
-  background: var(--color-bg-card);
-  padding: 3px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.tab-bar::-webkit-scrollbar { display: none; }
-
-.tab-btn {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px 4px;
-  border-radius: var(--radius-md);
-  font-size: 11px;
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  transition: all var(--transition-base);
-  white-space: nowrap;
-}
-
-.tab-btn.active {
-  background: linear-gradient(135deg, rgba(0, 212, 170, 0.15), rgba(0, 102, 255, 0.15));
-  color: var(--color-text-primary);
-  box-shadow: var(--shadow-sm);
-}
-
-.tab-icon {
-  font-size: 16px;
-  flex-shrink: 0;
-}
-
-.tab-count {
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: var(--radius-full);
+/* Segmented control */
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 5px;
+  border-radius: 20px;
   background: var(--color-bg-elevated);
-  font-size: 10px;
-  font-weight: var(--font-weight-bold);
+  margin-top: -6px;
+}
+.seg-indicator {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 3);
+  border-radius: 15px;
+  background: var(--ink);
+  box-shadow: 0 6px 16px rgba(19, 20, 23, 0.2);
+  transform: translateX(calc(var(--idx) * 100%));
+  transition: transform 420ms var(--ease-spring);
+}
+.seg-btn {
+  position: relative;
+  z-index: 1;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: color 250ms;
 }
-
-.tab-btn.active .tab-count {
-  background: var(--color-primary);
-  color: white;
-}
-
-/* Mini stats */
-.mini-stats {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-base);
-}
-
-.mini-stat {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-}
-
-.mini-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-/* List */
-.visits-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-/* Load more button */
-.load-more-btn {
-  display: flex;
+.seg-btn.active { color: var(--on-ink); }
+.seg-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-sm);
-  padding: var(--space-base);
-  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  transition: background 250ms, color 250ms;
+}
+.seg-btn.active .seg-count { background: var(--lime); color: #131417; }
+
+/* Search */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 8px 0 16px;
+  border-radius: var(--radius-full);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  color: var(--color-primary);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: all var(--transition-base);
-}
-
-.load-more-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, rgba(0, 212, 170, 0.1), rgba(0, 102, 255, 0.1));
-}
-
-.load-more-btn:disabled {
-  opacity: 0.5;
-  cursor: wait;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-.spin {
-  animation: spin 1s linear infinite;
-}
-
-/* Empty state */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-base);
-  padding: var(--space-2xl);
-}
-
-.empty-icon {
-  font-size: 56px;
+  box-shadow: var(--shadow-sm);
   color: var(--color-text-tertiary);
+  margin-top: -6px;
 }
+.search input { flex: 1; min-width: 0; background: transparent; height: 100%; font-size: 15px; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search-clear { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--color-bg-primary); color: var(--color-text-secondary); }
+.search-clear .material-symbols-rounded { font-size: 18px; }
 
-.empty-text {
-  font-size: var(--font-size-md);
-  color: var(--color-text-secondary);
+.visits-list { display: flex; flex-direction: column; gap: 12px; }
+
+.skel-card {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
 }
 </style>

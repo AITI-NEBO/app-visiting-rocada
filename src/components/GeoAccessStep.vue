@@ -8,47 +8,50 @@
           <span class="material-symbols-rounded spin ga-icon">my_location</span>
         </div>
       </div>
-      <p class="ga-ok">Местоположение определено</p>
-      <p class="ga-hint">
-        {{ pos.lat.toFixed(6) }}, {{ pos.lng.toFixed(6) }}<template v-if="pos.accuracy"> · точность ±{{ Math.round(pos.accuracy) }} м</template>
+      <p class="ga-ok"><span class="material-symbols-rounded fill" style="font-size:18px">check_circle</span>Местоположение определено</p>
+      <p class="ga-hint num">
+        {{ pos.lat.toFixed(6) }}, {{ pos.lng.toFixed(6) }}<template v-if="pos.accuracy"> · ±{{ Math.round(pos.accuracy) }} м</template>
       </p>
-      <p class="ga-hint">
-        Красная метка — вы<template v-if="hasPoint">, синяя — точка визита</template>.
-        Если метка стоит не там, нажмите «Определить заново».
-      </p>
+      <div class="ga-legend">
+        <span><i style="background:#E5484D"></i>Вы</span>
+        <span v-if="hasPoint"><i style="background:#2F6BFF"></i>Точка визита</span>
+      </div>
+      <p class="ga-hint">Если метка стоит не там, нажмите «Определить заново».</p>
       <p v-if="relocateError" class="ga-err">Не удалось обновить: {{ relocateError }}</p>
 
-      <button class="ga-btn" type="button" :disabled="busy" @click="emit('ready')">
-        <span class="material-symbols-rounded">arrow_forward</span>
+      <button class="btn btn-ink ga-btn" type="button" :disabled="busy" @click="emit('ready')">
         Далее
+        <span class="material-symbols-rounded">arrow_forward</span>
       </button>
-      <button class="ga-btn-secondary" type="button" :disabled="busy" @click="locate">
+      <button class="btn btn-soft ga-btn-secondary" type="button" :disabled="busy" @click="locate">
         <span class="material-symbols-rounded" :class="{ spin: busy }">{{ busy ? 'progress_activity' : 'my_location' }}</span>
         {{ busy ? 'Определяем…' : 'Определить заново' }}
       </button>
     </template>
 
     <div v-else-if="state === 'checking' || busy" class="ga-checking">
-      <span class="material-symbols-rounded spin ga-icon">my_location</span>
-      <p class="ga-text">{{ busy ? 'Определяем местоположение…' : 'Проверяем доступ к геолокации…' }}</p>
+      <span class="ga-radar"><span class="material-symbols-rounded">my_location</span></span>
+      <p class="ga-title">{{ busy ? 'Определяем местоположение…' : 'Проверяем доступ к геолокации…' }}</p>
+      <p class="ga-text">Место и время фиксируются в момент завершения визита</p>
     </div>
 
     <!-- Не удалось: что и где включить -->
     <template v-else>
-      <span class="material-symbols-rounded ga-icon ga-icon-bad">location_off</span>
+      <span class="material-symbols-rounded ga-icon-bad">location_off</span>
       <h3 class="ga-title">{{ title }}</h3>
       <p class="ga-text">
         Без геолокации завершить визит нельзя: место и время фиксируются в момент сохранения итога.
         Включите геолокацию по инструкции и нажмите «Проверить снова».
       </p>
       <GeoHelp v-if="state !== 'unsupported'" />
-      <button class="ga-btn" type="button" @click="check">
+      <button class="btn btn-ink ga-btn" type="button" @click="check">
         <span class="material-symbols-rounded">refresh</span>
         Проверить снова
       </button>
     </template>
   </div>
 </template>
+
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
@@ -149,21 +152,58 @@ onMounted(check)
 </script>
 
 <style scoped>
-.geo-access { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); padding: var(--space-lg) 0; text-align: center; }
-.ga-checking { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-xl) 0; }
-.ga-icon { font-size: 48px; color: var(--color-primary); }
-.ga-icon-bad { color: var(--color-danger); }
-.ga-title { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); }
-.ga-text { font-size: var(--font-size-sm); color: var(--color-text-secondary); max-width: 320px; }
-.ga-ok { font-size: var(--font-size-sm); color: var(--color-success); font-weight: var(--font-weight-semibold); }
-.ga-hint { font-size: var(--font-size-xs); color: var(--color-text-tertiary); max-width: 320px; }
-.ga-err { font-size: var(--font-size-xs); color: var(--color-danger); }
+.geo-access {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  text-align: center;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  animation: fadeInUp 480ms var(--ease-out) both;
+}
+.ga-checking { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 36px 0 24px; }
+.ga-radar {
+  position: relative;
+  width: 96px; height: 96px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--lime);
+}
+.ga-radar::before, .ga-radar::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid var(--lime-strong);
+  animation: ping 2s ease-out infinite;
+}
+.ga-radar::after { animation-delay: 1s; }
+.ga-radar .material-symbols-rounded { font-size: 40px; color: #131417; }
+.ga-icon { font-size: 44px; color: var(--color-text-primary); }
+.ga-icon-bad {
+  width: 84px; height: 84px; border-radius: 28px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--rose-soft); color: var(--rose); font-size: 40px;
+}
+.ga-title { font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1.3; }
+.ga-text { font-size: 14px; color: var(--color-text-secondary); max-width: 340px; line-height: 1.5; }
+.ga-ok {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; color: var(--mint); font-weight: 700;
+  background: var(--mint-soft); padding: 6px 12px; border-radius: 999px;
+}
+.ga-hint { font-size: 12.5px; color: var(--color-text-tertiary); max-width: 340px; line-height: 1.5; }
+.ga-err { font-size: 12.5px; color: var(--rose); }
 .ga-map-wrap { position: relative; width: 100%; }
-.ga-map { width: 100%; height: 260px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); background: var(--color-bg-card); }
-.ga-map-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.7); display: flex; align-items: center; justify-content: center; border-radius: var(--radius-lg); z-index: 10; }
-.ga-btn { width: 100%; height: 52px; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--color-accent), var(--color-primary)); color: white; font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); display: flex; align-items: center; justify-content: center; gap: var(--space-sm); border: none; cursor: pointer; }
-.ga-btn:disabled, .ga-btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
-.ga-btn-secondary { width: 100%; height: 48px; border-radius: var(--radius-lg); background: var(--color-bg-card); color: var(--color-text-primary); font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); display: flex; align-items: center; justify-content: center; gap: var(--space-sm); border: 1px solid var(--color-border); cursor: pointer; }
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.ga-map { width: 100%; height: 260px; border-radius: 20px; overflow: hidden; background: var(--color-bg-elevated); }
+.ga-map :deep([class*="ground-pane"]) { filter: grayscale(1) contrast(1.05); }
+.ga-map-overlay {
+  position: absolute; inset: 0;
+  background: color-mix(in srgb, var(--color-bg-card) 70%, transparent);
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 20px; z-index: 10;
+}
+.ga-legend { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--color-text-secondary); }
+.ga-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.ga-btn, .ga-btn-secondary { width: 100%; }
 </style>

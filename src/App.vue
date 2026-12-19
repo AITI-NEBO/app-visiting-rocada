@@ -37,7 +37,7 @@ import AppSplash from './components/AppSplash.vue'
 const route = useRoute()
 const router = useRouter()
 const { isAuthenticated } = useAuth()
-const showNav = computed(() => route.path !== '/login')
+const showNav = computed(() => route.path !== '/login' && !route.path.startsWith('/auth/'))
 
 // Push: переход по нажатию на уведомление и обновление регистрации после входа
 listenPushClicks(router)
@@ -59,6 +59,12 @@ function toggleTheme() {
 }
 
 provide('theme', { isDarkTheme, toggleTheme, applyTheme })
+
+// «Как пользоваться» в профиле — показать знакомство с приложением ещё раз
+provide('replayOnboarding', () => {
+  localStorage.removeItem('rocadamed_onboarding_done')
+  onboarding.value?.checkAndShow()
+})
 
 onMounted(() => {
   // Apply saved theme or default to light

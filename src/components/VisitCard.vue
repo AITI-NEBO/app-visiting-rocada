@@ -1,112 +1,63 @@
 <template>
-  <router-link :to="`/visits/${visit.id}`" class="visit-card glass-light">
-    <div class="card-top">
-      <div class="card-date">
-        <span class="material-symbols-rounded time-icon">schedule</span>
-        <span class="time-text">{{ displayDate }}</span>
+  <router-link :to="`/visits/${visit.id}`" class="visit-card" :style="{ '--tone': tone.color }">
+    <div class="vc-time">
+      <span class="vc-hour num">{{ time || '—:—' }}</span>
+      <span class="vc-day">{{ day }}</span>
+      <span class="vc-rail"></span>
+    </div>
+
+    <div class="vc-main">
+      <div class="vc-top">
+        <span class="status-pill" :style="{ background: tone.bg, color: tone.fg }">
+          <span class="dot"></span>{{ statusLabel }}
+        </span>
+        <span v-if="relative && !closed" class="vc-rel" :class="{ now: relative === 'сейчас' }">{{ relative }}</span>
       </div>
-      <div class="card-status" :style="{ color: statusColor, background: statusColor + '15' }">
-        {{ statusLabel }}
+
+      <h4 class="vc-title">{{ parts.name }}</h4>
+      <p v-if="parts.email" class="vc-email">
+        <span class="material-symbols-rounded">alternate_email</span>{{ parts.email }}
+      </p>
+
+      <p v-if="visit.company_address" class="vc-addr">
+        <span class="material-symbols-rounded">location_on</span>
+        <span>{{ visit.company_address }}</span>
+      </p>
+
+      <div v-if="visit.opportunity || visit.comments || visit.geo_set" class="vc-tags">
+        <span v-if="visit.opportunity" class="vc-tag vc-tag-money">
+          <span class="material-symbols-rounded">payments</span>{{ money(visit.opportunity) }} {{ currency }}
+        </span>
+        <span v-if="visit.geo_set" class="vc-tag" title="Точка визита на карте">
+          <span class="material-symbols-rounded">near_me</span>На карте
+        </span>
+        <span v-if="visit.comments" class="vc-tag vc-tag-comment">
+          <span class="material-symbols-rounded">chat_bubble</span>{{ truncate(visit.comments, 46) }}
+        </span>
       </div>
     </div>
 
-    <div class="card-body">
-      <h4 class="card-title">{{ visit.title }}</h4>
-      <div class="card-meta">
-        <div v-if="visit.company_address" class="meta-row">
-          <span class="material-symbols-rounded meta-icon">location_on</span>
-          <span class="meta-text">{{ visit.company_address }}</span>
-        </div>
-        <div v-if="visit.opportunity" class="meta-row">
-          <span class="material-symbols-rounded meta-icon">payments</span>
-          <span class="meta-text meta-amount">{{ formatAmount(visit.opportunity) }} {{ visit.currency || '₽' }}</span>
-        </div>
-        <div v-if="visit.comments" class="meta-row">
-          <span class="material-symbols-rounded meta-icon">chat</span>
-          <span class="meta-text meta-comment">{{ truncate(visit.comments, 60) }}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="card-footer">
-      <div class="card-info">
-        <span class="material-symbols-rounded footer-icon">event</span>
-        <span class="footer-text">{{ visit.visit_date ? formatVisitDate(visit.visit_date) : (visit.date || '—') }}</span>
-      </div>
-      <div v-if="visit.geo_set" class="card-geo">
-        <span class="material-symbols-rounded footer-icon" style="color: var(--color-success)">location_on</span>
-      </div>
-      <span class="material-symbols-rounded card-arrow">chevron_right</span>
-    </div>
+    <span class="vc-go"><span class="material-symbols-rounded">arrow_outward</span></span>
   </router-link>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { splitTitle, stageTone, isClosedStage, fmtTime, dayLabel, relativeTo, money, stripBBCode } from '../data/visitFormat'
 
 const props = defineProps({
   visit: { type: Object, required: true }
 })
 
-// Карта стадий → цвет (можно дополнить при необходимости)
-const stageColors = {
-  NEW: '#4DA6FF',
-  PREPARATION: '#FFB020',
-  PREPAYMENT_INVOICE: '#A78BFA',
-  EXECUTING: '#FF6B35',
-  FINAL_INVOICE: '#F59E0B',
-  WON: '#00C48C',
-  LOSE: '#FF4D6A',
-  APOLOGY: '#94A3B8',
-}
-
-function getStageColor(stageId) {
-  if (!stageId) return '#94A3B8'
-  // C7:NEW → NEW
-  const short = stageId.includes(':') ? stageId.split(':')[1] : stageId
-  return stageColors[short] || '#4DA6FF'
-}
-
+const src = computed(() => props.visit.visit_date || props.visit.date)
+const parts = computed(() => splitTitle(props.visit.title))
+const tone = computed(() => stageTone(props.visit.stage_id, props.visit.stage_name))
+const closed = computed(() => isClosedStage(props.visit.stage_id, props.visit.stage_name))
 const statusLabel = computed(() => props.visit.stage_name || props.visit.stage_id || '—')
-const statusColor = computed(() => getStageColor(props.visit.stage_id))
-
-const displayDate = computed(() => {
-  const src = props.visit.visit_date || props.visit.date
-  if (!src) return '—'
-  try {
-    const d = new Date(src)
-    if (isNaN(d)) return src
-    // Если есть время (не 00:00)
-    const hasTime = d.getHours() !== 0 || d.getMinutes() !== 0
-    if (hasTime) {
-      return d.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-    }
-    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
-  } catch {
-    return src
-  }
-})
-
-function formatVisitDate(iso) {
-  if (!iso) return '—'
-  try {
-    const d = new Date(iso)
-    if (isNaN(d)) return iso
-    return d.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-  } catch {
-    return iso
-  }
-}
-
-function formatAmount(val) {
-  if (!val) return ''
-  return Number(val).toLocaleString('ru-RU', { maximumFractionDigits: 0 })
-}
-
-function stripBBCode(str) {
-  if (!str) return ''
-  return str.replace(/\[\/?\w+(?:=[^\]]+)?\]/g, '').trim()
-}
+const time = computed(() => fmtTime(src.value))
+const day = computed(() => dayLabel(src.value) || props.visit.date || '')
+const relative = computed(() => relativeTo(src.value))
+const currency = computed(() => (props.visit.currency === 'RUB' || !props.visit.currency) ? '₽' : props.visit.currency)
 
 function truncate(str, len) {
   const clean = stripBBCode(str)
@@ -116,133 +67,113 @@ function truncate(str, len) {
 
 <style scoped>
 .visit-card {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-base);
-  border-radius: var(--radius-lg);
+  gap: 14px;
+  padding: 16px 16px 16px 14px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
   text-decoration: none;
   color: var(--color-text-primary);
-  transition: transform var(--transition-fast), background var(--transition-fast);
+  overflow: hidden;
+  transition: transform var(--transition-fast), box-shadow var(--transition-base);
 }
+.visit-card:active { transform: scale(0.985); }
 
-.visit-card:active {
-  transform: scale(0.98);
-  background: var(--color-bg-card-hover);
-}
-
-.card-top {
+.vc-time {
+  position: relative;
+  width: 58px;
+  flex-shrink: 0;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-top: 2px;
+}
+.vc-hour { font-size: 19px; font-weight: 600; line-height: 1.1; }
+.vc-day { font-size: 11.5px; font-weight: 600; color: var(--color-text-tertiary); }
+.vc-rail {
+  position: absolute;
+  left: 0;
+  top: 52px;
+  bottom: 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--tone);
+  opacity: 0.85;
 }
 
-.card-date {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-size: var(--font-size-sm);
+.vc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.vc-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-right: 30px; }
+.vc-rel {
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--color-text-secondary);
+  background: var(--color-bg-primary);
+  padding: 4px 8px;
+  border-radius: 999px;
 }
+.vc-rel.now { background: var(--lime); color: #131417; }
 
-.time-icon {
+.vc-title {
   font-size: 16px;
+  font-weight: 650;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  word-break: break-word;
 }
-
-.time-text {
-  font-weight: var(--font-weight-medium);
+.vc-email,
+.vc-addr {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+  word-break: break-word;
 }
+.vc-email { color: var(--color-text-tertiary); font-size: 12.5px; }
+.vc-email .material-symbols-rounded,
+.vc-addr .material-symbols-rounded { font-size: 16px; margin-top: 1px; color: var(--color-text-tertiary); }
 
-.card-status {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  padding: 3px 8px;
-  border-radius: var(--radius-full);
-  letter-spacing: 0.2px;
-  max-width: 140px;
+.vc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.vc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 9px;
+  background: var(--color-bg-primary);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.vc-tag .material-symbols-rounded { font-size: 15px; }
+.vc-tag-money { background: var(--lime-soft); color: var(--lime-text); font-weight: 700; }
+.vc-tag-comment { font-style: italic; }
 
-.card-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.card-title {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
-}
-
-.card-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.meta-row {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-xs);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-tertiary);
-}
-
-.meta-icon {
-  font-size: 16px;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.meta-text {
-  line-height: var(--line-height-normal);
-}
-
-.meta-amount {
-  color: var(--color-accent);
-  font-weight: var(--font-weight-semibold);
-}
-
-.meta-comment {
-  font-style: italic;
-  opacity: 0.8;
-}
-
-.card-footer {
+.vc-go {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  padding-top: var(--space-sm);
-  border-top: 1px solid var(--color-border);
+  justify-content: center;
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-base);
 }
-
-.card-info {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-}
-
-.footer-icon {
-  font-size: 16px;
-}
-
-.footer-text {
-  font-weight: var(--font-weight-medium);
-}
-
-.card-geo {
-  display: flex;
-  align-items: center;
-}
-
-.card-arrow {
-  font-size: 18px;
-  color: var(--color-text-tertiary);
-  margin-left: auto;
-}
+.vc-go .material-symbols-rounded { font-size: 18px; }
+.visit-card:hover .vc-go { background: var(--ink); color: var(--on-ink); transform: rotate(45deg); }
 </style>

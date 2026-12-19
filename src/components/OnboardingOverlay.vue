@@ -1,60 +1,42 @@
 <template>
-  <transition name="onboarding-fade">
-    <div v-if="show" class="onboarding-overlay">
-      <div class="onboarding-bg">
-        <div class="onboarding-orb onboarding-orb-1"></div>
-        <div class="onboarding-orb onboarding-orb-2"></div>
-      </div>
-
-      <div class="onboarding-card">
-        <!-- Step indicators -->
-        <div class="onboarding-dots">
-          <span
-            v-for="(_, i) in steps"
-            :key="i"
-            class="dot"
-            :class="{ active: currentStep === i, done: currentStep > i }"
-          ></span>
+  <transition name="onb-fade">
+    <div v-if="show" class="onb">
+      <div class="onb-card">
+        <div class="onb-top">
+          <div class="onb-dots">
+            <span
+              v-for="(_, i) in steps"
+              :key="i"
+              class="onb-dot"
+              :class="{ active: currentStep === i, done: currentStep > i }"
+            ></span>
+          </div>
+          <button class="onb-skip" @click="finish">Пропустить</button>
         </div>
 
-        <!-- Step content -->
         <transition :name="slideDirection" mode="out-in">
-          <div class="onboarding-step" :key="currentStep">
-            <div class="step-icon-wrap" :style="{ background: steps[currentStep].iconBg }">
-              <img
-                v-if="currentStep === 0"
-                src="/logo.jpeg"
-                alt="RocadaMed"
-                class="step-logo-img"
-              />
-              <span v-else class="material-symbols-rounded step-icon" :style="{ color: steps[currentStep].iconColor }">
-                {{ steps[currentStep].icon }}
-              </span>
+          <div class="onb-step" :key="currentStep">
+            <div class="onb-art" :class="`tone-${steps[currentStep].tone}`">
+              <img v-if="currentStep === 0" src="/logo.jpeg" alt="RocadaMed" class="onb-logo" />
+              <span v-else class="material-symbols-rounded onb-icon">{{ steps[currentStep].icon }}</span>
+              <span class="onb-ring r1"></span>
+              <span class="onb-ring r2"></span>
             </div>
-            <h2 class="step-title">{{ steps[currentStep].title }}</h2>
-            <p class="step-desc">{{ steps[currentStep].description }}</p>
+            <div class="eyebrow onb-eyebrow">Шаг {{ currentStep + 1 }} из {{ steps.length }}</div>
+            <h2 class="onb-title display">{{ steps[currentStep].title }}</h2>
+            <p class="onb-desc">{{ steps[currentStep].description }}</p>
           </div>
         </transition>
 
-        <!-- Actions -->
-        <div class="onboarding-actions">
-          <button v-if="currentStep > 0" class="onboarding-btn-back" @click="prev">
+        <div class="onb-actions">
+          <button v-if="currentStep > 0" class="icon-btn onb-back" @click="prev" aria-label="Назад">
             <span class="material-symbols-rounded">arrow_back</span>
           </button>
-          <div v-else></div>
-          <button class="onboarding-btn-next" @click="next">
-            <span v-if="isLastStep">Начать работу</span>
-            <span v-else>Далее</span>
-            <span class="material-symbols-rounded onboarding-btn-arrow">
-              {{ isLastStep ? 'check' : 'arrow_forward' }}
-            </span>
+          <button class="btn btn-ink onb-next" @click="next">
+            <span>{{ isLastStep ? 'Начать работу' : 'Далее' }}</span>
+            <span class="material-symbols-rounded">{{ isLastStep ? 'check' : 'arrow_forward' }}</span>
           </button>
         </div>
-
-        <!-- Skip -->
-        <button class="onboarding-skip" @click="finish">
-          Пропустить
-        </button>
       </div>
     </div>
   </transition>
@@ -70,31 +52,33 @@ const slideDirection = ref('slide-left')
 const steps = [
   {
     icon: '',
-    title: 'Добро пожаловать!',
-    description: 'RocadaMed — ваш помощник для управления выездными визитами. Давайте познакомимся с основными функциями.',
-    iconBg: 'linear-gradient(135deg, rgba(0, 212, 170, 0.15), rgba(0, 102, 255, 0.15))',
-    iconColor: 'var(--color-accent)'
+    tone: 'lime',
+    title: 'Добро пожаловать',
+    description: 'RocadaMed — ваш помощник в выездных визитах: расписание, маршруты и итоги в одном приложении.'
   },
   {
-    icon: 'assignment',
-    title: 'Визиты и расписание',
-    description: 'На главной вы увидите визиты на сегодня и завтра. Нажмите на карточку визита, чтобы увидеть детали — адрес, время и описание.',
-    iconBg: 'rgba(0, 212, 170, 0.12)',
-    iconColor: 'var(--color-accent)'
+    icon: 'event_note',
+    tone: 'sky',
+    title: 'Визиты на сегодня',
+    description: 'На главной — прогресс дня и ближайший визит с обратным отсчётом. Во вкладке «Визиты» — сегодня, завтра и завершённые, с поиском.'
   },
   {
-    icon: 'location_on',
-    title: 'Геолокация',
-    description: 'При прибытии к пациенту отправьте свою геолокацию одним нажатием. Это подтвердит ваше присутствие на месте.',
-    iconBg: 'rgba(0, 102, 255, 0.12)',
-    iconColor: 'var(--color-primary)'
+    icon: 'my_location',
+    tone: 'mint',
+    title: 'Геолокация и фото',
+    description: 'Нажмите «Завершить визит»: приложение проверит, что вы на месте, и попросит фото входной группы, если это нужно.'
   },
   {
-    icon: 'chat',
-    title: 'Комментарии',
-    description: 'После каждого визита оставляйте комментарии — это важно для ведения истории и отчётности. Готовы начать?',
-    iconBg: 'rgba(124, 58, 237, 0.12)',
-    iconColor: '#A78BFA'
+    icon: 'task_alt',
+    tone: 'lilac',
+    title: 'Итог и инфоповоды',
+    description: 'Выберите результат визита и оставьте комментарий. При успешном визите отметьте реакцию клиента на инфоповоды.'
+  },
+  {
+    icon: 'route',
+    tone: 'peach',
+    title: 'Карта и планирование',
+    description: 'На карте — все клиенты и маршрут на день в Навигатор. Кнопка «+» в центре меню — запланировать новый визит.'
   }
 ]
 
@@ -121,13 +105,11 @@ function finish() {
   show.value = false
 }
 
-// Check if onboarding needed
 function checkAndShow() {
   const done = localStorage.getItem('rocadamed_onboarding_done')
   if (!done) {
-    setTimeout(() => {
-      show.value = true
-    }, 600)
+    currentStep.value = 0
+    setTimeout(() => { show.value = true }, 600)
   }
 }
 
@@ -135,224 +117,102 @@ defineExpose({ checkAndShow })
 </script>
 
 <style scoped>
-.onboarding-overlay {
+.onb {
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: var(--space-xl);
-  background: var(--color-bg-overlay);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  padding: 16px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  background: rgba(19, 20, 23, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
+@media (min-width: 640px) { .onb { align-items: center; } }
 
-.onboarding-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+.onb-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-bg-card);
+  border-radius: 32px;
+  padding: 20px 22px 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
   overflow: hidden;
 }
 
-.onboarding-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(100px);
-  opacity: 0.25;
+.onb-top { display: flex; align-items: center; justify-content: space-between; }
+.onb-dots { display: flex; gap: 6px; }
+.onb-dot {
+  width: 8px; height: 8px; border-radius: 99px;
+  background: var(--color-border);
+  transition: all 0.35s var(--ease-out);
+}
+.onb-dot.done { background: var(--ink); }
+.onb-dot.active { width: 26px; background: var(--lime); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.onb-skip {
+  background: none; border: 0; cursor: pointer;
+  font: 600 14px var(--font-family);
+  color: var(--color-text-secondary);
+  padding: 8px 4px;
 }
 
-.onboarding-orb-1 {
-  width: 350px;
-  height: 350px;
-  background: var(--color-accent);
-  top: -100px;
-  right: -100px;
-  animation: float 8s ease-in-out infinite;
-}
-
-.onboarding-orb-2 {
-  width: 300px;
-  height: 300px;
-  background: var(--color-primary);
-  bottom: -80px;
-  left: -80px;
-  animation: float 6s ease-in-out infinite reverse;
-}
-
-.onboarding-card {
+.onb-step { padding: 18px 0 6px; }
+.onb-art {
   position: relative;
-  width: 100%;
-  max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xl);
-  z-index: 1;
+  height: 180px;
+  border-radius: 26px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  margin-bottom: 20px;
 }
-
-/* Dots */
-.onboarding-dots {
-  display: flex;
-  gap: 8px;
+.tone-lime { background: #C9F24D; }
+.tone-sky { background: var(--sky-soft); }
+.tone-mint { background: var(--mint-soft); }
+.tone-lilac { background: var(--lilac-soft); }
+.tone-peach { background: var(--peach-soft); }
+.onb-logo {
+  width: 84px; height: 84px; border-radius: 24px; object-fit: cover;
+  position: relative; z-index: 1;
+  box-shadow: 0 12px 30px rgba(0,0,0,.18);
+  animation: float 4s ease-in-out infinite;
 }
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.15);
-  transition: all var(--transition-base);
-}
-
-.dot.active {
-  width: 24px;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-primary));
-}
-
-.dot.done {
-  background: var(--color-accent);
-}
-
-/* Step */
-.onboarding-step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--space-lg);
-  min-height: 260px;
-  justify-content: center;
-}
-
-.step-icon-wrap {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: scaleIn 0.4s ease;
-}
-
-.step-logo-img {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  object-fit: cover;
-  animation: float 3s ease-in-out infinite;
-}
-
-.step-icon {
+.onb-icon {
+  position: relative; z-index: 1;
+  width: 88px; height: 88px; border-radius: 28px;
+  display: grid; place-items: center;
   font-size: 44px;
+  background: #131417; color: #C9F24D;
+  box-shadow: 0 14px 30px rgba(0,0,0,.22);
+  animation: float 4s ease-in-out infinite;
 }
+.onb-ring {
+  position: absolute; border-radius: 50%;
+  border: 1.5px solid rgba(19,20,23,.12);
+  animation: ping 3.2s var(--ease-out) infinite;
+}
+.r1 { width: 150px; height: 150px; }
+.r2 { width: 230px; height: 230px; animation-delay: 1.2s; }
 
-.step-title {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  line-height: var(--line-height-tight);
-}
+.onb-eyebrow { margin-bottom: 6px; }
+.onb-title { font-size: 26px; line-height: 1.1; margin-bottom: 10px; }
+.onb-desc { font-size: 15px; line-height: 1.55; color: var(--color-text-secondary); min-height: 70px; }
 
-.step-desc {
-  font-size: var(--font-size-base);
-  color: var(--color-text-secondary);
-  line-height: var(--line-height-relaxed);
-  max-width: 320px;
-}
+.onb-actions { display: flex; gap: 10px; margin-top: 18px; }
+.onb-back { flex-shrink: 0; width: 54px; height: 54px; }
+.onb-next { flex: 1; height: 54px; justify-content: center; }
 
-/* Actions */
-.onboarding-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-base);
-  width: 100%;
-}
+.onb-fade-enter-active, .onb-fade-leave-active { transition: opacity 0.3s ease; }
+.onb-fade-enter-active .onb-card, .onb-fade-leave-active .onb-card { transition: transform 0.45s var(--ease-spring); }
+.onb-fade-enter-from, .onb-fade-leave-to { opacity: 0; }
+.onb-fade-enter-from .onb-card, .onb-fade-leave-to .onb-card { transform: translateY(40px) scale(.97); }
 
-.onboarding-btn-back {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-secondary);
-  transition: all var(--transition-fast);
-}
-
-.onboarding-btn-back:active {
-  transform: scale(0.95);
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.onboarding-btn-next {
-  flex: 1;
-  height: 52px;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-  color: white;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  transition: transform var(--transition-fast);
-  box-shadow: var(--shadow-glow-accent);
-}
-
-.onboarding-btn-next:active {
-  transform: scale(0.97);
-}
-
-.onboarding-btn-arrow {
-  font-size: 20px;
-}
-
-.onboarding-skip {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-tertiary);
-  font-weight: var(--font-weight-medium);
-  transition: color var(--transition-fast);
-  padding: var(--space-sm);
-}
-
-.onboarding-skip:hover {
-  color: var(--color-text-secondary);
-}
-
-/* Transitions */
-.onboarding-fade-enter-active {
-  animation: fadeIn 0.4s ease;
-}
-.onboarding-fade-leave-active {
-  animation: fadeIn 0.3s ease reverse;
-}
-
-.slide-left-enter-active,
-.slide-left-leave-active,
-.slide-right-enter-active,
-.slide-right-leave-active {
-  transition: all 0.3s ease;
-}
-
-.slide-left-enter-from {
-  opacity: 0;
-  transform: translateX(40px);
-}
-.slide-left-leave-to {
-  opacity: 0;
-  transform: translateX(-40px);
-}
-
-.slide-right-enter-from {
-  opacity: 0;
-  transform: translateX(-40px);
-}
-.slide-right-leave-to {
-  opacity: 0;
-  transform: translateX(40px);
-}
+.slide-left-enter-active, .slide-left-leave-active,
+.slide-right-enter-active, .slide-right-leave-active { transition: all 0.28s var(--ease-out); }
+.slide-left-enter-from { opacity: 0; transform: translateX(30px); }
+.slide-left-leave-to { opacity: 0; transform: translateX(-30px); }
+.slide-right-enter-from { opacity: 0; transform: translateX(-30px); }
+.slide-right-leave-to { opacity: 0; transform: translateX(30px); }
 </style>

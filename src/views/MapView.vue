@@ -4,67 +4,106 @@
     <div ref="mapEl" class="map-fullscreen"></div>
 
     <!-- Overlay: Header -->
-    <div v-show="!showRoutePanel" class="map-header">
-      <div class="map-header-inner glass">
-        <h2 class="map-title">Картика Компаний</h2>
+    <div v-show="!showRoutePanel" class="map-top">
+      <div class="map-bar">
+        <span class="map-bar-icon"><span class="material-symbols-rounded fill">map</span></span>
+        <div class="map-bar-text">
+          <h2 class="map-title">Карта клиентов</h2>
+          <p class="map-sub">
+            <template v-if="clientsLoading && !allClients.length">Загружаем точки…</template>
+            <template v-else>{{ allClients.length }} {{ plural(allClients.length, 'клиент', 'клиента', 'клиентов') }} · {{ todayVisits.length }} сегодня</template>
+          </p>
+        </div>
+        <span v-if="clientsLoading" class="material-symbols-rounded spin map-bar-spin">progress_activity</span>
       </div>
+
+      <div class="map-legend">
+        <span><i class="lg-planned"></i>Запланирован</span>
+        <span><i class="lg-free"></i>Без визита</span>
+      </div>
+
+      <!-- Build Route Button -->
+      <button
+        v-if="Object.keys(groupedRouteVisits).length"
+        class="route-btn"
+        :disabled="routeLoading"
+        @click="onBuildVisitsRoute"
+        title="Сформировать маршрут"
+      >
+        <span class="material-symbols-rounded">{{ routeLoading ? 'progress_activity' : 'route' }}</span>
+        {{ routeLoading ? 'Определяем местоположение…' : 'Маршрут визитов' }}
+        <span class="route-count">{{ Object.keys(groupedRouteVisits).length }}</span>
+      </button>
     </div>
 
-    <!-- Build Route Button -->
-    <button
-      v-if="Object.keys(groupedRouteVisits).length && !showRoutePanel"
-      class="route-btn"
-      :disabled="routeLoading"
-      @click="onBuildVisitsRoute"
-      title="Сформировать маршрут"
-    >
-      <span class="material-symbols-rounded">directions_car</span>
-      {{ routeLoading ? 'Геолокация…' : 'Маршрут визитов' }}
-    </button>
+    <!-- Map controls -->
+    <div class="map-controls">
+      <button class="ctrl" @click="zoomBy(1)" aria-label="Приблизить"><span class="material-symbols-rounded">add</span></button>
+      <button class="ctrl" @click="zoomBy(-1)" aria-label="Отдалить"><span class="material-symbols-rounded">remove</span></button>
+      <button class="ctrl ctrl-loc" @click="goToMyLocation" :class="{ locating: isLocating }" aria-label="Моё местоположение">
+        <span class="material-symbols-rounded" :class="{ fill: isLocating }">{{ isLocating ? 'gps_fixed' : 'near_me' }}</span>
+      </button>
+    </div>
 
     <!-- Points Info Panel (Clusters) -->
-    <transition name="slide-up">
-      <div v-if="showPointsDialog" class="sheet expanded" style="z-index: 100;" @touchstart="onSheetTouchStart" @touchmove="onSheetTouchMove" @touchend="onSheetTouchEnd">
-        <div class="sheet-handle-area" @click="showPointsDialog = false">
-          <div class="sheet-handle"></div>
-        </div>
-        
-        <div class="sheet-content" style="padding-top: 0;">
+    <transition name="fade">
+      <div v-if="showPointsDialog" class="scrim" @click="showPointsDialog = false"></div>
+    </transition>
+    <transition name="sheet">
+      <div v-if="showPointsDialog" class="sheet-panel" @touchstart="onSheetTouchStart" @touchmove="onSheetTouchMove" @touchend="onSheetTouchEnd">
+        <div class="sheet-grip" @click="showPointsDialog = false"><span></span></div>
+
+        <div class="sheet-body">
+          <p v-if="Object.keys(pointsDialogGroups).length > 1" class="eyebrow sheet-eyebrow">
+            {{ Object.keys(pointsDialogGroups).length }} точек в этом месте
+          </p>
           <template v-for="(group, cid) in pointsDialogGroups" :key="cid">
-            <div class="company-block" style="margin-bottom: 24px;">
-              <h3 style="font-size: 16px; margin-bottom: 12px; font-weight: 600; line-height:1.3; color:var(--color-text-primary)">
-                {{ group[0].company_name || group[0].deal_title || 'Без названия' }}
-                <span v-if="group[0].company_address" style="display:block; font-size:12px; color:var(--color-text-secondary); font-weight:400; margin-top:4px;">
-                  Сделка ID: {{ group[0].deal_id }} · {{ group[0].company_address }}
-                </span>
-                <span v-else style="display:block; font-size:12px; color:var(--color-text-secondary); font-weight:400; margin-top:4px;">
-                  Сделка ID: {{ group[0].deal_id }}
-                </span>
-              </h3>
-              
-              <div v-if="companyVisitsLoading[cid]" class="loading-state" style="padding:20px 0;">
+            <div class="company-block">
+              <div class="cb-head">
+                <span class="tile" :class="group[0].is_planned ? 'tile-lime' : 'tile-ink'"><span class="material-symbols-rounded">apartment</span></span>
+                <div class="cb-info">
+                  <h3 class="cb-name">{{ group[0].company_name || group[0].deal_title || 'Без названия' }}</h3>
+                  <p v-if="group[0].company_address" class="cb-addr">{{ group[0].company_address }}</p>
+                  <p class="cb-id">Сделка #{{ group[0].deal_id }}</p>
+                </div>
+              </div>
+
+              <div class="cb-quick">
+                <a v-if="group[0].company_phone" :href="'tel:' + group[0].company_phone" class="quick">
+                  <span class="material-symbols-rounded">call</span>Позвонить
+                </a>
+                <a v-if="group[0].lat" :href="`https://yandex.ru/maps/?rtext=~${group[0].lat},${group[0].lng}&rtt=auto`" target="_blank" rel="noopener" class="quick">
+                  <span class="material-symbols-rounded">directions_car</span>Маршрут
+                </a>
+                <router-link v-if="group[0].company_id" :to="`/company/${group[0].company_id}`" class="quick">
+                  <span class="material-symbols-rounded">apartment</span>Карточка
+                </router-link>
+              </div>
+
+              <p class="cb-sub eyebrow">Активные визиты</p>
+              <div v-if="companyVisitsLoading[cid]" class="cb-loading">
                 <span class="material-symbols-rounded spin">progress_activity</span>
               </div>
-              
+
               <template v-else>
-                <div class="visits-list" style="display:flex; flex-direction:column; gap:8px;">
-                  <div v-for="v in companyVisits[cid] || []" :key="v.id" class="visit-card" style="padding:12px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; border: 1px solid #e2e8f0;">
-                    <div class="visit-info">
-                      <span style="display:block; font-size:14px; font-weight:500; color:var(--color-text-primary)">{{ v.title || v.id }}</span>
-                      <span style="display:block; font-size:12px; color:var(--color-text-secondary); margin-top:2px;">{{ v.stage_name || '' }}</span>
-                      <span v-if="v.visit_date" style="display:inline-block; font-size:11px; font-weight:600; background:var(--color-success); color:#fff; padding:2px 6px; border-radius:4px; margin-top:6px;">План: {{ v.visit_date }}</span>
+                <div class="cb-visits">
+                  <router-link v-for="v in companyVisits[cid] || []" :key="v.id" :to="`/visits/${v.id}`" class="cb-visit">
+                    <div class="cbv-info">
+                      <span class="cbv-title">{{ splitTitle(v.title || String(v.id)).name }}</span>
+                      <span class="cbv-meta">
+                        <span v-if="v.stage_name" class="cbv-stage">{{ v.stage_name }}</span>
+                        <span v-if="v.visit_date" class="cbv-date">{{ fmtDayTime(v.visit_date) }}</span>
+                      </span>
                     </div>
-                    <router-link :to="`/visits/${v.id}`" class="btn-primary" style="padding:6px 12px; border-radius:8px; text-decoration:none; font-size:13px;">
-                      Перейти
-                    </router-link>
-                  </div>
-                  <div v-if="!(companyVisits[cid] && companyVisits[cid].length)" style="padding: 8px 12px; font-size:13px; color:var(--color-text-secondary); background:#f8fafc; border-radius:8px; border:1px dashed #cbd5e1;">
-                    Нет активных визитов
+                    <span class="icon-btn ink cbv-go"><span class="material-symbols-rounded">arrow_forward</span></span>
+                  </router-link>
+                  <div v-if="!(companyVisits[cid] && companyVisits[cid].length)" class="cb-empty">
+                    <span class="material-symbols-rounded">event_busy</span>Нет активных визитов
                   </div>
                 </div>
 
-                <button class="btn-primary" style="width:100%; margin-top:12px; justify-content:center; padding:12px 0;" @click.stop="goToPlan(group[0])">
-                  <span class="material-symbols-rounded" style="font-size:18px">calendar_add_on</span> Запланировать визит
+                <button class="btn btn-lime btn-block" @click.stop="goToPlan(group[0])">
+                  <span class="material-symbols-rounded">calendar_add_on</span> Запланировать визит
                 </button>
               </template>
             </div>
@@ -74,92 +113,102 @@
     </transition>
 
     <!-- Route Builder Panel -->
-    <div v-if="showRoutePanel" class="overlay-panel animate-scale-in route-builder">
-      <div class="panel-header">
-        <h3>Маршрут визитов</h3>
-        <button class="panel-close" @click="showRoutePanel = false"><span class="material-symbols-rounded">close</span></button>
-      </div>
-      
-      <div class="panel-body">
-        <div v-if="Object.keys(groupedRouteVisits).length === 0" class="panel-empty">
-          Нет визитов с координатами на сегодня
-        </div>
-        <template v-else>
-          <div class="route-controls">
-            <p>Выберите точки для объезда:</p>
-            <div class="route-group" v-for="(group, cid) in groupedRouteVisits" :key="cid">
-               <label class="route-checkbox">
-                 <input type="checkbox" :checked="selectedRouteGroups[cid]" @change="toggleRouteGroup(cid)" />
-                 <span>{{ group[0].company_name || group[0].title || 'Без названия ' + cid }}</span>
-               </label>
+    <transition name="fade">
+      <div v-if="showRoutePanel" class="scrim" @click="showRoutePanel = false"></div>
+    </transition>
+    <transition name="sheet">
+      <div v-if="showRoutePanel" class="sheet-panel route-builder">
+        <div class="sheet-grip" @click="showRoutePanel = false"><span></span></div>
+        <div class="sheet-body">
+          <div class="rb-head">
+            <div>
+              <h3 class="rb-title display">Маршрут визитов</h3>
+              <p class="rb-sub">Порядок объезда — от ближайшей точки</p>
             </div>
+            <button class="icon-btn" @click="showRoutePanel = false" aria-label="Закрыть"><span class="material-symbols-rounded">close</span></button>
           </div>
-        </template>
-      </div>
-      
-      <div class="panel-footer" v-if="Object.keys(groupedRouteVisits).length > 0">
-        <a v-if="isAndroid" :href="naviLink" class="btn-primary" style="text-decoration:none; margin-bottom:8px" :class="{ disabled: !naviLink }">
-          <span class="material-symbols-rounded" style="font-size:18px">navigation</span> Открыть в Навигаторе
-        </a>
-        <a :href="routeLink" target="_blank" class="btn-primary" style="text-decoration:none" :class="{ disabled: !routeLink, 'btn-secondary-route': isAndroid }">
-          <span class="material-symbols-rounded" style="font-size:18px">near_me</span> Открыть в Я.Картах
-        </a>
-      </div>
-    </div>
 
-    <!-- (Удалена старая панель-список "Все клиенты") -->
+          <div v-if="Object.keys(groupedRouteVisits).length === 0" class="cb-empty">
+            Нет визитов с координатами на сегодня
+          </div>
+          <div v-else class="rb-list">
+            <label v-for="(group, cid) in groupedRouteVisits" :key="cid" class="rb-item" :class="{ on: selectedRouteGroups[cid] }">
+              <input type="checkbox" :checked="selectedRouteGroups[cid]" @change="toggleRouteGroup(cid)" />
+              <span class="rb-check"><span class="material-symbols-rounded">check</span></span>
+              <span class="rb-info">
+                <span class="rb-name">{{ group[0].company_name || splitTitle(group[0].title).name || 'Без названия ' + cid }}</span>
+                <span class="rb-addr">{{ fmtTime(group[0].visit_date) }}<template v-if="group[0].company_address"> · {{ group[0].company_address }}</template></span>
+              </span>
+            </label>
+          </div>
+        </div>
 
-    <!-- Overlay: My location fab -->
-    <button class="fab-location glass" @click="goToMyLocation" :class="{ locating: isLocating }">
-      <span class="material-symbols-rounded">{{ isLocating ? 'gps_fixed' : 'my_location' }}</span>
-    </button>
+        <div class="rb-footer" v-if="Object.keys(groupedRouteVisits).length > 0">
+          <a v-if="isAndroid" :href="naviLink" class="btn btn-ink btn-block" :class="{ disabled: !naviLink }">
+            <span class="material-symbols-rounded">navigation</span> Открыть в Навигаторе
+          </a>
+          <a :href="routeLink" target="_blank" class="btn btn-block" :class="[{ disabled: !routeLink }, isAndroid ? 'btn-soft' : 'btn-lime']">
+            <span class="material-symbols-rounded">near_me</span> Открыть в Я.Картах
+          </a>
+        </div>
+      </div>
+    </transition>
 
     <!-- Plan visit modal -->
-    <div v-if="showPlanModal" class="modal-overlay" @click.self="showPlanModal = false">
-      <div class="modal glass animate-scale-in">
-        <h3 class="modal-title">Запланировать визит</h3>
-        <p class="modal-subtitle">{{ selectedClient?.company_name || selectedClient?.title || '' }}</p>
-        <div class="modal-field">
-          <label>Пункт разгрузки</label>
-          <select v-model="planPointId" class="modal-input">
-            <option value="" disabled>Выберите пункт</option>
-            <option v-for="pt in unloadPoints" :key="pt.id" :value="pt.id">{{ pt.name }}</option>
-          </select>
+    <transition name="fade">
+      <div v-if="showPlanModal" class="scrim" @click="showPlanModal = false"></div>
+    </transition>
+    <transition name="sheet">
+      <div v-if="showPlanModal" class="sheet-panel">
+        <div class="sheet-grip" @click="showPlanModal = false"><span></span></div>
+        <div class="sheet-body modal-body">
+          <h3 class="rb-title display">Запланировать визит</h3>
+          <p class="rb-sub">{{ selectedClient?.company_name || selectedClient?.title || '' }}</p>
+          <div class="field">
+            <label class="field-label">Пункт разгрузки</label>
+            <select v-model="planPointId" class="select">
+              <option value="" disabled>Выберите пункт</option>
+              <option v-for="pt in unloadPoints" :key="pt.id" :value="pt.id">{{ pt.name }}</option>
+            </select>
+          </div>
+          <div class="modal-row">
+            <div class="field">
+              <label class="field-label">Дата</label>
+              <input type="date" v-model="planDate" class="input" />
+            </div>
+            <div class="field">
+              <label class="field-label">Время</label>
+              <input type="time" v-model="planTime" class="input" />
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-soft" @click="showPlanModal = false" :disabled="isPlanning">Отмена</button>
+            <button class="btn btn-lime" @click="confirmPlan" :disabled="isPlanning">
+              <span class="material-symbols-rounded" v-if="!isPlanning">check</span>
+              {{ isPlanning ? 'Отправка…' : 'Запланировать' }}
+            </button>
+          </div>
         </div>
-        <div class="modal-field">
-          <label>Дата</label>
-          <input type="date" v-model="planDate" class="modal-input" />
-        </div>
-        <div class="modal-field">
-          <label>Время</label>
-          <input type="time" v-model="planTime" class="modal-input" />
-        </div>
-        <div class="modal-actions">
-          <button class="btn-secondary" @click="showPlanModal = false" :disabled="isPlanning">Отмена</button>
-          <button class="btn-primary" @click="confirmPlan" :disabled="isPlanning">
-            <span class="material-symbols-rounded" style="font-size:18px" v-if="!isPlanning">check</span>
-            {{ isPlanning ? 'Отправка...' : 'Запланировать' }}
-          </button>
-        </div>
-
       </div>
-    </div>
+    </transition>
 
     <!-- Toast -->
     <transition name="toast">
       <div v-if="toastMsg" class="toast">
-        <span class="material-symbols-rounded" style="font-size:18px">check_circle</span>
+        <span class="material-symbols-rounded">check_circle</span>
         {{ toastMsg }}
       </div>
     </transition>
   </div>
 </template>
 
+
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useVisits } from '../composables/useVisits'
 import { useApi } from '../composables/useApi'
+import { splitTitle, fmtTime, fmtDayTime, plural } from '../data/visitFormat'
 
 const route = useRoute()
 const api = useApi()
@@ -194,6 +243,7 @@ const toastMsg = ref('')
 // Cluster and Route states
 let mapInstance = null
 let clusterer = null
+let fittedToPoints = false
 let userPosForRoute = null
 
 const showPointsDialog = ref(false)
@@ -265,6 +315,11 @@ function showToast(msg) {
 function switchTab(tab) {
   activeTab.value = tab
   updateMarkers()
+}
+
+// Свои кнопки масштаба (стандартные элементы Яндекса скрыты)
+function zoomBy(delta) {
+  if (mapInstance) mapInstance.setZoom(mapInstance.getZoom() + delta, { duration: 250 })
 }
 
 function panTo(lat, lng, item) {
@@ -409,7 +464,7 @@ function updateMarkers() {
   // Инициализация одного кластеризатора
   if (!clusterer) {
     clusterer = new window.ymaps.Clusterer({
-      preset: 'islands#invertedBlueClusterIcons',
+      preset: 'islands#invertedBlackClusterIcons',
       groupByCoordinates: false,
       clusterDisableClickZoom: true,
       hasBalloon: false, // Отключаем стандартные баллуны
@@ -448,7 +503,7 @@ function updateMarkers() {
     const isVisit = activeTab.value === 'today'
     const color = isVisit
       ? (item.stage_id?.includes('WON') ? '#00C48C' : item.stage_id?.includes('LOSE') ? '#FF4D6A' : '#4DA6FF')
-      : '#94A3B8'
+      : (item.is_planned ? '#7FB800' : '#131417')
 
     const placemark = new window.ymaps.Placemark(
       [lat, lng],
@@ -467,6 +522,13 @@ function updateMarkers() {
   })
 
   clusterer.add(placemarks)
+
+  // Первый показ: подстраиваем карту под точки (раньше центр брался по IP и точки могли быть за кадром)
+  if (!fittedToPoints && placemarks.length) {
+    fittedToPoints = true
+    const bounds = clusterer.getBounds()
+    if (bounds) mapInstance.setBounds(bounds, { checkZoomRange: true, zoomMargin: [170, 70, 130, 40] })
+  }
 }
 
 async function openPointsDialog(items) {
@@ -684,13 +746,15 @@ onMounted(async () => {
     mapInstance = new ymaps.Map(mapEl.value, {
       center: [55.7950, 49.1221],
       zoom: 12,
-      controls: ['zoomControl', 'geolocationControl']
+      controls: []
     }, {
       suppressMapOpenBlock: true
     })
 
+    // Точек нет — центр по IP, как раньше
     ymaps.geolocation.get({ provider: 'yandex', autoReverseGeocode: false })
       .then((result) => {
+        if (fittedToPoints) return
         const coords = result.geoObjects.get(0).geometry.getCoordinates()
         mapInstance.setCenter(coords, 12)
       }).catch(() => {})
@@ -711,356 +775,172 @@ watch(activeTab, () => {
 </script>
 
 <style scoped>
-.map-page {
-  position: relative;
-  width: 100%;
-  height: 100dvh;
-  overflow: hidden;
-}
+.map-page { position: relative; height: 100dvh; overflow: hidden; background: var(--color-bg-elevated); }
+.map-fullscreen { position: absolute; inset: 0; }
+/* Монохромная подложка — метки остаются цветными */
+.map-fullscreen :deep([class*="ground-pane"]) { filter: grayscale(1) contrast(1.06) brightness(1.03); }
+.map-fullscreen :deep([class*="copyrights-pane"]) { bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom)) !important; }
+[data-theme="dark"] .map-fullscreen :deep([class*="ground-pane"]) { filter: grayscale(1) invert(0.92) contrast(0.9); }
 
-/* Full-screen map */
-.map-fullscreen {
+.map-top {
   position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-
-/* ─── Overlay: Header ─── */
-.map-header {
-  position: absolute;
-  top: 0; left: 0; right: 0;
+  top: calc(12px + var(--safe-area-top));
+  left: 12px;
+  right: 12px;
   z-index: 10;
-  padding: var(--space-sm) var(--space-base);
-  padding-top: calc(var(--space-sm) + env(safe-area-inset-top, 0px));
-  pointer-events: none;
-}
-
-.map-header-inner {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-xl);
-  pointer-events: auto;
-}
-
-.map-title {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
-  white-space: nowrap;
-}
-
-.tabs { display: flex; gap: var(--space-xs); flex: 1; }
-
-.tab {
-  flex: 1;
-  display: flex; align-items: center; justify-content: center; gap: 4px;
-  padding: 8px 10px; border-radius: var(--radius-lg);
-  font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary); cursor: pointer;
-  background: transparent; border: none;
-  transition: all var(--transition-fast);
-}
-
-.tab.active {
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-  color: white;
-}
-
-/* ─── Overlay: Bottom sheet ─── */
-.sheet {
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  z-index: 10;
-  max-height: 20dvh;
-  background: var(--color-bg-card);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  box-shadow: 0 -4px 24px rgba(0,0,0,0.12);
-  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom));
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
 }
+.map-top > * { pointer-events: auto; }
+.map-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 8px;
+  border-radius: 24px;
+  background: var(--color-bg-glass);
+  backdrop-filter: saturate(1.8) blur(20px);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  animation: fadeInDown 500ms var(--ease-out) both;
+}
+.map-bar-icon { width: 44px; height: 44px; border-radius: 16px; background: var(--ink); color: var(--lime); display: flex; align-items: center; justify-content: center; }
+.map-bar-text { flex: 1; min-width: 0; }
+.map-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.map-sub { font-size: 12.5px; color: var(--color-text-secondary); }
+.map-bar-spin { color: var(--color-text-tertiary); }
 
-.sheet.expanded {
-  max-height: 70dvh;
+.map-legend {
+  display: flex;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--color-border);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  animation: fadeInDown 500ms var(--ease-out) both 80ms;
 }
+.map-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.lg-planned { background: #7FB800; box-shadow: 0 0 0 3px rgba(127, 184, 0, 0.25); }
+.lg-free { background: #131417; }
+
+.route-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 8px 0 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  animation: fadeInDown 500ms var(--ease-out) both 140ms;
+}
+.route-btn .material-symbols-rounded { color: var(--lime); font-size: 20px; }
+.route-btn:disabled { opacity: 0.7; }
+.route-count { min-width: 30px; height: 30px; padding: 0 8px; border-radius: 15px; background: var(--lime); color: #131417; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+.map-controls {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + 12px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ctrl {
+  width: 50px;
+  height: 50px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-primary);
+  transition: transform var(--transition-fast);
+}
+.ctrl:active { transform: scale(0.9); }
+.ctrl-loc { margin-top: 6px; background: var(--lime); color: #131417; border-color: transparent; box-shadow: 0 8px 20px rgba(160, 210, 20, 0.4); }
+.ctrl-loc.locating .material-symbols-rounded { animation: pulse 1s ease-in-out infinite; }
 
 @media (min-width: 768px) {
-  .sheet {
-    left: var(--sidebar-width);
-    max-height: 18dvh;
-    padding-bottom: 0;
-  }
-  .sheet.expanded { max-height: 65dvh; }
-  .map-header { left: var(--sidebar-width); }
-  .fab-location { left: calc(var(--sidebar-width) + var(--space-base)); }
+  .map-page { height: 100dvh; }
+  .map-controls { bottom: 24px; }
+  .map-top { max-width: 420px; }
 }
 
-.sheet-handle-area {
-  display: flex; justify-content: center;
-  padding: var(--space-sm) 0;
-  cursor: pointer; flex-shrink: 0;
+/* Sheet content */
+.sheet-eyebrow { margin-bottom: 12px; }
+.company-block { display: flex; flex-direction: column; gap: 12px; padding-bottom: 22px; }
+.company-block + .company-block { padding-top: 22px; border-top: 1px solid var(--color-border); }
+.cb-head { display: flex; gap: 12px; align-items: flex-start; }
+.cb-info { flex: 1; min-width: 0; }
+.cb-name { font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+.cb-addr { font-size: 13.5px; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.4; }
+.cb-id { font-size: 12px; color: var(--color-text-tertiary); margin-top: 2px; }
+.cb-quick { display: flex; gap: 6px; }
+.quick {
+  flex: 1; height: 58px; border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--color-bg-primary); color: var(--color-text-primary);
+  font-size: 11.5px; font-weight: 600; text-decoration: none;
 }
-
-.sheet-handle {
-  width: 36px; height: 4px; border-radius: 4px;
-  background: var(--color-text-tertiary); opacity: 0.5;
+.quick .material-symbols-rounded { font-size: 20px; }
+.cb-sub { margin-top: 4px; }
+.cb-loading { display: flex; justify-content: center; padding: 16px 0; color: var(--color-text-tertiary); }
+.cb-visits { display: flex; flex-direction: column; gap: 8px; }
+.cb-visit {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 12px 12px 14px; border-radius: 18px;
+  background: var(--color-bg-card); border: 1px solid var(--color-border-light);
+  text-decoration: none; color: var(--color-text-primary);
 }
+.cbv-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.cbv-title { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.cbv-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.cbv-stage { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--lilac-soft); color: var(--lilac); }
+.cbv-date { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--lime); color: #131417; }
+.cbv-go { width: 38px; height: 38px; }
+.cb-empty { display: flex; align-items: center; gap: 8px; padding: 14px; border-radius: 16px; border: 1.5px dashed var(--color-border-light); font-size: 13px; color: var(--color-text-secondary); }
 
-.sheet-content {
-  flex: 1; overflow-y: auto;
-  padding: 0 var(--space-base);
-  -webkit-overflow-scrolling: touch;
+.route-builder { display: flex; flex-direction: column; }
+.rb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.rb-title { font-size: 20px; font-weight: 700; }
+.rb-sub { font-size: 13px; color: var(--color-text-secondary); margin-top: 2px; }
+.rb-list { display: flex; flex-direction: column; gap: 8px; }
+.rb-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 18px;
+  background: var(--color-bg-primary); border: 2px solid transparent;
+  cursor: pointer; transition: all 220ms var(--ease-out);
 }
+.rb-item.on { background: var(--color-bg-card); border-color: var(--ink); }
+.rb-item input { display: none; }
+.rb-check { width: 26px; height: 26px; border-radius: 9px; border: 2px solid var(--color-border-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: transparent; transition: all 220ms var(--ease-spring); }
+.rb-check .material-symbols-rounded { font-size: 18px; font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 24; }
+.rb-item.on .rb-check { background: var(--lime); border-color: var(--lime); color: #131417; }
+.rb-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rb-name { font-size: 14.5px; font-weight: 600; }
+.rb-addr { font-size: 12.5px; color: var(--color-text-tertiary); }
+.rb-footer { display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 20px; border-top: 1px solid var(--color-border); }
 
-.sheet-subtitle {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-  font-weight: var(--font-weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: var(--space-sm);
-  padding: 0 var(--space-xs);
-}
-
-.sheet-list { display: flex; flex-direction: column; gap: var(--space-xs); }
-
-.sheet-item {
-  display: flex; align-items: center; gap: var(--space-md);
-  padding: var(--space-md); border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: background var(--transition-fast);
-}
-
-.sheet-item:active { background: var(--color-bg-card-hover); }
-
-.sheet-marker {
-  width: 32px; height: 32px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-}
-
-.sheet-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.sheet-item-name { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sheet-item-addr { font-size: var(--font-size-xs); color: var(--color-text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.sheet-item-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-.sheet-item-time { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); color: var(--color-primary); }
-
-.sheet-item-link {
-  width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
-  border-radius: 50%; background: var(--color-bg-elevated);
-  color: var(--color-text-secondary); text-decoration: none;
-}
-
-.sheet-plan-btn {
-  width: 36px; height: 36px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--color-bg-elevated); border: none; cursor: pointer;
-  flex-shrink: 0;
-}
-
-.sheet-plan-btn .material-symbols-rounded { font-size: 20px; }
-
-.sheet-planned-badge {
-  width: 36px; height: 36px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { animation: spin 1s linear infinite; }
-
-/* ─── Route Marker Overlays ─── */
-.route-btn {
-  position: absolute;
-  top: calc(var(--space-md) + 60px + env(safe-area-inset-top, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 20;
-  background: var(--color-bg-card);
-  color: var(--color-primary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  padding: 10px 16px;
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  display: flex; align-items: center; gap: 8px;
-  transition: all var(--transition-fast);
-}
-.route-btn:active { transform: translateX(-50%) scale(0.96); }
-.route-btn:disabled { opacity: 0.7; pointer-events: none; }
-
-/* ─── Panels (Dialog/Route) ─── */
-.overlay-panel {
-  position: absolute;
-  top: calc(var(--space-md) + env(safe-area-inset-top, 0px));
-  right: var(--space-md);
-  z-index: 100;
-  width: 320px;
-  max-height: calc(100dvh - 200px);
-  background: var(--color-bg-card, #fff);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 12px 32px rgba(0,0,0,0.25);
-  display: flex; flex-direction: column;
-}
-
-@media (max-width: 480px) {
-  .overlay-panel {
-    top: auto;
-    bottom: calc(var(--bottom-nav-height, 72px) + var(--space-md, 16px) + env(safe-area-inset-bottom, 0px));
-    right: var(--space-md);
-    left: var(--space-md);
-    width: auto;
-    max-height: 55dvh;
-  }
-}
-
-.panel-header {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--color-border);
-  display: flex; justify-content: space-between; align-items: center;
-  flex-shrink: 0;
-}
-.panel-header h3 { font-size: var(--font-size-md); font-weight: var(--font-weight-bold); }
-.panel-close { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); display:flex; align-items:center; }
-
-.panel-body {
-  padding: 12px;
-  overflow-y: auto;
-  display: flex; flex-direction: column; gap: 8px;
-}
-
-.info-group {
-  background: var(--color-bg-card);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  overflow: hidden;
-}
-.info-group-header {
-  padding: 10px 12px;
-  background: var(--color-bg-elevated);
-  display: flex; justify-content: space-between; align-items: center;
-  cursor: pointer;
-  user-select: none;
-}
-.info-group-title { font-weight: var(--font-weight-semibold); font-size: var(--font-size-sm); }
-.info-group-list { display: flex; flex-direction: column; padding: 4px; gap: 4px;}
-.info-item {
-  padding: 8px; border-bottom: 1px solid var(--color-border);
-  display: flex; justify-content: space-between; align-items: center; gap:8px;
-}
-.info-item:last-child { border-bottom: none; }
-.info-item-text { display: flex; flex-direction: column; gap: 2px; flex:1; min-width: 0; }
-.info-title { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.info-subtitle { font-size: 11px; color: var(--color-text-tertiary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.info-planned { font-size: 10px; font-weight: var(--font-weight-bold); }
-
-.btn-plan-sm {
-  background: var(--color-primary); color: white;
-  border: none; border-radius: 4px;
-  padding: 6px 10px; font-size: 11px; font-weight: var(--font-weight-semibold);
-  cursor: pointer; flex-shrink: 0; transition: opacity 0.2s;
-}
-.btn-plan-sm:active { opacity: 0.8; }
-.planned-icon { flex-shrink:0; display:flex; padding:4px;}
-
-.panel-footer { padding: 12px; border-top: 1px solid var(--color-border); flex-shrink: 0; }
-.btn-primary.disabled { pointer-events: none; opacity: 0.5; }
-.btn-primary.btn-secondary-route { background: var(--color-bg-card, #fff); color: var(--color-primary); border: 1px solid var(--color-border); box-shadow: none; }
-.route-controls p { font-size: var(--font-size-sm); margin-bottom: 8px; font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
-.route-group { padding: 6px 0; }
-.route-checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: var(--font-size-sm); }
-.panel-empty { text-align:center; padding: 20px; color: var(--color-text-tertiary); font-size: var(--font-size-sm); }
-
-/* ─── FAB ─── */
-.fab-location {
-  position: absolute;
-  z-index: 10;
-  bottom: calc(45dvh + var(--space-sm));
-  right: var(--space-base);
-  width: 44px; height: 44px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer; border: none;
-  color: var(--color-primary);
-  transition: all var(--transition-fast);
-}
-
-.fab-location.locating { color: var(--color-accent); }
-.fab-location:active { transform: scale(0.9); }
-.fab-location .material-symbols-rounded { font-size: 24px; }
-
-/* ─── Modal ─── */
-.modal-overlay {
-  position: fixed; inset: 0; z-index: 100;
-  background: var(--color-bg-overlay);
-  display: flex; align-items: center; justify-content: center;
-  padding: var(--space-base);
-}
-
-.modal {
-  width: 100%; max-width: 340px;
-  border-radius: var(--radius-xl);
-  padding: var(--space-lg);
-  display: flex; flex-direction: column; gap: var(--space-md);
-}
-
-.modal-title { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
-.modal-subtitle { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
-
-.modal-field { display: flex; flex-direction: column; gap: 4px; }
-.modal-field label { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; }
-
-.modal-input {
-  padding: var(--space-md); border-radius: var(--radius-md);
-  background: var(--color-bg-input); border: 1px solid var(--color-border);
-  color: var(--color-text-primary); font-size: var(--font-size-base);
-}
-
-.modal-input:focus { border-color: var(--color-primary); outline: none; }
-
-.modal-actions { display: flex; gap: var(--space-sm); margin-top: var(--space-xs); }
-
-.btn-primary {
-  flex: 1; height: 44px; border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-  color: white; font-weight: var(--font-weight-semibold); font-size: var(--font-size-sm);
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  border: none; cursor: pointer;
-}
-
-.btn-secondary {
-  flex: 1; height: 44px; border-radius: var(--radius-lg);
-  background: var(--color-bg-elevated); color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold); font-size: var(--font-size-sm);
-  border: none; cursor: pointer;
-}
-
-.demo-hint {
-  display: flex; align-items: center; gap: 6px;
-  font-size: var(--font-size-xs); color: var(--color-warning);
-  padding: var(--space-sm) var(--space-md);
-  background: rgba(255,176,32,0.08); border-radius: var(--radius-md);
-}
-
-/* ─── Toast ─── */
-.toast {
-  position: fixed;
-  bottom: calc(45dvh + var(--space-xl));
-  left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; gap: var(--space-sm);
-  padding: var(--space-md) var(--space-lg);
-  border-radius: var(--radius-full);
-  background: var(--color-success); color: white;
-  font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold);
-  box-shadow: var(--shadow-lg); z-index: 200;
-  white-space: nowrap;
-}
-
-.toast-enter-active, .toast-leave-active { transition: all 0.3s ease; }
-.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateX(-50%) translateY(12px); }
+.modal-body { display: flex; flex-direction: column; gap: 14px; }
+.modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.modal-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 6px; }
 </style>

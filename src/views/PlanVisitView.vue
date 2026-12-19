@@ -1,156 +1,184 @@
 <template>
-  <div class="plan-page">
-    <AppHeader title="Запланировать визит" />
+  <div class="page plan-page">
+    <AppHeader title="Планирование" />
 
     <div class="page-content">
-
       <!-- Поиск сделки -->
-      <div v-if="step === 'search'" class="search-section animate-fade-in-up">
-        <div class="search-card glass">
-          <h3 class="section-title">
-            <span class="material-symbols-rounded">search</span>
-            Найти сделку
-          </h3>
-          <p class="section-desc">Введите ID сделки или название компании</p>
+      <div v-if="step === 'search'" class="search-section">
+        <section class="plan-head animate-fade-in-up">
+          <h2 class="plan-title display">Новый<br />визит</h2>
+          <p class="plan-sub">Найдите сделку по ID или названию компании — дальше выберите адрес, дату и время.</p>
+        </section>
 
-          <div class="search-row">
-            <input
-              v-model="query"
-              class="search-input"
-              type="text"
-              placeholder="ID сделки или название компании..."
-              inputmode="search"
-              @keydown.enter="search"
-            />
-            <button class="search-btn" :disabled="searching || !query.trim()" @click="search">
-              <span v-if="searching" class="material-symbols-rounded spin">progress_activity</span>
-              <span v-else class="material-symbols-rounded">search</span>
-            </button>
-          </div>
+        <div class="search-box animate-fade-in-up" style="animation-delay: 60ms">
+          <span class="material-symbols-rounded">search</span>
+          <input
+            v-model="query"
+            class="search-input"
+            type="text"
+            placeholder="ID сделки или компания…"
+            inputmode="search"
+            @keydown.enter="search"
+          />
+          <button class="icon-btn ink search-btn" :disabled="searching || !query.trim()" @click="search" aria-label="Найти">
+            <span v-if="searching" class="material-symbols-rounded spin">progress_activity</span>
+            <span v-else class="material-symbols-rounded">arrow_forward</span>
+          </button>
+        </div>
 
-          <div v-if="searchError" class="error-msg">
-            <span class="material-symbols-rounded">error</span>
-            {{ searchError }}
-          </div>
+        <div v-if="searchError" class="banner banner-warn animate-fade-in-up">
+          <span class="material-symbols-rounded">search_off</span>
+          {{ searchError }}
         </div>
 
         <!-- Результаты поиска -->
-        <div v-if="results.length" class="results-list animate-fade-in-up">
-          <h4 class="results-title">Найдено сделок: {{ results.length }}</h4>
-          <button
-            v-for="deal in results"
-            :key="deal.ID"
-            class="deal-item glass"
-            @click="selectDeal(deal)"
-          >
-            <div class="deal-icon">
-              <span class="material-symbols-rounded">handshake</span>
-            </div>
-            <div class="deal-info">
-              <span class="deal-title">{{ deal.TITLE }}</span>
-              <span class="deal-id">ID: {{ deal.ID }}</span>
-            </div>
-            <span class="material-symbols-rounded" style="color: var(--color-primary)">chevron_right</span>
-          </button>
+        <div v-if="results.length" class="results">
+          <p class="eyebrow">Найдено сделок: {{ results.length }}</p>
+          <div class="results-list stagger-children">
+            <button v-for="deal in results" :key="deal.ID" class="deal-item" @click="selectDeal(deal)">
+              <span class="tile tile-lilac"><span class="material-symbols-rounded">handshake</span></span>
+              <span class="deal-info">
+                <span class="deal-title">{{ splitTitle(deal.TITLE).name }}</span>
+                <span v-if="splitTitle(deal.TITLE).tail" class="deal-tail">{{ splitTitle(deal.TITLE).tail }}</span>
+                <span class="deal-id">ID {{ deal.ID }}</span>
+              </span>
+              <span class="icon-btn deal-go"><span class="material-symbols-rounded">arrow_forward</span></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Подсказки -->
+        <div v-else-if="!searching && !searchError" class="tips animate-fade-in-up" style="animation-delay: 120ms">
+          <div class="tip"><span class="tile tile-sky"><span class="material-symbols-rounded">tag</span></span><span><b>По ID</b> — например, 4512</span></div>
+          <div class="tip"><span class="tile tile-mint"><span class="material-symbols-rounded">apartment</span></span><span><b>По компании</b> — часть названия клиники</span></div>
+          <div class="tip"><span class="tile tile-peach"><span class="material-symbols-rounded">map</span></span><span>Или выберите клиента <router-link to="/map">на карте</router-link></span></div>
         </div>
       </div>
 
       <!-- Форма планирования -->
       <div v-else-if="step === 'plan'" class="plan-form animate-fade-in-up">
-        <div class="deal-card glass">
-          <div class="deal-card-row">
-            <span class="material-symbols-rounded" style="color: var(--color-primary)">handshake</span>
-            <div>
-              <p class="deal-card-title">{{ selectedDeal.TITLE }}</p>
-              <p class="deal-card-id">ID: {{ selectedDeal.ID }}</p>
-            </div>
+        <div class="selected-deal">
+          <span class="tile tile-lime"><span class="material-symbols-rounded">handshake</span></span>
+          <div class="sd-info">
+            <p class="sd-title">{{ splitTitle(selectedDeal.TITLE).name }}</p>
+            <p v-if="splitTitle(selectedDeal.TITLE).tail" class="deal-tail">{{ splitTitle(selectedDeal.TITLE).tail }}</p>
+            <p class="sd-id">ID {{ selectedDeal.ID }}</p>
           </div>
-          <button class="change-deal-btn" @click="step = 'search'">
-            <span class="material-symbols-rounded" style="font-size:16px">edit</span>
-            Изменить сделку
+          <button class="btn btn-soft btn-sm" @click="step = 'search'">
+            <span class="material-symbols-rounded">edit</span>Изменить
           </button>
         </div>
 
-        <div class="field-card glass">
-          <label class="field-label">
-            <span class="material-symbols-rounded">local_shipping</span>
-            Пункт разгрузки
-          </label>
+        <section class="form-block">
+          <h3 class="fb-title"><span class="material-symbols-rounded">local_shipping</span>Пункт разгрузки</h3>
           <div v-if="loadingPoints" class="loading-hint">
             <span class="material-symbols-rounded spin">progress_activity</span>
-            Загрузка адресов...
+            Загрузка адресов…
           </div>
-          <div v-else-if="!unloadPoints.length" class="no-points-hint">
+          <div v-else-if="!unloadPoints.length" class="banner banner-warn">
             <span class="material-symbols-rounded">warning</span>
             Адреса не найдены для компании этой сделки
           </div>
-          <select v-else v-model="planPointId" class="field-select">
-            <option value="" disabled>Выберите пункт разгрузки</option>
-            <option v-for="pt in unloadPoints" :key="pt.id" :value="pt.id">{{ pt.name }}</option>
-          </select>
-        </div>
+          <div v-else class="points">
+            <button
+              v-for="pt in unloadPoints"
+              :key="pt.id"
+              type="button"
+              class="point"
+              :class="{ selected: planPointId === pt.id }"
+              @click="planPointId = pt.id"
+            >
+              <span class="point-radio"></span>
+              <span class="point-name">{{ pt.name }}</span>
+            </button>
+          </div>
+        </section>
 
-        <div class="field-card glass">
-          <label class="field-label">
-            <span class="material-symbols-rounded">calendar_today</span>
-            Дата визита
-          </label>
-          <input type="date" v-model="planDate" class="field-input" />
-        </div>
+        <section class="form-block">
+          <h3 class="fb-title"><span class="material-symbols-rounded">calendar_today</span>Дата</h3>
+          <div class="chips-row">
+            <button
+              v-for="d in dateChips"
+              :key="d.value"
+              type="button"
+              class="day-chip"
+              :class="{ active: planDate === d.value }"
+              @click="planDate = d.value"
+            >
+              <span class="dc-top">{{ d.label }}</span>
+              <span class="dc-num num">{{ d.day }}</span>
+              <span class="dc-bot">{{ d.week }}</span>
+            </button>
+          </div>
+          <input type="date" v-model="planDate" class="input field-input" />
+        </section>
 
-        <div class="field-card glass">
-          <label class="field-label">
-            <span class="material-symbols-rounded">schedule</span>
-            Время визита
-          </label>
-          <input type="time" v-model="planTime" class="field-input" />
+        <section class="form-block">
+          <h3 class="fb-title"><span class="material-symbols-rounded">schedule</span>Время</h3>
+          <div class="time-grid">
+            <button
+              v-for="t in timeChips"
+              :key="t"
+              type="button"
+              class="time-chip num"
+              :class="{ active: planTime === t }"
+              @click="planTime = t"
+            >{{ t }}</button>
+          </div>
+          <input type="time" v-model="planTime" class="input field-input" />
+        </section>
+
+        <div v-if="planError" class="banner banner-error">
+          <span class="material-symbols-rounded">error</span>
+          {{ planError }}
         </div>
 
         <button
-          class="primary-btn"
+          class="btn btn-lime btn-block plan-submit"
           :disabled="isPlanning || !planPointId || !planDate || !planTime"
           @click="confirmPlan"
         >
           <span v-if="isPlanning" class="material-symbols-rounded spin">progress_activity</span>
-          <span v-else class="material-symbols-rounded">check_circle</span>
-          {{ isPlanning ? 'Сохранение...' : 'Запланировать визит' }}
+          <span v-else class="material-symbols-rounded">event_available</span>
+          {{ isPlanning ? 'Сохранение…' : 'Запланировать визит' }}
         </button>
-
-        <div v-if="planError" class="error-msg mt">
-          <span class="material-symbols-rounded">error</span>
-          {{ planError }}
-        </div>
       </div>
 
       <!-- Успех -->
       <div v-else-if="step === 'done'" class="done-screen animate-fade-in-up">
-        <div class="done-icon-wrap">
-          <span class="material-symbols-rounded done-icon">check_circle</span>
+        <div class="done-ticket">
+          <span class="done-icon"><span class="material-symbols-rounded">event_available</span></span>
+          <h2 class="done-title display">Визит запланирован!</h2>
+          <p class="done-text">{{ splitTitle(selectedDeal.TITLE).name }}</p>
+          <div class="done-when">
+            <span><span class="material-symbols-rounded">calendar_today</span>{{ prettyDate }}</span>
+            <span><span class="material-symbols-rounded">schedule</span>{{ planTime }}</span>
+          </div>
         </div>
-        <h2 class="done-title">Визит запланирован!</h2>
-        <p class="done-text">Сделка <strong>{{ selectedDeal.TITLE }}</strong> обновлена</p>
-        <button class="primary-btn mt" @click="reset">Запланировать ещё</button>
-        <router-link to="/visits" class="secondary-btn mt-sm">Перейти к визитам</router-link>
+        <router-link to="/visits" class="btn btn-ink btn-block">Перейти к визитам</router-link>
+        <button class="btn btn-soft btn-block" @click="reset">
+          <span class="material-symbols-rounded">add</span>Запланировать ещё
+        </button>
       </div>
-
     </div>
 
-    <!-- Toast внутри корневого div — один root node -->
     <transition name="toast">
       <div v-if="toastMsg" class="toast">
-        <span class="material-symbols-rounded" style="font-size:18px">info</span>
+        <span class="material-symbols-rounded">info</span>
         {{ toastMsg }}
       </div>
     </transition>
   </div>
 </template>
 
+
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
 import { useVisits } from '../composables/useVisits'
 import { useApi } from '../composables/useApi'
+import { splitTitle } from '../data/visitFormat'
 
 const route = useRoute()
 
@@ -178,10 +206,38 @@ function showToast(msg) {
   setTimeout(() => { toastMsg.value = '' }, 3000)
 }
 
+// Дата в формате YYYY-MM-DD по местному времени (toISOString дал бы UTC и мог сдвинуть день)
+function localYmd(d) {
+  const p = n => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
 // Дата по умолчанию — завтра
 const tomorrow = new Date()
 tomorrow.setDate(tomorrow.getDate() + 1)
-planDate.value = tomorrow.toISOString().split('T')[0]
+planDate.value = localYmd(tomorrow)
+
+// Быстрый выбор: сегодня, завтра и ещё два дня
+const dateChips = computed(() => {
+  const labels = ['Сегодня', 'Завтра']
+  return [0, 1, 2, 3].map(i => {
+    const d = new Date()
+    d.setDate(d.getDate() + i)
+    return {
+      value: localYmd(d),
+      label: labels[i] || d.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', ''),
+      day: d.getDate(),
+      week: d.toLocaleDateString('ru-RU', { weekday: 'short' }),
+    }
+  })
+})
+const timeChips = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00']
+
+const prettyDate = computed(() => {
+  if (!planDate.value) return ''
+  const d = new Date(planDate.value + 'T00:00:00')
+  return isNaN(d) ? planDate.value : d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' })
+})
 
 onMounted(() => {
   if (route.query.q) {
@@ -268,276 +324,126 @@ function reset() {
 </script>
 
 <style scoped>
-.plan-page {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-.page-content {
-  flex: 1;
-  padding: var(--space-base);
-  padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 90px);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
+.search-section, .plan-form { display: flex; flex-direction: column; gap: 18px; }
+.plan-title { font-size: 34px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; }
+.plan-sub { font-size: 14px; color: var(--color-text-secondary); margin-top: 10px; max-width: 340px; line-height: 1.5; }
 
-/* Search */
-.search-card, .field-card, .deal-card {
-  padding: var(--space-lg);
-  border-radius: var(--radius-xl);
+.search-box {
+  display: flex; align-items: center; gap: 10px;
+  height: 62px; padding: 0 8px 0 18px;
+  border-radius: 999px;
   background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
+  border: 2px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-tertiary);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
 }
+.search-box:focus-within { border-color: var(--ink); box-shadow: 0 0 0 5px rgba(201, 242, 77, 0.45); }
+.search-input { flex: 1; min-width: 0; height: 100%; background: transparent; font-size: 16px; }
+.search-btn { width: 46px; height: 46px; }
+.search-btn:disabled { opacity: 0.3; }
 
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
-  margin-bottom: 4px;
-}
-.section-desc {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  margin-bottom: var(--space-md);
-}
-
-.search-row {
-  display: flex;
-  gap: var(--space-sm);
-}
-.search-input {
-  flex: 1;
-  padding: 12px 16px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-input);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-}
-.search-input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-}
-.search-btn {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-lg);
-  background: var(--color-primary);
-  color: white;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: opacity var(--transition-fast);
-}
-.search-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.error-msg {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 10px 14px;
-  background: rgba(255, 68, 68, 0.1);
-  border-radius: var(--radius-md);
-  color: var(--color-danger);
-  font-size: var(--font-size-sm);
-}
-
-/* Results */
-.results-title {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
-  margin-bottom: 8px;
-}
-.results-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
+.results { display: flex; flex-direction: column; gap: 10px; }
+.results-list { display: flex; flex-direction: column; gap: 8px; }
 .deal-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-base) var(--space-lg);
-  border-radius: var(--radius-xl);
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 12px 12px 12px 14px;
+  border-radius: 22px;
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  cursor: pointer;
-  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-sm);
   text-align: left;
-  width: 100%;
+  transition: transform var(--transition-fast);
 }
 .deal-item:active { transform: scale(0.98); }
-.deal-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(0, 102, 255, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--color-primary);
-}
-.deal-info { flex: 1; min-width: 0; }
-.deal-title { display: block; font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.deal-id { display: block; font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
+.deal-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.deal-title { font-size: 14.5px; font-weight: 600; color: var(--color-text-primary); line-height: 1.35; }
+.deal-id { font-size: 12px; color: var(--color-text-tertiary); }
+.deal-go { width: 38px; height: 38px; background: var(--color-bg-primary); border: none; }
 
-/* Plan form */
-.plan-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
+.tips { display: flex; flex-direction: column; gap: 8px; }
+.tip { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--color-text-secondary); padding: 10px 12px; border-radius: 18px; background: var(--color-bg-card); border: 1px solid var(--color-border); }
+.tip b { color: var(--color-text-primary); }
+.tip .tile { width: 36px; height: 36px; border-radius: 12px; }
+.tip .tile .material-symbols-rounded { font-size: 19px; }
 
-.deal-card-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  margin-bottom: var(--space-sm);
+.selected-deal {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px; border-radius: var(--radius-xl);
+  background: var(--color-bg-card); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm);
 }
-.deal-card-title { font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); }
-.deal-card-id { font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
-.change-deal-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--font-size-sm);
-  color: var(--color-primary);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
+.sd-info { flex: 1; min-width: 0; }
+.sd-title { font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.deal-tail { display: block; font-size: 12.5px; color: var(--color-text-secondary); margin-top: 2px; }
+.sd-id { font-size: 12px; color: var(--color-text-tertiary); }
 
-.field-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: var(--space-sm);
+.form-block {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 18px; border-radius: var(--radius-xl);
+  background: var(--color-bg-card); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm);
 }
-.field-select, .field-input {
-  width: 100%;
-  padding: 12px 16px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-input);
+.fb-title { font-family: var(--font-display); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.fb-title .material-symbols-rounded { font-size: 20px; }
+.loading-hint { display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); font-size: 14px; }
+
+.points { display: flex; flex-direction: column; gap: 8px; }
+.point {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 54px; padding: 12px 14px;
+  border-radius: 16px; background: var(--color-bg-primary); border: 2px solid transparent;
+  text-align: left; font-size: 14px; font-weight: 500; color: var(--color-text-primary);
+  transition: all 220ms var(--ease-out);
+}
+.point.selected { border-color: var(--ink); background: var(--color-bg-card); }
+.point-radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--color-border-light); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.point.selected .point-radio { border-color: var(--ink); background: var(--ink); box-shadow: inset 0 0 0 4px var(--color-bg-card); }
+.point-name { flex: 1; line-height: 1.4; }
+
+.chips-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.day-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 4px; border-radius: 18px;
+  background: var(--color-bg-primary); border: 2px solid transparent;
   color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  -webkit-appearance: none;
-  appearance: none;
-  box-sizing: border-box;
+  transition: all 260ms var(--ease-spring);
 }
-.field-select:focus, .field-input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-}
+.day-chip:active { transform: scale(0.95); }
+.day-chip.active { background: var(--ink); color: var(--on-ink); transform: translateY(-2px); box-shadow: var(--shadow-glow-primary); }
+.dc-top { font-size: 11px; font-weight: 600; opacity: 0.65; }
+.dc-num { font-size: 22px; font-weight: 700; line-height: 1.1; }
+.dc-bot { font-size: 11px; font-weight: 600; opacity: 0.55; }
+.day-chip.active .dc-num { color: var(--lime); }
 
-.loading-hint, .no-points-hint {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  padding: 8px 0;
+.time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.time-chip {
+  height: 44px; border-radius: 14px;
+  background: var(--color-bg-primary); border: 2px solid transparent;
+  font-size: 14px; font-weight: 600; color: var(--color-text-primary);
+  transition: all 220ms var(--ease-out);
 }
-.no-points-hint { color: var(--color-danger); }
+.time-chip.active { background: var(--lime); color: #131417; box-shadow: 0 6px 14px rgba(170, 220, 30, 0.35); }
+.field-input { font-variant-numeric: tabular-nums; }
 
-/* Buttons */
-.primary-btn {
-  width: 100%;
-  height: 52px;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-  color: white;
-  border: none;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  box-shadow: var(--shadow-glow-accent);
-  transition: opacity var(--transition-fast);
+.plan-submit { --btn-h: 58px; }
+
+.done-screen { display: flex; flex-direction: column; gap: 10px; }
+.done-ticket {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+  padding: 30px 22px 24px; margin-bottom: 8px;
+  border-radius: var(--radius-2xl);
+  background: var(--lime); color: #131417;
+  box-shadow: 0 18px 40px rgba(160, 210, 20, 0.35);
 }
-.primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.secondary-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 48px;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-card);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-  cursor: pointer;
+.done-ticket::before, .done-ticket::after {
+  content: ''; position: absolute; top: 62%; width: 26px; height: 26px; border-radius: 50%; background: var(--color-bg-primary);
 }
-
-/* Done screen */
-.done-screen {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: var(--space-2xl) 0;
-  text-align: center;
-  gap: var(--space-md);
-}
-.done-icon-wrap {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: rgba(0, 196, 140, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.done-icon { font-size: 48px; color: var(--color-success); }
-.done-title { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
-.done-text { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
-
-.mt { margin-top: var(--space-md); width: 100%; }
-.mt-sm { margin-top: var(--space-sm); width: 100%; }
-
-/* Toast */
-.toast {
-  position: fixed;
-  bottom: calc(var(--bottom-nav-height) + 16px);
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--color-text-primary);
-  color: var(--color-bg-base);
-  padding: 12px 20px;
-  border-radius: 30px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-  z-index: 200;
-  white-space: nowrap;
-}
-.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateX(-50%) translateY(10px); }
-.toast-enter-active, .toast-leave-active { transition: all 0.25s; }
-
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { animation: spin 1s linear infinite; }
+.done-ticket::before { left: -13px; } .done-ticket::after { right: -13px; }
+.done-icon { width: 72px; height: 72px; border-radius: 24px; background: #131417; color: var(--lime); display: flex; align-items: center; justify-content: center; animation: successBounce 700ms var(--ease-spring) both; }
+.done-icon .material-symbols-rounded { font-size: 36px; }
+.done-title { font-size: 24px; font-weight: 700; margin-top: 6px; }
+.done-text { font-size: 14px; opacity: 0.7; line-height: 1.4; }
+.done-when { display: flex; gap: 8px; margin-top: 18px; padding-top: 18px; border-top: 2px dashed rgba(19, 20, 23, 0.2); width: 100%; justify-content: center; }
+.done-when span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; background: rgba(255,255,255,0.55); padding: 8px 14px; border-radius: 999px; }
+.done-when .material-symbols-rounded { font-size: 18px; }
 </style>

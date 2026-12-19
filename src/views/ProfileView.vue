@@ -1,165 +1,121 @@
 <template>
-  <div class="profile-page">
+  <div class="page profile-page">
     <AppHeader title="Профиль" />
 
     <div class="page-content">
       <!-- Profile card -->
-      <div class="profile-card animate-fade-in-up">
-        <div class="profile-avatar-wrap">
+      <section class="hero-card profile-card animate-fade-in-up">
+        <div class="pc-top">
           <div class="profile-avatar">
             <span class="avatar-text">{{ user.initials }}</span>
+            <span class="profile-status-dot"></span>
           </div>
-          <span class="profile-status-dot"></span>
+          <span class="pc-online"><span class="dot"></span>В сети</span>
         </div>
-        <h2 class="profile-name">{{ user.name }}</h2>
+        <h2 class="profile-name display">{{ user.name }}</h2>
         <p class="profile-role">{{ user.role }}</p>
-        <p class="profile-region">{{ user.region }}</p>
-        <div class="profile-contacts">
-          <div class="contact-item">
-            <span class="material-symbols-rounded contact-icon">phone</span>
-            <span>{{ user.phone }}</span>
+
+        <div class="pc-stats">
+          <div class="pc-stat">
+            <span class="num pc-val"><CountUp :value="successCount" /></span>
+            <span class="pc-lbl">успешно</span>
           </div>
-          <div class="contact-item">
-            <span class="material-symbols-rounded contact-icon">email</span>
-            <span>{{ user.email }}</span>
+          <div class="pc-stat">
+            <span class="num pc-val"><CountUp :value="failCount" /></span>
+            <span class="pc-lbl">неуспешно</span>
           </div>
-          <div class="contact-item">
-            <span class="material-symbols-rounded contact-icon">domain</span>
-            <span>{{ user.department }}</span>
+          <div class="pc-stat">
+            <span class="num pc-val"><CountUp :value="todayTotal" /></span>
+            <span class="pc-lbl">в плане</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- TODO: продажи — временно скрыто
-      <div class="stats-section animate-fade-in-up" style="animation-delay: 100ms">
-        <h3 class="section-title">
-          <span class="material-symbols-rounded section-icon">bar_chart</span>
-          Статистика продаж
-        </h3>
-        <div class="stats-cards">
-          <div class="stat-card">
-            <div class="stat-card-header">
-              <span class="stat-card-title">Сегодня</span>
-              <span class="material-symbols-rounded stat-card-icon" style="color: var(--color-accent)">today</span>
-            </div>
-            <div class="stat-card-value">
-              <span class="stat-big text-gradient">{{ user.stats.today.completed }}</span>
-              <span class="stat-total">/ {{ user.stats.today.visits }}</span>
-            </div>
-            <div class="stat-mini-info">
-              <span>{{ user.stats.today.orders }} заказов</span>
-              <span class="mini-revenue">{{ formatCurrency(user.stats.today.revenue) }}</span>
-            </div>
-            <div class="stat-bar">
-              <div class="stat-bar-fill" :style="{ width: todayPercent + '%' }"></div>
-            </div>
+      <!-- Contacts -->
+      <section class="animate-fade-in-up" style="animation-delay: 60ms">
+        <div class="section-head"><h3>Контакты</h3></div>
+        <div class="list-group">
+          <div class="list-row">
+            <span class="tile tile-mint"><span class="material-symbols-rounded">call</span></span>
+            <div class="row-body"><span class="row-label">Телефон</span><span class="row-value">{{ user.phone }}</span></div>
           </div>
-
-          <div class="stat-card">
-            <div class="stat-card-header">
-              <span class="stat-card-title">Неделя</span>
-              <span class="material-symbols-rounded stat-card-icon" style="color: var(--color-primary)">date_range</span>
-            </div>
-            <div class="stat-card-value">
-              <span class="stat-big" style="color: var(--color-primary)">{{ user.stats.week.completed }}</span>
-              <span class="stat-total">/ {{ user.stats.week.visits }}</span>
-            </div>
-            <div class="stat-mini-info">
-              <span>{{ user.stats.week.orders }} заказов</span>
-              <span class="mini-revenue">{{ formatCurrency(user.stats.week.revenue) }}</span>
-            </div>
-            <div class="stat-bar">
-              <div class="stat-bar-fill" :style="{ width: weekPercent + '%', background: 'var(--color-primary)' }"></div>
-            </div>
+          <div class="list-row">
+            <span class="tile tile-sky"><span class="material-symbols-rounded">mail</span></span>
+            <div class="row-body"><span class="row-label">Email</span><span class="row-value">{{ user.email }}</span></div>
           </div>
-
-          <div class="stat-card stat-card-wide">
-            <div class="stat-card-header">
-              <span class="stat-card-title">Месяц</span>
-              <span class="material-symbols-rounded stat-card-icon" style="color: #A78BFA">calendar_month</span>
-            </div>
-            <div class="stat-card-value">
-              <span class="stat-big" style="color: #A78BFA">{{ user.stats.month.completed }}</span>
-              <span class="stat-total">/ {{ user.stats.month.visits }}</span>
-            </div>
-            <div class="stat-mini-info">
-              <span>{{ user.stats.month.orders }} заказов</span>
-              <span class="mini-revenue">{{ formatCurrency(user.stats.month.revenue) }}</span>
-            </div>
-            <div class="stat-bar">
-              <div class="stat-bar-fill" :style="{ width: monthPercent + '%', background: '#A78BFA' }"></div>
-            </div>
+          <div class="list-row">
+            <span class="tile tile-lilac"><span class="material-symbols-rounded">work</span></span>
+            <div class="row-body"><span class="row-label">Должность</span><span class="row-value">{{ user.department }}</span></div>
           </div>
         </div>
-      </div>
-      -->
+      </section>
 
       <!-- Settings -->
-      <div class="settings-section animate-fade-in-up" style="animation-delay: 200ms">
-        <h3 class="section-title">
-          <span class="material-symbols-rounded section-icon">settings</span>
-          Настройки
-        </h3>
-        <div class="settings-list">
-          <div v-if="pushState !== 'hidden'" class="setting-item setting-item-push">
-            <div class="setting-row">
-              <div class="setting-left">
-                <span class="material-symbols-rounded setting-icon">notifications</span>
-                <span class="setting-label">Уведомления</span>
-              </div>
-              <div
-                v-if="pushToggleable"
-                class="toggle"
-                :class="{ on: pushState === 'on', busy: pushState === 'busy' }"
-                @click="togglePush"
-              >
-                <div class="toggle-thumb"></div>
-              </div>
+      <section class="animate-fade-in-up" style="animation-delay: 120ms">
+        <div class="section-head"><h3>Настройки</h3></div>
+        <div class="list-group">
+          <div v-if="pushState !== 'hidden'" class="list-row setting-push">
+            <span class="tile tile-peach"><span class="material-symbols-rounded">notifications</span></span>
+            <div class="row-body">
+              <span class="row-value">Уведомления</span>
+              <span v-if="pushHint" class="row-label setting-hint">{{ pushHint }}</span>
             </div>
-            <p v-if="pushHint" class="setting-hint">{{ pushHint }}</p>
+            <button
+              v-if="pushToggleable"
+              class="toggle"
+              :class="{ on: pushState === 'on', busy: pushState === 'busy' }"
+              role="switch"
+              :aria-checked="pushState === 'on'"
+              @click="togglePush"
+            >
+              <span class="toggle-thumb"></span>
+            </button>
           </div>
-          <div class="setting-item">
-            <div class="setting-left">
-              <span class="material-symbols-rounded setting-icon">{{ isDarkTheme ? 'dark_mode' : 'light_mode' }}</span>
-              <span class="setting-label">Тёмная тема</span>
-            </div>
-            <div class="toggle" :class="{ on: isDarkTheme }" @click="toggleTheme()">
-              <div class="toggle-thumb"></div>
-            </div>
+          <div class="list-row">
+            <span class="tile tile-slate"><span class="material-symbols-rounded">{{ isDarkTheme ? 'dark_mode' : 'light_mode' }}</span></span>
+            <div class="row-body"><span class="row-value">Тёмная тема</span></div>
+            <button class="toggle" :class="{ on: isDarkTheme }" role="switch" :aria-checked="isDarkTheme" @click="toggleTheme()">
+              <span class="toggle-thumb"></span>
+            </button>
           </div>
-          <div class="setting-item">
-            <div class="setting-left">
-              <span class="material-symbols-rounded setting-icon">language</span>
-              <span class="setting-label">Язык</span>
-            </div>
+          <div class="list-row">
+            <span class="tile tile-sky"><span class="material-symbols-rounded">language</span></span>
+            <div class="row-body"><span class="row-value">Язык</span></div>
             <span class="setting-value">Русский</span>
           </div>
-          <div class="setting-item">
-            <div class="setting-left">
-              <span class="material-symbols-rounded setting-icon">info</span>
-              <span class="setting-label">Версия</span>
-            </div>
+          <button class="list-row" @click="replayOnboarding">
+            <span class="tile tile-lime"><span class="material-symbols-rounded">school</span></span>
+            <div class="row-body"><span class="row-value">Как пользоваться</span></div>
+            <span class="material-symbols-rounded row-chevron">chevron_right</span>
+          </button>
+          <div class="list-row">
+            <span class="tile tile-slate"><span class="material-symbols-rounded">info</span></span>
+            <div class="row-body"><span class="row-value">Версия</span></div>
             <span class="setting-value">beta 1.0.0</span>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- Logout -->
-      <div class="logout-section animate-fade-in-up" style="animation-delay: 300ms">
-        <button class="logout-btn" @click="handleLogout">
-          <span class="material-symbols-rounded logout-icon">logout</span>
+      <section class="animate-fade-in-up" style="animation-delay: 180ms">
+        <button class="btn btn-danger-soft btn-block logout-btn" @click="handleLogout">
+          <span class="material-symbols-rounded">logout</span>
           Выйти из аккаунта
         </button>
-      </div>
+        <p class="made-by">RocadaMed · выездные визиты</p>
+      </section>
     </div>
   </div>
 </template>
+
 
 <script setup>
 import { ref, computed, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
 import { useAuth } from '../composables/useAuth'
+import { useVisits } from '../composables/useVisits'
+import CountUp from '../components/CountUp.vue'
 import { pushState, pushError, enablePush, disablePush, pushLogout } from '../composables/usePush'
 
 const router = useRouter()
@@ -184,6 +140,13 @@ function togglePush() {
 }
 
 const { isDarkTheme, toggleTheme } = inject('theme')
+
+// Итоги дня в карточке профиля
+const { successCount, failCount, todayTotal, loadVisits } = useVisits()
+loadVisits()
+
+// Повторный показ знакомства с приложением
+const replayOnboarding = inject('replayOnboarding', () => {})
 
 // Реальные данные пользователя из OAuth
 const user = computed(() => {
@@ -233,176 +196,52 @@ async function handleLogout() {
 </script>
 
 <style scoped>
-.profile-page {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
-.page-content {
-  flex: 1;
-  padding: var(--space-base);
-  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + var(--space-xl));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-}
-
-@media (min-width: 768px) {
-  .page-content {
-    padding: var(--space-xl);
-    padding-bottom: var(--space-xl);
-  }
-}
-
-.profile-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: var(--space-xl);
-  background: var(--color-bg-card);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-}
-
-.profile-avatar-wrap { position: relative; margin-bottom: var(--space-base); }
-
+.profile-card { padding: 22px; }
+.pc-top { display: flex; align-items: flex-start; justify-content: space-between; }
 .profile-avatar {
-  width: 80px; height: 80px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+  position: relative;
+  width: 76px; height: 76px; border-radius: 26px;
+  background: var(--lime);
   display: flex; align-items: center; justify-content: center;
+  transform: rotate(-4deg);
+  box-shadow: 0 10px 24px rgba(160, 210, 20, 0.35);
 }
+.avatar-text { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: #131417; transform: rotate(4deg); }
+.profile-status-dot { position: absolute; bottom: -3px; right: -3px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-success); border: 3px solid var(--hero-bg); }
+.pc-online { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.08); padding: 6px 10px; border-radius: 999px; }
+.pc-online .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
+.profile-name { font-size: 24px; font-weight: 700; color: #fff; margin-top: 18px; line-height: 1.15; }
+.profile-role { font-size: 14px; color: rgba(255, 255, 255, 0.6); margin-top: 4px; }
+.pc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; }
+.pc-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.07); }
+.pc-val { font-size: 22px; font-weight: 600; color: #fff; }
+.pc-stat:first-child .pc-val { color: var(--lime); }
+.pc-lbl { font-size: 11px; color: rgba(255, 255, 255, 0.55); font-weight: 500; }
 
-.avatar-text {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-extrabold);
-  color: white; letter-spacing: 1px;
-}
-
-.profile-status-dot {
-  position: absolute; bottom: 2px; right: 2px;
-  width: 16px; height: 16px; border-radius: 50%;
-  background: var(--color-success);
-  border: 3px solid var(--color-bg-card);
-}
-
-.profile-name { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); margin-bottom: 4px; }
-.profile-role { font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-bottom: 2px; }
-.profile-region { font-size: var(--font-size-xs); color: var(--color-text-tertiary); margin-bottom: var(--space-base); }
-
-.profile-contacts { display: flex; flex-direction: column; gap: var(--space-sm); }
-
-.contact-item {
-  display: flex; align-items: center; gap: var(--space-sm);
-  font-size: var(--font-size-sm); color: var(--color-text-secondary);
-}
-
-.contact-icon { font-size: 18px; color: var(--color-text-tertiary); }
-
-.section-title {
-  display: flex; align-items: center; gap: var(--space-sm);
-  font-size: var(--font-size-md); font-weight: var(--font-weight-semibold);
-  margin-bottom: var(--space-md);
-}
-
-.section-icon { font-size: 20px; color: var(--color-text-tertiary); }
-
-.stats-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
-
-.stat-card {
-  padding: var(--space-base);
-  background: var(--color-bg-card); border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border); box-shadow: var(--shadow-sm);
-}
-
-.stat-card-wide { grid-column: span 2; }
-
-.stat-card-header {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: var(--space-sm);
-}
-
-.stat-card-title { font-size: var(--font-size-sm); color: var(--color-text-secondary); font-weight: var(--font-weight-medium); }
-.stat-card-icon { font-size: 22px; }
-
-.stat-card-value { display: flex; align-items: baseline; gap: 4px; margin-bottom: var(--space-sm); }
-.stat-big { font-size: var(--font-size-2xl); font-weight: var(--font-weight-extrabold); line-height: 1; }
-.stat-total { font-size: var(--font-size-base); color: var(--color-text-tertiary); }
-
-.stat-mini-info {
-  display: flex; justify-content: space-between;
-  font-size: var(--font-size-xs); color: var(--color-text-tertiary);
-  margin-bottom: var(--space-sm);
-}
-
-.mini-revenue { color: var(--color-accent); font-weight: var(--font-weight-semibold); }
-
-.stat-bar {
-  width: 100%; height: 6px;
-  background: var(--color-bg-elevated); border-radius: var(--radius-full);
-  overflow: hidden;
-}
-
-.stat-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-primary));
-  border-radius: var(--radius-full);
-  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.settings-list {
-  display: flex; flex-direction: column;
-  background: var(--color-bg-card); border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border); overflow: hidden;
-  box-shadow: var(--shadow-sm);
-}
-
-.setting-item {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: var(--space-base); border-bottom: 1px solid var(--color-border);
-}
-
-.setting-item:last-child { border-bottom: none; }
-
-.setting-left { display: flex; align-items: center; gap: var(--space-md); }
-.setting-icon { font-size: 22px; color: var(--color-text-secondary); }
-.setting-label { font-size: var(--font-size-base); font-weight: var(--font-weight-medium); }
-.setting-value { font-size: var(--font-size-sm); color: var(--color-text-tertiary); }
+.setting-push { align-items: flex-start; }
+.setting-push .toggle { margin-top: 8px; }
+.setting-hint { line-height: 1.4; margin-top: 2px; }
+.setting-value { font-size: 14px; color: var(--color-text-tertiary); font-weight: 500; }
+.row-chevron { color: var(--color-text-tertiary); }
 
 .toggle {
-  width: 44px; height: 26px; border-radius: var(--radius-full);
-  background: var(--color-bg-elevated); padding: 3px;
-  cursor: pointer; transition: background var(--transition-fast);
+  position: relative;
+  width: 52px; height: 32px; border-radius: 16px; flex-shrink: 0;
+  background: var(--color-bg-elevated);
+  transition: background 260ms var(--ease-out);
+  cursor: pointer;
 }
-
-.toggle.on { background: var(--color-accent); }
-
 .toggle-thumb {
-  width: 20px; height: 20px; border-radius: 50%;
-  background: white; transition: transform var(--transition-fast);
-  box-shadow: var(--shadow-sm);
+  position: absolute; top: 3px; left: 3px;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 320ms var(--ease-spring);
 }
+.toggle.on { background: var(--ink); }
+.toggle.on .toggle-thumb { transform: translateX(20px); background: var(--lime); }
+.toggle.busy { opacity: 0.5; pointer-events: none; }
 
-.toggle.on .toggle-thumb { transform: translateX(18px); }
-.toggle.busy { opacity: .5; pointer-events: none; }
-
-.setting-item-push { flex-direction: column; align-items: stretch; gap: 6px; }
-.setting-row { display: flex; align-items: center; justify-content: space-between; min-height: 26px; }
-.setting-hint {
-  margin: 0; padding-left: calc(22px + var(--space-md));
-  font-size: var(--font-size-sm); color: var(--color-text-tertiary); line-height: 1.4;
-}
-
-.logout-btn {
-  width: 100%; padding: var(--space-base); border-radius: var(--radius-lg);
-  display: flex; align-items: center; justify-content: center; gap: var(--space-sm);
-  color: var(--color-danger); font-size: var(--font-size-base); font-weight: var(--font-weight-semibold);
-  background: rgba(255, 71, 87, 0.08); border: 1px solid rgba(255, 71, 87, 0.2);
-  transition: background var(--transition-fast), transform var(--transition-fast);
-}
-
-.logout-btn:active { transform: scale(0.97); background: rgba(255, 71, 87, 0.15); }
-.logout-icon { font-size: 22px; }
+.logout-btn { --btn-h: 54px; }
+.made-by { text-align: center; font-size: 12px; color: var(--color-text-tertiary); margin-top: 14px; }
 </style>

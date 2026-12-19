@@ -128,6 +128,7 @@ async function register(authToken) {
 /** Включить (по нажатию: разрешение браузер спрашивает только в ответ на действие сотрудника) */
 export async function enablePush() {
     if (!pushConfigured || !browserSupports) return
+    if (env.VITE_DEMO === '1') { markPushAsked(); pushState.value = 'on'; return }
     pushError.value = ''
     markPushAsked()
     // Запрос разрешения — первым действием, до любых await: иначе iPhone откажет
@@ -151,6 +152,7 @@ export async function enablePush() {
 
 /** Выключить: модуль больше не шлёт на этот браузер */
 export async function disablePush() {
+    if (env.VITE_DEMO === '1') { pushState.value = 'off'; return }
     localStorage.setItem(STORAGE_OFF, '1')
     pushState.value = 'busy'
     await unregister()

@@ -1,51 +1,73 @@
 /* ============================================
-   RocadaMed Design System — CSS Variables
+   RocadaMed Design System — «Ink & Lime»
+   Светлая тема по умолчанию. Тёплый светлый фон,
+   белые карточки, чернильный (ink) акцент и лайм.
    ============================================ */
 
 :root {
-  /* ── Primary Palette ── */
-  --color-primary: #0066FF;
-  --color-primary-light: #3385FF;
-  --color-primary-dark: #0044CC;
-  --color-primary-glow: rgba(0, 102, 255, 0.25);
+  /* ── Brand ── */
+  --ink: #131417;
+  --ink-2: #2A2C32;
+  --ink-soft: #3A3D45;
+  --lime: #C9F24D;
+  --lime-strong: #B6E52E;
+  --lime-soft: #F1FBD2;
+  --lime-text: #4C6B00;
+  --brand-red: #C1121F;
+  --on-ink: #FFFFFF;      /* текст на чернильном фоне */
+  --hero-bg: #131417;     /* тёмные «геро»-карточки — тёмные в обеих темах */
 
-  /* ── Accent / Teal ── */
-  --color-accent: #00D4AA;
-  --color-accent-light: #33DDBB;
-  --color-accent-dark: #00AA88;
-  --color-accent-glow: rgba(0, 212, 170, 0.25);
+  /* ── Pastel palette (категории, иконки) ── */
+  --sky: #2F6BFF;      --sky-soft: #E6EEFF;
+  --mint: #12A150;     --mint-soft: #E2F6EA;
+  --lilac: #7353F0;    --lilac-soft: #EEE9FF;
+  --peach: #EE7A1F;    --peach-soft: #FFEEDF;
+  --rose: #E5484D;     --rose-soft: #FFE8E8;
+  --slate: #64748B;    --slate-soft: #EEF1F5;
 
-  /* ── Semantic ── */
-  --color-success: #00C48C;
-  --color-warning: #FFB020;
-  --color-danger: #FF4757;
-  --color-info: #4DA6FF;
+  /* ── Legacy names (используются в компонентах) ── */
+  --color-primary: var(--ink);
+  --color-primary-light: var(--ink-soft);
+  --color-primary-dark: #000;
+  --color-primary-glow: rgba(19, 20, 23, 0.18);
+  --color-accent: var(--lime-text);
+  --color-accent-light: var(--lime);
+  --color-accent-dark: #3B5400;
+  --color-accent-glow: rgba(201, 242, 77, 0.45);
 
-  /* ── Light Theme (Default) ── */
-  --color-bg-primary: #F5F7FA;
+  --color-success: #12A150;
+  --color-warning: #E8960C;
+  --color-danger: #E5484D;
+  --color-info: #2F6BFF;
+  --color-link: #2F6BFF;
+
+  /* ── Surfaces ── */
+  --color-bg-primary: #F3F3EF;
   --color-bg-secondary: #FFFFFF;
   --color-bg-card: #FFFFFF;
-  --color-bg-card-hover: #F0F2F5;
-  --color-bg-elevated: #E8ECF1;
-  --color-bg-input: #F0F2F5;
-  --color-bg-overlay: rgba(0, 0, 0, 0.4);
+  --color-bg-card-hover: #F7F7F4;
+  --color-bg-elevated: #ECECE6;
+  --color-bg-input: #F4F4F0;
+  --color-bg-overlay: rgba(19, 20, 23, 0.42);
+  --color-bg-glass: rgba(255, 255, 255, 0.78);
 
   /* ── Borders ── */
-  --color-border: rgba(0, 0, 0, 0.08);
-  --color-border-light: rgba(0, 0, 0, 0.12);
-  --color-border-focus: var(--color-primary);
+  --color-border: rgba(19, 20, 23, 0.07);
+  --color-border-light: rgba(19, 20, 23, 0.12);
+  --color-border-focus: var(--ink);
 
   /* ── Text ── */
-  --color-text-primary: #1A2138;
-  --color-text-secondary: rgba(26, 33, 56, 0.65);
-  --color-text-tertiary: rgba(26, 33, 56, 0.4);
+  --color-text-primary: #131417;
+  --color-text-secondary: #5D616B;
+  --color-text-tertiary: #9A9DA5;
   --color-text-inverse: #FFFFFF;
 
   /* ── Typography ── */
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Unbounded', 'Inter', -apple-system, sans-serif;
   --font-size-xs: 0.6875rem;
-  --font-size-sm: 0.75rem;
-  --font-size-base: 0.875rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-base: 0.9375rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.125rem;
   --font-size-xl: 1.375rem;
@@ -72,27 +94,30 @@
   --space-xl: 2rem;
   --space-2xl: 3rem;
 
-  /* ── Border Radius ── */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
+  /* ── Radius ── */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-2xl: 32px;
   --radius-full: 9999px;
 
-  /* ── Shadows ── */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.12);
-  --shadow-glow-primary: 0 0 20px var(--color-primary-glow);
-  --shadow-glow-accent: 0 0 20px var(--color-accent-glow);
+  /* ── Shadows (мягкие, тёплые) ── */
+  --shadow-sm: 0 1px 2px rgba(19, 20, 23, 0.04), 0 2px 8px rgba(19, 20, 23, 0.04);
+  --shadow-md: 0 6px 24px rgba(19, 20, 23, 0.07);
+  --shadow-lg: 0 14px 40px rgba(19, 20, 23, 0.12);
+  --shadow-xl: 0 24px 64px rgba(19, 20, 23, 0.18);
+  --shadow-dock: 0 10px 30px rgba(19, 20, 23, 0.14), 0 2px 6px rgba(19, 20, 23, 0.06);
+  --shadow-glow-primary: 0 8px 24px rgba(19, 20, 23, 0.25);
+  --shadow-glow-accent: 0 8px 24px rgba(160, 210, 20, 0.45);
 
-  /* ── Transitions ── */
-  --transition-fast: 150ms ease;
-  --transition-base: 250ms ease;
-  --transition-slow: 400ms ease;
-  --transition-spring: 500ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  /* ── Motion ── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-fast: 160ms var(--ease-out);
+  --transition-base: 260ms var(--ease-out);
+  --transition-slow: 420ms var(--ease-out);
+  --transition-spring: 520ms var(--ease-spring);
 
   /* ── Z-Index ── */
   --z-base: 1;
@@ -102,32 +127,51 @@
   --z-toast: 1000;
 
   /* ── Layout ── */
-  --header-height: 56px;
-  --bottom-nav-height: 72px;
-  --sidebar-width: 260px;
+  --header-height: 60px;
+  --bottom-nav-height: 96px;
+  --sidebar-width: 272px;
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-top: env(safe-area-inset-top, 0px);
 }
 
 /* ── Dark Theme ── */
 [data-theme="dark"] {
-  --color-bg-primary: #0A1628;
-  --color-bg-secondary: #111D35;
-  --color-bg-card: #162040;
-  --color-bg-card-hover: #1A2850;
-  --color-bg-elevated: #1E3060;
-  --color-bg-input: #0D1A30;
-  --color-bg-overlay: rgba(10, 22, 40, 0.85);
+  --ink: #F2F3EE;
+  --ink-2: #DADBD5;
+  --ink-soft: #C8C9C2;
+  --on-ink: #131417;
+  --hero-bg: #22242B;
+  --lime-soft: rgba(201, 242, 77, 0.14);
+  --lime-text: #C9F24D;
 
-  --color-border: rgba(255, 255, 255, 0.08);
+  --sky-soft: rgba(47, 107, 255, 0.18);
+  --mint-soft: rgba(18, 161, 80, 0.18);
+  --lilac-soft: rgba(115, 83, 240, 0.2);
+  --peach-soft: rgba(238, 122, 31, 0.18);
+  --rose-soft: rgba(229, 72, 77, 0.18);
+  --slate-soft: rgba(148, 163, 184, 0.16);
+
+  --color-primary-glow: rgba(0, 0, 0, 0.4);
+  --color-bg-primary: #0F1013;
+  --color-bg-secondary: #17181C;
+  --color-bg-card: #1A1B20;
+  --color-bg-card-hover: #212228;
+  --color-bg-elevated: #26272E;
+  --color-bg-input: #202127;
+  --color-bg-overlay: rgba(0, 0, 0, 0.6);
+  --color-bg-glass: rgba(26, 27, 32, 0.8);
+
+  --color-border: rgba(255, 255, 255, 0.07);
   --color-border-light: rgba(255, 255, 255, 0.12);
 
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: rgba(255, 255, 255, 0.65);
-  --color-text-tertiary: rgba(255, 255, 255, 0.4);
-  --color-text-inverse: #0A1628;
+  --color-text-primary: #F2F3EE;
+  --color-text-secondary: rgba(242, 243, 238, 0.68);
+  --color-text-tertiary: rgba(242, 243, 238, 0.42);
+  --color-text-inverse: #131417;
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.2);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.3);
-  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.45);
+  --shadow-xl: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --shadow-dock: 0 10px 30px rgba(0, 0, 0, 0.5);
 }

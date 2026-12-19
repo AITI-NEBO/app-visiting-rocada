@@ -5,6 +5,12 @@ import { useAuth } from './useAuth'
 import { useRouter } from 'vue-router'
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/b24api'
+// Демо-режим (npm run demo): ответы из src/demo/mockApi.js вместо сервера
+const DEMO = import.meta.env.VITE_DEMO === '1'
+async function demo(method, route, query, body) {
+    const { mockRequest } = await import('../demo/mockApi.js')
+    return mockRequest(method, route, query, body)
+}
 
 export function useApi() {
     const { token, clear } = useAuth()
@@ -16,6 +22,7 @@ export function useApi() {
      * @param {Object} queryParams — параметры запроса
      */
     async function apiGet(route, queryParams = {}) {
+        if (DEMO) return demo('GET', route, queryParams)
         const qs = new URLSearchParams(queryParams).toString()
         const url = `${API_BASE}/${route}${qs ? '?' + qs : ''}`
 
@@ -30,6 +37,7 @@ export function useApi() {
      * POST-запрос к модулю API
      */
     async function apiPost(route, body = {}) {
+        if (DEMO) return demo('POST', route, {}, body)
         const res = await fetch(`${API_BASE}/${route}`, {
             method: 'POST',
             headers: { ...buildHeaders(), 'Content-Type': 'application/json' },
@@ -43,6 +51,7 @@ export function useApi() {
      * Content-Type не задаём — браузер сам проставит boundary.
      */
     async function apiPostForm(route, formData) {
+        if (DEMO) return demo('POST', route, {}, formData)
         const res = await fetch(`${API_BASE}/${route}`, {
             method: 'POST',
             headers: buildHeaders(),
@@ -55,6 +64,7 @@ export function useApi() {
      * DELETE-запрос к модулю API
      */
     async function apiDelete(route) {
+        if (DEMO) return demo('DELETE', route)
         const res = await fetch(`${API_BASE}/${route}`, {
             method: 'DELETE',
             headers: buildHeaders(),

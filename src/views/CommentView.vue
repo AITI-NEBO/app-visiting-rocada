@@ -1,90 +1,103 @@
 <template>
-  <div class="comment-page">
+  <div class="page comment-page">
     <AppHeader title="Комментарий" :showBack="true" />
 
     <div class="page-content">
-      <div class="comment-container">
-        <!-- Deal info -->
-        <div class="deal-info animate-fade-in-up">
-          <span class="material-symbols-rounded deal-info-icon">assignment</span>
-          <div class="deal-info-text">
-            <span class="deal-info-label">Визит</span>
-            <span class="deal-info-title">{{ visit?.title || `Сделка #${$route.params.id}` }}</span>
-          </div>
-        </div>
+      <!-- Deal info -->
+      <router-link :to="`/visits/${$route.params.id}`" class="deal-chip animate-fade-in-up">
+        <span class="tile tile-lilac"><span class="material-symbols-rounded">event_note</span></span>
+        <span class="deal-chip-text">
+          <span class="eyebrow">Визит</span>
+          <span class="deal-chip-title">{{ visitName || `Сделка #${$route.params.id}` }}</span>
+        </span>
+        <span class="material-symbols-rounded" style="color: var(--color-text-tertiary)">chevron_right</span>
+      </router-link>
 
-        <!-- Input -->
-        <div class="input-section animate-fade-in-up" style="animation-delay: 100ms">
-          <h3 class="section-title">
-            <span class="material-symbols-rounded section-icon">edit_note</span>
-            Новый комментарий
-          </h3>
-          <div class="input-wrap" :class="{ focused: isFocused }">
-            <textarea
-              v-model="commentText"
-              placeholder="Комментарий в таймлайн сделки"
-              rows="4"
-              @focus="isFocused = true"
-              @blur="isFocused = false"
-              :disabled="isSent"
-            ></textarea>
-            <div class="input-footer">
-              <span class="char-count" :class="{ warn: commentText.length > 400 }">
-                {{ commentText.length }}/500
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Error -->
-        <div v-if="errorMsg" class="error-banner">
-          <span class="material-symbols-rounded">error</span>
-          <span>{{ errorMsg }}</span>
-        </div>
-
-        <!-- Success -->
-        <div v-if="isSent" class="success-msg animate-scale-in">
-          <span class="material-symbols-rounded success-check">check_circle</span>
-          <span class="success-text">Комментарий добавлен в таймлайн сделки!</span>
-        </div>
-
-        <!-- Action -->
-        <div class="action-section animate-fade-in-up" style="animation-delay: 200ms">
+      <!-- Composer -->
+      <section class="composer animate-fade-in-up" style="animation-delay: 60ms" :class="{ focused: isFocused, sent: isSent }">
+        <textarea
+          v-model="commentText"
+          placeholder="Что важно зафиксировать по визиту? Комментарий попадёт в таймлайн сделки"
+          rows="5"
+          maxlength="500"
+          @focus="isFocused = true"
+          @blur="isFocused = false"
+          :disabled="isSent"
+        ></textarea>
+        <div class="composer-foot">
+          <span class="char-count" :class="{ warn: commentText.length > 400 }">{{ commentText.length }}/500</span>
           <button
             v-if="!isSent"
-            class="send-btn"
+            class="btn btn-ink btn-sm send-btn"
             :disabled="!commentText.trim() || isSending"
             @click="sendComment"
           >
             <LogoSpinner v-if="isSending" size="small" />
-            <span v-else class="material-symbols-rounded send-icon">send</span>
-            {{ isSending ? 'Отправка...' : 'Отправить' }}
+            <span v-else class="material-symbols-rounded">send</span>
+            {{ isSending ? 'Отправка…' : 'Отправить' }}
           </button>
-          <router-link
-            v-else
-            :to="`/visits/${$route.params.id}`"
-            class="send-btn back-btn"
-          >
-            <span class="material-symbols-rounded send-icon">arrow_back</span>
-            Назад к визиту
-          </router-link>
+        </div>
+      </section>
+
+      <!-- Error -->
+      <div v-if="errorMsg" class="banner banner-error">
+        <span class="material-symbols-rounded">error</span>
+        <span>{{ errorMsg }}</span>
+      </div>
+
+      <!-- Success -->
+      <div v-if="isSent" class="success-card animate-scale-in">
+        <span class="success-icon"><span class="material-symbols-rounded">check</span></span>
+        <div>
+          <p class="success-title">Комментарий добавлен</p>
+          <p class="success-text">Он уже в таймлайне сделки</p>
         </div>
       </div>
+      <div v-if="isSent" class="after-actions">
+        <router-link :to="`/visits/${$route.params.id}`" class="btn btn-ink btn-block">
+          <span class="material-symbols-rounded">arrow_back</span>
+          Назад к визиту
+        </router-link>
+        <button class="btn btn-ghost btn-block" @click="writeAnother">Написать ещё</button>
+      </div>
+
+      <!-- History -->
+      <section v-if="history.length" class="animate-fade-in-up" style="animation-delay: 120ms">
+        <div class="section-head">
+          <h3>Ранее</h3>
+          <span class="count-badge">{{ history.length }}</span>
+        </div>
+        <ul class="history">
+          <li v-for="c in history" :key="c.id" class="h-item">
+            <span class="h-avatar">{{ initials(c.author_name) }}</span>
+            <div class="h-bubble">
+              <div class="h-meta">
+                <span class="h-author">{{ c.author_name || 'Сотрудник' }}</span>
+                <span class="h-date">{{ formatCreated(c.created_at) }}</span>
+              </div>
+              <p class="h-text">{{ c.text }}</p>
+            </div>
+          </li>
+        </ul>
+      </section>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
 import LogoSpinner from '../components/LogoSpinner.vue'
 import { useVisits } from '../composables/useVisits'
+import { splitTitle, initials } from '../data/visitFormat'
 
 const route = useRoute()
-const { findVisit, loadVisits, addComment } = useVisits()
+const { findVisit, loadVisits, addComment, loadComments } = useVisits()
 
 const visit = ref(null)
+const history = ref([])
+const visitName = computed(() => visit.value ? splitTitle(visit.value.title).name : '')
 
 onMounted(async () => {
   // Название визита — необязательное украшение; ошибки загрузки не должны ломать страницу
@@ -94,7 +107,18 @@ onMounted(async () => {
   } catch (e) {
     console.warn('[CommentView] Could not load visit info:', e)
   }
+  loadHistory()
 })
+
+// Прошлые комментарии сделки (GET api/visits/:id/comment) — тоже необязательно
+async function loadHistory() {
+  try {
+    const data = await loadComments(route.params.id)
+    history.value = Array.isArray(data) ? data : (data?.items || [])
+  } catch (e) {
+    console.warn('[CommentView] Could not load comments:', e)
+  }
+}
 
 const commentText = ref('')
 const isFocused = ref(false)
@@ -109,6 +133,7 @@ async function sendComment() {
   try {
     await addComment(route.params.id, commentText.value.trim())
     isSent.value = true
+    loadHistory()
   } catch (e) {
     console.error('[CommentView] Error sending comment:', e)
     errorMsg.value = 'Не удалось отправить комментарий: ' + e.message
@@ -116,205 +141,85 @@ async function sendComment() {
     isSending.value = false
   }
 }
+
+function writeAnother() {
+  commentText.value = ''
+  isSent.value = false
+}
+
+function formatCreated(s) {
+  if (!s) return ''
+  const d = new Date(String(s).replace(' ', 'T'))
+  if (isNaN(d)) return s
+  return d.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+}
 </script>
 
 <style scoped>
-.comment-page {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
-.page-content {
-  flex: 1;
-  padding: var(--space-base);
-  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + var(--space-xl));
-}
-
-@media (min-width: 768px) {
-  .page-content {
-    padding: var(--space-xl);
-    padding-bottom: var(--space-xl);
-  }
-}
-
-.comment-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-}
-
-/* Deal info */
-.deal-info {
+.deal-chip {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-base);
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-xl);
   background: var(--color-bg-card);
-  border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
-}
-
-.deal-info-icon {
-  font-size: 24px;
-  color: var(--color-primary);
-}
-
-.deal-info-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.deal-info-label {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
-
-.deal-info-title {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Section title */
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  margin-bottom: var(--space-md);
-}
-
-.section-icon {
-  font-size: 20px;
-  color: var(--color-text-tertiary);
-}
-
-/* Input */
-.input-wrap {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-card);
-  overflow: hidden;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.input-wrap.focused {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-glow-primary);
-}
-
-textarea {
-  width: 100%;
-  padding: var(--space-base);
-  background: transparent;
-  color: var(--color-text-primary);
-  resize: none;
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-normal);
-}
-
-textarea::placeholder {
-  color: var(--color-text-tertiary);
-}
-
-textarea:disabled {
-  opacity: 0.5;
-}
-
-.input-footer {
-  display: flex;
-  justify-content: flex-end;
-  padding: var(--space-sm) var(--space-base);
-  border-top: 1px solid var(--color-border);
-}
-
-.char-count {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-}
-
-.char-count.warn {
-  color: var(--color-warning);
-}
-
-/* Error */
-.error-banner {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-base);
-  background: rgba(255, 68, 68, 0.1);
-  color: var(--color-danger);
-  border-radius: var(--radius-lg);
-  font-size: var(--font-size-sm);
-}
-
-/* Success */
-.success-msg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  padding: var(--space-base);
-  background: rgba(0, 196, 140, 0.1);
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(0, 196, 140, 0.2);
-}
-
-.success-check {
-  font-size: 24px;
-  color: var(--color-success);
-}
-
-.success-text {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-success);
-}
-
-/* Send button */
-.send-btn {
-  width: 100%;
-  height: 52px;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-  color: white;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  transition: transform var(--transition-fast), opacity var(--transition-fast);
-  box-shadow: var(--shadow-glow-accent);
+  box-shadow: var(--shadow-sm);
   text-decoration: none;
-}
-
-.send-btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.send-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.send-icon {
-  font-size: 22px;
-}
-
-.back-btn {
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  box-shadow: none;
   color: var(--color-text-primary);
 }
+.deal-chip-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.deal-chip-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.composer {
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
+  border: 2px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  padding: 16px 16px 12px;
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+}
+.composer.focused { border-color: var(--ink); box-shadow: 0 0 0 5px rgba(201, 242, 77, 0.45); }
+.composer.sent { opacity: 0.7; }
+.composer textarea {
+  width: 100%;
+  min-height: 130px;
+  resize: none;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.composer textarea::placeholder { color: var(--color-text-tertiary); }
+.composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--color-border); }
+.char-count { font-size: 12px; font-weight: 600; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+.char-count.warn { color: var(--peach); }
+.send-btn { --btn-h: 44px; }
+
+.success-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-xl);
+  background: var(--lime);
+  color: #131417;
+}
+.success-icon { width: 44px; height: 44px; border-radius: 14px; background: #131417; color: var(--lime); display: flex; align-items: center; justify-content: center; animation: successBounce 600ms var(--ease-spring) both; }
+.success-title { font-weight: 700; font-size: 15px; }
+.success-text { font-size: 13px; opacity: 0.7; }
+.after-actions { display: flex; flex-direction: column; gap: 6px; margin-top: -8px; }
+
+.history { display: flex; flex-direction: column; gap: 12px; }
+.h-item { display: flex; gap: 10px; align-items: flex-start; }
+.h-avatar {
+  width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
+  background: var(--sky-soft); color: var(--sky);
+  font-family: var(--font-display); font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.h-bubble { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 6px 20px 20px 20px; background: var(--color-bg-card); border: 1px solid var(--color-border); }
+.h-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.h-author { font-size: 13px; font-weight: 700; }
+.h-date { font-size: 12px; color: var(--color-text-tertiary); white-space: nowrap; }
+.h-text { font-size: 14px; line-height: 1.5; color: var(--color-text-primary); word-break: break-word; white-space: pre-line; }
 </style>

@@ -5,61 +5,61 @@
 
     <!-- Step 2: Result -->
     <div v-if="step === 2" class="step-content animate-fade-in-up">
-      <h3 class="step-title">Выберите итог визита</h3>
+      <div class="block">
+        <h3 class="block-title"><span class="material-symbols-rounded">flag</span>Итог визита <span class="req">*</span></h3>
 
-      <div v-if="loadingStatuses" class="loading-hint">
-        <span class="material-symbols-rounded spin">progress_activity</span> Загрузка…
-      </div>
+        <div v-if="loadingStatuses" class="loading-hint">
+          <span class="material-symbols-rounded spin">progress_activity</span> Загрузка…
+        </div>
 
-      <div v-else-if="!statuses.length" class="empty-hint">
-        <span class="material-symbols-rounded" style="color:var(--color-text-tertiary)">warning</span>
-        Статусы завершения не настроены. Обратитесь к администратору.
-      </div>
+        <div v-else-if="!statuses.length" class="banner banner-warn">
+          <span class="material-symbols-rounded">warning</span>
+          Статусы завершения не настроены. Обратитесь к администратору.
+        </div>
 
-      <div v-else class="result-options">
-        <button
-          v-for="st in statuses"
-          :key="st.id"
-          class="result-option"
-          :class="{ selected: selectedId === st.id, 'is-success-status': st.is_successful }"
-          :style="selectedId === st.id ? { borderColor: st.color } : {}"
-          @click="selectedId = st.id"
-        >
-          <span class="result-dot" :style="{ background: st.color }"></span>
-          <span class="result-option-label">{{ st.name }}</span>
-          <span v-if="st.is_successful" class="success-badge" title="После сохранения откроется инфоповод">
-            <span class="material-symbols-rounded" style="font-size:14px">playlist_add_check</span>
-          </span>
-          <span v-if="selectedId === st.id" class="material-symbols-rounded result-check">check_circle</span>
-        </button>
-      </div>
+        <div v-else class="result-options">
+          <button
+            v-for="st in statuses"
+            :key="st.id"
+            class="result-option"
+            :class="{ selected: selectedId === st.id, 'is-success-status': st.is_successful }"
+            :style="{ '--st': st.color }"
+            @click="selectedId = st.id"
+          >
+            <span class="result-ring"></span>
+            <span class="result-option-label">{{ st.name }}</span>
+            <span v-if="st.is_successful" class="success-badge" title="После сохранения откроется инфоповод">
+              <span class="material-symbols-rounded">playlist_add_check</span>инфоповод
+            </span>
+          </button>
+        </div>
 
-      <!-- Подсказка если выбран успешный статус -->
-      <div v-if="selectedIsSuccessful" class="success-hint">
-        <span class="material-symbols-rounded">info</span>
-        После сохранения откроется форма заполнения инфоповодов
-      </div>
-
-      <!-- Comment -->
-      <div class="note-section">
-        <h4 class="note-title">
-          <span class="material-symbols-rounded" style="font-size:18px">edit_note</span>
-          Комментарий
-        </h4>
-        <textarea v-model="comment" class="note-textarea" rows="3" placeholder="Комментарий в таймлайн сделки"></textarea>
+        <!-- Подсказка если выбран успешный статус -->
+        <div v-if="selectedIsSuccessful" class="success-hint animate-fade-in-up">
+          <span class="material-symbols-rounded">info</span>
+          После сохранения откроется форма заполнения инфоповодов
+        </div>
       </div>
 
       <!-- Фото входной группы (обязательность и способы — в настройках направления) -->
-      <VisitPhotoPicker
-        v-model="entrancePhoto"
-        :required="photoRequired"
-        :allow-camera="allowCamera"
-        :allow-gallery="allowGallery"
-      />
+      <div class="block">
+        <VisitPhotoPicker
+          v-model="entrancePhoto"
+          :required="photoRequired"
+          :allow-camera="allowCamera"
+          :allow-gallery="allowGallery"
+        />
+      </div>
+
+      <!-- Comment -->
+      <div class="block">
+        <h3 class="block-title"><span class="material-symbols-rounded">edit_note</span>Комментарий <span class="opt">необязательно</span></h3>
+        <textarea v-model="comment" class="textarea note-textarea" rows="3" placeholder="Комментарий в таймлайн сделки"></textarea>
+      </div>
 
       <p v-if="saveHint" class="save-hint">{{ saveHint }}</p>
 
-      <button class="primary-btn" :disabled="!canSave || submitting" @click="submit">
+      <button class="btn btn-ink btn-block primary-btn" :disabled="!canSave || submitting" @click="submit">
         <span v-if="submitting" class="material-symbols-rounded spin">progress_activity</span>
         <span v-else class="material-symbols-rounded">check</span>
         {{ savingStage === 'geo' ? 'Определяем местоположение…' : submitting ? 'Сохранение…' : 'Сохранить итог' }}
@@ -67,34 +67,42 @@
     </div>
 
     <!-- Step 3: Done -->
-    <div v-if="step === 3" class="step-content animate-fade-in-up" style="text-align:center">
-      <div class="done-visual">
-        <span class="material-symbols-rounded done-icon">verified</span>
+    <div v-if="step === 3" class="step-content animate-fade-in-up">
+      <div class="done-wrap">
+        <div class="done-badge">
+          <span class="material-symbols-rounded">check</span>
+          <span class="confetti" aria-hidden="true">
+            <i v-for="n in 14" :key="n" :style="{ '--r': (n * 360 / 14) + 'deg', '--c': ['#C9F24D', '#131417', '#7353F0', '#2F6BFF', '#EE7A1F'][n % 5] }"></i>
+          </span>
+        </div>
         <h3 class="done-title">Визит завершён!</h3>
         <p class="done-text">Итог сохранён в CRM.</p>
       </div>
 
-      <router-link :to="`/visits/${visitId}/infopovod`" class="primary-btn" style="margin-top:var(--space-lg); background: linear-gradient(135deg, var(--color-success), #00a06a);">
-        <span class="material-symbols-rounded">playlist_add_check</span>
-        Заполнить инфоповод
-      </router-link>
-
-      <router-link :to="`/visits/${visitId}`" class="secondary-btn" style="margin-top:var(--space-md)">
-        <span class="material-symbols-rounded">arrow_back</span>
-        Вернуться к визиту
-      </router-link>
-      <router-link to="/" class="secondary-btn" style="margin-top:var(--space-md); border:none; background:transparent; color:var(--color-text-secondary)">
-        На главную
-      </router-link>
+      <div class="done-actions">
+        <router-link :to="`/visits/${visitId}/infopovod`" class="btn btn-lime btn-block">
+          <span class="material-symbols-rounded">playlist_add_check</span>
+          Заполнить инфоповод
+        </router-link>
+        <router-link :to="`/visits/${visitId}`" class="btn btn-soft btn-block">
+          <span class="material-symbols-rounded">arrow_back</span>
+          Вернуться к визиту
+        </router-link>
+        <router-link to="/" class="btn btn-ghost btn-block">На главную</router-link>
+      </div>
     </div>
 
     <!-- Error -->
-    <div v-if="errorMsg" class="error-banner">{{ errorMsg }}</div>
+    <div v-if="errorMsg" class="error-banner">
+      <span class="material-symbols-rounded">error</span>
+      <span>{{ errorMsg }}</span>
+    </div>
   </div>
 </template>
 
+
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, inject, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useApi } from '../../composables/useApi'
 import { useDirections } from '../../composables/useDirections'
@@ -119,6 +127,9 @@ const visitPoint = computed(() => {
 })
 
 const step          = ref(1)
+// Индикатор шагов в VisitResultView
+const resultStep = inject('resultStep', null)
+watch(step, v => { if (resultStep) resultStep.value = v }, { immediate: true })
 
 const statuses      = ref([])
 const loadingStatuses = ref(true)
@@ -218,38 +229,133 @@ async function submit() {
 </script>
 
 <style scoped>
-.step-content { display: flex; flex-direction: column; gap: var(--space-lg); }
-.primary-btn { width: 100%; height: 52px; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--color-accent), var(--color-primary)); color: white; font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); display: flex; align-items: center; justify-content: center; gap: var(--space-sm); transition: transform var(--transition-fast), opacity var(--transition-fast); box-shadow: var(--shadow-glow-accent); text-decoration: none; border: none; cursor: pointer; }
-.primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.save-hint { font-size: var(--font-size-sm); color: var(--color-danger); text-align: center; }
-.secondary-btn { width: 100%; height: 48px; border-radius: var(--radius-lg); background: var(--color-bg-card); color: var(--color-text-primary); font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); display: flex; align-items: center; justify-content: center; gap: var(--space-sm); border: 1px solid var(--color-border); text-decoration: none; transition: transform var(--transition-fast); }
+.step-content { display: flex; flex-direction: column; gap: 18px; }
+.block {
+  padding: 18px;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.block-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.block-title .opt { font-family: var(--font-family); font-size: 12px; font-weight: 500; color: var(--color-text-tertiary); }
+.block-title .req { font-family: var(--font-family); font-size: 12px; font-weight: 600; color: var(--rose); }
+.block-num {
+  width: 24px; height: 24px; border-radius: 8px;
+  background: var(--ink); color: var(--on-ink);
+  font-size: 12px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
 
-.step-title { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); }
-.result-options { display: flex; flex-direction: column; gap: 12px; width: 100%; }
-.result-option { display: flex; align-items: center; text-align: left; gap: var(--space-md); padding: 16px var(--space-base); background: var(--color-bg-card); border-radius: var(--radius-lg); border: 2px solid var(--color-border); cursor: pointer; transition: all var(--transition-fast); width: 100%; }
-.result-option.selected { background: rgba(0,212,170,0.05); }
-.result-option.is-success-status { border-color: rgba(0,196,140,0.3); }
-.result-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
-.result-option-label { flex: 1; font-size: var(--font-size-base); font-weight: var(--font-weight-medium); line-height: 1.3; }
-.result-check { font-size: 22px; color: var(--color-accent); }
-.success-badge { display: flex; align-items: center; background: rgba(0,196,140,0.15); color: var(--color-success); border-radius: 6px; padding: 2px 4px; flex-shrink: 0; }
-.success-hint { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: rgba(0,196,140,0.1); border: 1px solid rgba(0,196,140,0.3); border-radius: var(--radius-md); font-size: var(--font-size-sm); color: var(--color-success); }
+.loading-hint, .empty-hint { display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); font-size: 14px; }
 
-.note-title { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-sm); }
-.note-textarea { width: 100%; padding: var(--space-base); border-radius: var(--radius-md); background: var(--color-bg-input); border: 1px solid var(--color-border); color: var(--color-text-primary); font-size: var(--font-size-base); resize: vertical; font-family: var(--font-family); transition: border-color var(--transition-fast); }
-.note-textarea:focus { border-color: var(--color-primary); }
-.note-textarea::placeholder { color: var(--color-text-tertiary); }
+.result-options { display: flex; flex-direction: column; gap: 8px; }
+.result-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--color-bg-primary);
+  border: 2px solid transparent;
+  text-align: left;
+  color: var(--color-text-primary);
+  transition: all 260ms var(--ease-out);
+}
+.result-option:active { transform: scale(0.985); }
+.result-option.selected {
+  background: color-mix(in srgb, var(--st) 10%, var(--color-bg-card));
+  border-color: var(--st);
+}
+.result-ring {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--st);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 260ms var(--ease-spring);
+}
+.result-ring::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--st); transform: scale(0); transition: transform 300ms var(--ease-spring); }
+.result-option.selected .result-ring::after { transform: scale(1); }
+.result-option-label { flex: 1; font-size: 15px; font-weight: 600; }
+.success-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 8px; border-radius: 999px;
+  background: var(--lime-soft); color: var(--lime-text);
+}
+.success-badge .material-symbols-rounded { font-size: 14px; }
+.section-hint { font-size: 13px; color: var(--color-text-tertiary); }
+
+.success-hint {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-radius: 16px;
+  background: var(--lime-soft); color: var(--lime-text);
+  font-size: 13px; font-weight: 600;
+}
 
 
 
-.done-visual { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); padding: var(--space-xl) 0; }
-.done-icon { font-size: 64px; color: var(--color-success); }
-.done-title { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
-.done-text { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.photo-thumb { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--color-bg-elevated); }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.photo-label { position: absolute; left: 6px; bottom: 6px; right: 6px; font-size: 10px; font-weight: 600; color: #fff; background: rgba(0,0,0,0.55); padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.photo-remove { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(19,20,23,0.7); color: #fff; display: flex; align-items: center; justify-content: center; }
+.photo-remove .material-symbols-rounded { font-size: 16px; }
+.photo-add {
+  aspect-ratio: 1; border-radius: 16px;
+  border: 2px dashed var(--color-border-light);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-align: center; padding: 6px;
+  cursor: pointer; transition: all var(--transition-fast);
+}
+.photo-add:active { transform: scale(0.96); }
+.photo-add .material-symbols-rounded { font-size: 26px; color: var(--color-text-primary); }
+.photo-warning { font-size: 12.5px; color: var(--rose); }
 
-.loading-hint, .empty-hint { display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
-.error-banner { padding: var(--space-base); background: rgba(255,68,68,0.1); color: var(--color-danger); border-radius: var(--radius-md); font-size: var(--font-size-sm); }
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+.save-hint { font-size: 13px; color: var(--color-text-secondary); text-align: center; padding: 0 12px; }
+
+
+/* Done */
+.done-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 20px 0 4px; }
+.done-badge {
+  position: relative;
+  width: 112px; height: 112px; border-radius: 38px;
+  background: var(--lime);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 18px 40px rgba(160, 210, 20, 0.45);
+  animation: successBounce 700ms var(--ease-spring) both;
+  margin-bottom: 10px;
+}
+.done-badge .material-symbols-rounded { font-size: 58px; color: #131417; font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 48; }
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti i {
+  position: absolute; left: 50%; top: 50%;
+  width: 8px; height: 14px; border-radius: 3px;
+  background: var(--c);
+  animation: burst 1100ms var(--ease-out) both 150ms;
+  transform: translate(-50%, -50%) rotate(var(--r)) translateY(0);
+  opacity: 0;
+}
+@keyframes burst {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) translateY(0) scale(0.6); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--r)) translateY(-120px) scale(1); }
+}
+.done-title { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.done-text { font-size: 15px; color: var(--color-text-secondary); }
+.done-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 18px; }
+
+.error-banner { margin-top: 4px; }
 </style>

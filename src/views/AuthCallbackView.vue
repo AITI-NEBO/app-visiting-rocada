@@ -1,23 +1,27 @@
 <template>
-  <div class="callback-page">
-    <div class="callback-content">
-      <div class="logo-spinner">
-        <img src="/logo.jpeg" alt="RocadaMed" class="spin-logo" />
+  <div class="cb">
+    <div class="cb-card">
+      <div class="cb-logo" :class="{ err: error }">
+        <span v-if="!error" class="cb-ring"></span>
+        <img src="/logo.jpeg" alt="RocadaMed" />
       </div>
-
       <template v-if="error">
-        <p class="callback-title error-title">Ошибка входа</p>
-        <p class="callback-msg">{{ error }}</p>
-        <button class="retry-btn" @click="retryAuth">Авторизоваться снова</button>
-        <button class="retry-btn secondary" @click="goLogin">← На страницу входа</button>
+        <h1 class="cb-title display">Ошибка входа</h1>
+        <p class="cb-msg">{{ error }}</p>
+        <button class="btn btn-ink btn-block" @click="retryAuth">
+          <span class="material-symbols-rounded">refresh</span>Авторизоваться снова
+        </button>
+        <button class="btn btn-ghost btn-block" @click="goLogin">На страницу входа</button>
       </template>
       <template v-else>
-        <p class="callback-title">Завершаем вход...</p>
-        <p class="callback-msg">Пожалуйста, подождите</p>
+        <h1 class="cb-title display">Завершаем вход</h1>
+        <p class="cb-msg">Получаем доступ к Битрикс24…</p>
+        <div class="cb-bar"><span></span></div>
       </template>
     </div>
   </div>
 </template>
+
 
 <script setup>
 import { ref, onMounted } from 'vue'
@@ -72,83 +76,15 @@ function retryAuth() {
 </script>
 
 <style scoped>
-.callback-page {
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-bg-primary);
-}
-
-.callback-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  padding: 40px;
-  text-align: center;
-}
-
-.logo-spinner {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 3px solid var(--color-accent);
-  padding: 4px;
-}
-
-.spin-logo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  animation: spin 1.2s linear infinite;
-}
-
-.callback-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-.error-title {
-  color: var(--color-danger, #ef4444);
-}
-
-.callback-msg {
-  font-size: 0.9rem;
-  color: var(--color-text-secondary);
-}
-
-.retry-btn {
-  margin-top: 8px;
-  padding: 10px 24px;
-  border-radius: var(--radius-md);
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.retry-btn:hover {
-  background: var(--color-bg-tertiary);
-}
-
-.retry-btn:first-of-type {
-  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-  color: white;
-  border: none;
-}
-
-.retry-btn.secondary {
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+.cb { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--color-bg-primary); }
+.cb-card { width: 100%; max-width: 380px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: fadeInUp 0.5s var(--ease-out) both; }
+.cb-logo { position: relative; width: 84px; height: 84px; margin-bottom: 14px; }
+.cb-logo img { width: 84px; height: 84px; border-radius: 24px; object-fit: cover; position: relative; z-index: 1; box-shadow: 0 0 0 5px var(--lime), var(--shadow-md); }
+.cb-logo.err img { box-shadow: 0 0 0 5px var(--rose-soft), var(--shadow-md); }
+.cb-ring { position: absolute; inset: -12px; border-radius: 34px; border: 1.5px solid var(--lime-strong); animation: ping 2s var(--ease-out) infinite; }
+.cb-title { font-size: 26px; }
+.cb-msg { color: var(--color-text-secondary); font-size: 15px; line-height: 1.5; margin-bottom: 8px; }
+.cb-bar { width: 140px; height: 4px; border-radius: 99px; background: var(--color-border); overflow: hidden; margin-top: 8px; }
+.cb-bar span { display: block; width: 40%; height: 100%; border-radius: inherit; background: var(--ink); animation: cbLoad 1.1s ease-in-out infinite; }
+@keyframes cbLoad { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
 </style>
