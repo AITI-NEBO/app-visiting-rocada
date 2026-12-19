@@ -56,7 +56,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 .app-header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 9.5px;
   height: calc(var(--header-height) + var(--safe-area-top));
   padding: var(--safe-area-top) var(--space-base) 0;
   position: sticky;
@@ -80,8 +80,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 .header-left { display: flex; align-items: center; flex-shrink: 0; }
 
 .hdr-btn {
-  width: 42px;
-  height: 42px;
+  width: 37px;
+  height: 37px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -95,9 +95,9 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 .hdr-btn:active { transform: scale(0.9); }
 
 .logo-img {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: 33.5px;
+  height: 33.5px;
+  border-radius: 10.5px;
   object-fit: cover;
   box-shadow: 0 4px 12px rgba(193, 18, 31, 0.25);
 }
@@ -110,7 +110,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   flex: 1;
   min-width: 0;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-text-primary);
@@ -119,7 +119,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.header-title.title-left { text-align: left; font-size: 18px; }
+.header-title.title-left { text-align: left; font-size: 16.5px; }
 
 .header-right {
   display: flex;
@@ -130,8 +130,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 .header-avatar {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 37px;
+  height: 37px;
   border-radius: 50%;
   background: var(--lime);
   display: flex;

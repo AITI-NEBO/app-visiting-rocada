@@ -107,7 +107,7 @@ watch(() => route.path, (newPath, oldPath) => {
   }
 
   .app-shell.has-sidebar .app-main {
-    margin-left: var(--sidebar-width, 260px);
+    margin-left: var(--sidebar-width, 208px);
     max-width: calc(100vw - var(--sidebar-width, 260px));
   }
 }

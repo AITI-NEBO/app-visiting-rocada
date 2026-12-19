@@ -45,22 +45,22 @@ onMounted(() => {
 }
 @keyframes splashDrift { to { transform: translate(22px, 22px); } }
 .splash-content { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.splash-logo-wrap { position: relative; width: 96px; height: 96px; display: grid; place-items: center; margin-bottom: 26px; }
+.splash-logo-wrap { position: relative; width: 84.5px; height: 84.5px; display: grid; place-items: center; margin-bottom: 21px; }
 .splash-logo {
-  width: 96px; height: 96px; border-radius: 28px; object-fit: cover; position: relative; z-index: 1;
+  width: 84.5px; height: 84.5px; border-radius: 24px; object-fit: cover; position: relative; z-index: 1;
   box-shadow: 0 0 0 6px rgba(201, 242, 77, 0.9), 0 20px 50px rgba(0, 0, 0, 0.5);
   animation: splashPop 0.7s cubic-bezier(.34, 1.56, .64, 1) both;
 }
 .splash-ring {
-  position: absolute; inset: -14px; border-radius: 40px;
+  position: absolute; inset: -14px; border-radius: 34.5px;
   border: 1.5px solid rgba(201, 242, 77, 0.5);
   animation: ping 2.2s cubic-bezier(.22, 1, .36, 1) infinite;
 }
 .splash-ring.r2 { animation-delay: 0.8s; }
-.splash-brand { font-size: 32px; letter-spacing: -0.02em; animation: fadeInUp 0.6s 0.15s both; }
+.splash-brand { font-size: 27px; letter-spacing: -0.02em; animation: fadeInUp 0.6s 0.15s both; }
 .splash-brand span { color: #C9F24D; }
-.splash-sub { margin-top: 8px; font-size: 14px; color: rgba(255, 255, 255, 0.55); letter-spacing: 0.04em; animation: fadeInUp 0.6s 0.25s both; }
-.splash-bar { margin-top: 28px; width: 140px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.splash-sub { margin-top: 8px; font-size: 13.5px; color: rgba(255, 255, 255, 0.55); letter-spacing: 0.04em; animation: fadeInUp 0.6s 0.25s both; }
+.splash-bar { margin-top: 22.5px; width: 123px; height: 4px; border-radius: 85px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
 .splash-bar span { display: block; height: 100%; width: 40%; border-radius: inherit; background: #C9F24D; animation: splashLoad 1.1s ease-in-out infinite; }
 @keyframes splashLoad { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
 @keyframes splashPop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }

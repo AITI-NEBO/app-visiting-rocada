@@ -118,43 +118,43 @@ function getInitials(name, lastName) {
 <style scoped>
 .ent-hero {
   background: var(--color-bg-card);
-  border-radius: 28px;
-  padding: 22px 20px 18px;
+  border-radius: 24px;
+  padding: 17.5px 16px 14.5px;
   box-shadow: var(--shadow-sm);
   animation: fadeInUp 0.5s var(--ease-out) both;
 }
 .ent-avatar {
-  width: 64px; height: 64px; border-radius: 20px;
-  display: grid; place-items: center; margin-bottom: 16px;
+  width: 56.5px; height: 56.5px; border-radius: 17px;
+  display: grid; place-items: center; margin-bottom: 13px;
   font: 700 22px var(--font-display);
 }
-.ent-avatar .material-symbols-rounded { font-size: 32px; }
+.ent-avatar .material-symbols-rounded { font-size: 27px; }
 .ent-avatar.ink { background: var(--ink); color: var(--lime); }
-.ent-name { font-size: 24px; line-height: 1.15; margin: 4px 0 8px; word-break: break-word; }
-.ent-meta { display: flex; gap: 6px; align-items: flex-start; color: var(--color-text-secondary); font-size: 14px; line-height: 1.45; margin-top: 4px; }
-.ent-meta .material-symbols-rounded { font-size: 18px; margin-top: 1px; flex-shrink: 0; }
-.ent-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin-top: 18px; }
+.ent-name { font-size: 20px; line-height: 1.15; margin: 4px 0 8px; word-break: break-word; }
+.ent-meta { display: flex; gap: 6px; align-items: flex-start; color: var(--color-text-secondary); font-size: 13.5px; line-height: 1.45; margin-top: 4px; }
+.ent-meta .material-symbols-rounded { font-size: 16.5px; margin-top: 1px; flex-shrink: 0; }
+.ent-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin-top: 14.5px; }
 .ent-act {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 12px 4px; border-radius: 18px;
+  padding: 9.5px 4px; border-radius: 15.5px;
   background: var(--color-bg-secondary); color: var(--color-text-primary);
   font-size: 12.5px; font-weight: 600; text-decoration: none;
   transition: transform 0.15s ease, background 0.2s ease;
 }
 .ent-act .material-symbols-rounded {
-  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--ink); color: var(--lime); font-size: 20px;
+  width: 33.5px; height: 33.5px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ink); color: var(--lime); font-size: 18.5px;
 }
 .ent-act:active { transform: scale(0.95); }
 .ent-info { margin-top: 0; }
-.lr-ico { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
-.lr-ico .material-symbols-rounded { font-size: 20px; }
+.lr-ico { width: 35px; height: 35px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+.lr-ico .material-symbols-rounded { font-size: 18.5px; }
 .lr-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .lr-label { font-size: 12.5px; color: var(--color-text-secondary); }
-.lr-val { font-size: 15px; font-weight: 600; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.lr-val { font-size: 14.5px; font-weight: 600; color: var(--color-text-primary); overflow-wrap: anywhere; }
 .lr-chev { color: var(--color-text-tertiary); }
 .ent-ini {
-  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  width: 35px; height: 35px; border-radius: 50%; flex-shrink: 0;
   display: grid; place-items: center;
   background: var(--lime); color: #131417; font: 700 14px var(--font-display);
 }

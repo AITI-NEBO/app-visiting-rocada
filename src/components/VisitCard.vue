@@ -69,8 +69,8 @@ function truncate(str, len) {
 .visit-card {
   position: relative;
   display: flex;
-  gap: 14px;
-  padding: 16px 16px 16px 14px;
+  gap: 11px;
+  padding: 13px 13px 13px 11px;
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
@@ -84,7 +84,7 @@ function truncate(str, len) {
 
 .vc-time {
   position: relative;
-  width: 58px;
+  width: 51px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -92,7 +92,7 @@ function truncate(str, len) {
   gap: 2px;
   padding-top: 2px;
 }
-.vc-hour { font-size: 19px; font-weight: 600; line-height: 1.1; }
+.vc-hour { font-size: 17.5px; font-weight: 600; line-height: 1.1; }
 .vc-day { font-size: 11.5px; font-weight: 600; color: var(--color-text-tertiary); }
 .vc-rail {
   position: absolute;
@@ -106,7 +106,7 @@ function truncate(str, len) {
 }
 
 .vc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.vc-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-right: 30px; }
+.vc-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-right: 24px; }
 .vc-rel {
   font-size: 11.5px;
   font-weight: 600;
@@ -118,7 +118,7 @@ function truncate(str, len) {
 .vc-rel.now { background: var(--lime); color: #131417; }
 
 .vc-title {
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 650;
   font-weight: 600;
   line-height: 1.3;
@@ -137,7 +137,7 @@ function truncate(str, len) {
 }
 .vc-email { color: var(--color-text-tertiary); font-size: 12.5px; }
 .vc-email .material-symbols-rounded,
-.vc-addr .material-symbols-rounded { font-size: 16px; margin-top: 1px; color: var(--color-text-tertiary); }
+.vc-addr .material-symbols-rounded { font-size: 14.5px; margin-top: 1px; color: var(--color-text-tertiary); }
 
 .vc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .vc-tag {
@@ -145,7 +145,7 @@ function truncate(str, len) {
   align-items: center;
   gap: 4px;
   max-width: 100%;
-  height: 26px;
+  height: 23px;
   padding: 0 9px;
   border-radius: 9px;
   background: var(--color-bg-primary);
@@ -156,7 +156,7 @@ function truncate(str, len) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.vc-tag .material-symbols-rounded { font-size: 15px; }
+.vc-tag .material-symbols-rounded { font-size: 14.5px; }
 .vc-tag-money { background: var(--lime-soft); color: var(--lime-text); font-weight: 700; }
 .vc-tag-comment { font-style: italic; }
 
@@ -164,8 +164,8 @@ function truncate(str, len) {
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -174,6 +174,6 @@ function truncate(str, len) {
   color: var(--color-text-secondary);
   transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-base);
 }
-.vc-go .material-symbols-rounded { font-size: 18px; }
+.vc-go .material-symbols-rounded { font-size: 16.5px; }
 .visit-card:hover .vc-go { background: var(--ink); color: var(--on-ink); transform: rotate(45deg); }
 </style>

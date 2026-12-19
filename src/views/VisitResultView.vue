@@ -88,7 +88,7 @@ onMounted(async () => {
 
 <style scoped>
 .result-head {
-  padding: 16px 18px 18px;
+  padding: 13px 14.5px 14.5px;
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
@@ -101,12 +101,12 @@ onMounted(async () => {
   font-size: 13px;
   font-weight: 600;
   color: var(--color-text-secondary);
-  margin-bottom: 14px;
+  margin-bottom: 11px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.rh-visit .material-symbols-rounded { font-size: 17px; }
+.rh-visit .material-symbols-rounded { font-size: 15.5px; }
 
 .stepper { position: relative; display: flex; justify-content: space-between; }
 .stepper-track {
@@ -127,12 +127,12 @@ onMounted(async () => {
   border-radius: 2px;
   transition: width 600ms var(--ease-out);
 }
-.stp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; }
+.stp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 63.5px; }
 .stp:first-of-type { align-items: flex-start; }
 .stp:last-of-type { align-items: flex-end; }
 .stp-dot {
-  width: 38px;
-  height: 38px;
+  width: 33.5px;
+  height: 33.5px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -147,9 +147,9 @@ onMounted(async () => {
 }
 .stp.active .stp-dot { background: var(--lime); border-color: var(--lime); color: #131417; transform: scale(1.06); box-shadow: 0 6px 16px rgba(170, 220, 30, 0.4); }
 .stp.done .stp-dot { background: var(--ink); border-color: var(--ink); color: var(--lime); transform: none; box-shadow: none; }
-.stp-dot .material-symbols-rounded { font-size: 20px; font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 24; }
+.stp-dot .material-symbols-rounded { font-size: 18.5px; font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 24; }
 .stp-label { font-size: 12px; font-weight: 600; color: var(--color-text-tertiary); }
 .stp.active .stp-label { color: var(--color-text-primary); }
 
-.loading-hint { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 40px 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.loading-hint { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 32px 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 </style>

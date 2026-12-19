@@ -17,9 +17,9 @@ defineProps({
 
 <style scoped>
 .logo-spinner { position: relative; display: grid; place-items: center; }
-.logo-spinner.small { width: 32px; height: 32px; }
-.logo-spinner.medium { width: 56px; height: 56px; }
-.logo-spinner.large { width: 84px; height: 84px; }
+.logo-spinner.small { width: 28px; height: 28px; }
+.logo-spinner.medium { width: 49.5px; height: 49.5px; }
+.logo-spinner.large { width: 74px; height: 74px; }
 .spinner-ring {
   position: absolute; inset: -5px; border-radius: 50%;
   border: 3px solid var(--color-border);

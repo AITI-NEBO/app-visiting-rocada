@@ -79,11 +79,11 @@ function isActive(item) {
   left: 0;
   top: 0;
   flex-direction: column;
-  gap: 18px;
+  gap: 14.5px;
   background: var(--color-bg-card);
   border-right: 1px solid var(--color-border);
   z-index: var(--z-dropdown);
-  padding: 24px 16px;
+  padding: 19px 13px;
   overflow-y: auto;
 }
 
@@ -91,19 +91,19 @@ function isActive(item) {
   .sidebar-nav { display: flex; }
 }
 
-.sidebar-logo { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
-.sidebar-logo-img { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; box-shadow: 0 6px 16px rgba(193, 18, 31, 0.25); }
+.sidebar-logo { display: flex; align-items: center; gap: 9.5px; padding: 0 8px; }
+.sidebar-logo-img { width: 38.5px; height: 38.5px; border-radius: 12px; object-fit: cover; box-shadow: 0 6px 16px rgba(193, 18, 31, 0.25); }
 .sidebar-brand-wrap { display: flex; flex-direction: column; }
-.sidebar-brand { font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--color-text-primary); }
+.sidebar-brand { font-family: var(--font-display); font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--color-text-primary); }
 .sidebar-sub { font-size: 12px; color: var(--color-text-tertiary); }
 
 .sidebar-cta {
-  height: 50px;
-  border-radius: 18px;
+  height: 44px;
+  border-radius: 15.5px;
   background: var(--lime);
   color: #131417;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 13.5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -119,14 +119,14 @@ function isActive(item) {
 .sidebar-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 48px;
-  padding: 0 14px;
-  border-radius: 16px;
+  gap: 9.5px;
+  height: 42px;
+  padding: 0 11px;
+  border-radius: 14px;
   text-decoration: none;
   color: var(--color-text-secondary);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13.5px;
   transition: background var(--transition-fast), color var(--transition-fast);
 }
 .sidebar-item:hover { background: var(--color-bg-card-hover); color: var(--color-text-primary); }
@@ -149,16 +149,16 @@ function isActive(item) {
 .sidebar-user {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 20px;
+  gap: 9.5px;
+  padding: 9.5px;
+  border-radius: 17px;
   background: var(--color-bg-primary);
   text-decoration: none;
 }
 .sidebar-user-avatar {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 37px;
+  height: 37px;
   border-radius: 50%;
   background: var(--lime);
   display: flex;
@@ -169,6 +169,6 @@ function isActive(item) {
 .sidebar-user-initials { font-family: var(--font-display); font-size: 12px; font-weight: 700; color: #131417; }
 .sidebar-user-status { position: absolute; bottom: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--color-success); border: 2px solid var(--color-bg-primary); }
 .sidebar-user-info { display: flex; flex-direction: column; min-width: 0; }
-.sidebar-user-name { font-size: 14px; font-weight: 600; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-user-name { font-size: 13.5px; font-weight: 600; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-user-role { font-size: 12px; color: var(--color-text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

@@ -136,7 +136,7 @@ function sendGeo() {
 }
 
 .map-visual {
-  height: 220px;
+  height: 193.5px;
   background: linear-gradient(135deg, var(--color-bg-card), var(--color-bg-secondary));
   position: relative;
   display: flex;
@@ -167,15 +167,15 @@ function sendGeo() {
 
 .pin-pulse {
   position: absolute;
-  width: 60px;
-  height: 60px;
+  width: 53px;
+  height: 53px;
   border-radius: 50%;
   background: var(--color-primary-glow);
   animation: pulse 2s ease-in-out infinite;
 }
 
 .pin-icon {
-  font-size: 48px;
+  font-size: 40.5px;
   color: var(--color-danger);
   position: relative;
   z-index: 1;
@@ -184,14 +184,14 @@ function sendGeo() {
 
 .pin-icon.sent {
   color: var(--color-success);
-  font-size: 56px;
+  font-size: 47px;
   animation: successBounce 0.5s ease forwards;
 }
 
 .map-radius {
   position: absolute;
-  width: 120px;
-  height: 120px;
+  width: 105.5px;
+  height: 105.5px;
   border-radius: 50%;
   border: 2px solid transparent;
   transition: all var(--transition-slow);
@@ -221,8 +221,8 @@ function sendGeo() {
 }
 
 .coord-icon {
-  width: 40px;
-  height: 40px;
+  width: 35px;
+  height: 35px;
   border-radius: var(--radius-md);
   background: rgba(0, 102, 255, 0.12);
   display: flex;
@@ -265,7 +265,7 @@ function sendGeo() {
 }
 
 .success-icon {
-  font-size: 48px;
+  font-size: 40.5px;
   color: var(--color-success);
   animation: successBounce 0.5s ease;
 }
@@ -304,14 +304,14 @@ function sendGeo() {
 }
 
 .idle-icon {
-  font-size: 40px;
+  font-size: 33.5px;
   color: var(--color-text-tertiary);
 }
 
 /* Button */
 .geo-btn {
   width: 100%;
-  height: 52px;
+  height: 46px;
   border-radius: var(--radius-lg);
   background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
   color: white;
@@ -348,6 +348,6 @@ function sendGeo() {
 }
 
 .geo-btn-icon {
-  font-size: 22px;
+  font-size: 18.5px;
 }
 </style>

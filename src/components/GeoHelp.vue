@@ -38,11 +38,11 @@ const iosBrowser = /CriOS/.test(ua) ? 'Chrome' : /YaBrowser/.test(ua) ? 'Янд�
 </script>
 
 <style scoped>
-.geo-help { width: 100%; padding: 14px 16px; border-radius: 18px; background: var(--peach-soft); text-align: left; }
-.gh-title { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
-.gh-title .material-symbols-rounded { font-size: 20px; color: var(--peach); }
-.gh-steps { margin: 10px 0 0; padding-left: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--color-text-secondary); counter-reset: gh; list-style: none; line-height: 1.45; }
-.gh-steps li { position: relative; padding-left: 30px; counter-increment: gh; }
+.geo-help { width: 100%; padding: 11px 13px; border-radius: 15.5px; background: var(--peach-soft); text-align: left; }
+.gh-title { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--color-text-primary); }
+.gh-title .material-symbols-rounded { font-size: 18.5px; color: var(--peach); }
+.gh-steps { margin: 8px 0 0; padding-left: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--color-text-secondary); counter-reset: gh; list-style: none; line-height: 1.45; }
+.gh-steps li { position: relative; padding-left: 24px; counter-increment: gh; }
 .gh-steps li::before {
   content: counter(gh);
   position: absolute; left: 0; top: -1px;

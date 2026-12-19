@@ -134,14 +134,14 @@ onBeforeUnmount(() => {
 .ptr {
   position: fixed; top: calc(env(safe-area-inset-top) + 6px); left: 50%;
   z-index: var(--z-toast);
-  width: 44px; height: 44px; border-radius: 50%;
+  width: 38.5px; height: 38.5px; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--ink); color: var(--lime);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   opacity: 0; pointer-events: none;
   transition: opacity 0.2s ease, background 0.2s ease;
 }
-.ptr .material-symbols-rounded { font-size: 24px; transition: color 0.2s ease; }
+.ptr .material-symbols-rounded { font-size: 20px; transition: color 0.2s ease; }
 .ptr-active { opacity: 1; }
 .ptr-ready { background: var(--lime); color: #131417; }
 .ptr-ready .material-symbols-rounded { color: #131417; }

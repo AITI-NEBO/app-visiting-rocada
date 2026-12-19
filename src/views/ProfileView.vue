@@ -196,44 +196,44 @@ async function handleLogout() {
 </script>
 
 <style scoped>
-.profile-card { padding: 22px; }
+.profile-card { padding: 17.5px; }
 .pc-top { display: flex; align-items: flex-start; justify-content: space-between; }
 .profile-avatar {
   position: relative;
-  width: 76px; height: 76px; border-radius: 26px;
+  width: 54px; height: 54px; border-radius: 18px;
   background: var(--lime);
   display: flex; align-items: center; justify-content: center;
   transform: rotate(-4deg);
   box-shadow: 0 10px 24px rgba(160, 210, 20, 0.35);
 }
-.avatar-text { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: #131417; transform: rotate(4deg); }
+.avatar-text { font-family: var(--font-display); font-size: 17px; font-weight: 700; color: #131417; transform: rotate(4deg); }
 .profile-status-dot { position: absolute; bottom: -3px; right: -3px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-success); border: 3px solid var(--hero-bg); }
-.pc-online { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.08); padding: 6px 10px; border-radius: 999px; }
+.pc-online { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.08); padding: 6px 8px; border-radius: 999px; }
 .pc-online .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
-.profile-name { font-size: 24px; font-weight: 700; color: #fff; margin-top: 18px; line-height: 1.15; }
-.profile-role { font-size: 14px; color: rgba(255, 255, 255, 0.6); margin-top: 4px; }
-.pc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; }
-.pc-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.07); }
-.pc-val { font-size: 22px; font-weight: 600; color: #fff; }
+.profile-name { font-size: 20px; font-weight: 700; color: #fff; margin-top: 14.5px; line-height: 1.15; }
+.profile-role { font-size: 13.5px; color: rgba(255, 255, 255, 0.6); margin-top: 4px; }
+.pc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.pc-stat { display: flex; flex-direction: column; gap: 2px; padding: 9.5px; border-radius: 15.5px; background: rgba(255, 255, 255, 0.07); }
+.pc-val { font-size: 18.5px; font-weight: 600; color: #fff; }
 .pc-stat:first-child .pc-val { color: var(--lime); }
 .pc-lbl { font-size: 11px; color: rgba(255, 255, 255, 0.55); font-weight: 500; }
 
 .setting-push { align-items: flex-start; }
 .setting-push .toggle { margin-top: 8px; }
 .setting-hint { line-height: 1.4; margin-top: 2px; }
-.setting-value { font-size: 14px; color: var(--color-text-tertiary); font-weight: 500; }
+.setting-value { font-size: 13.5px; color: var(--color-text-tertiary); font-weight: 500; }
 .row-chevron { color: var(--color-text-tertiary); }
 
 .toggle {
   position: relative;
-  width: 52px; height: 32px; border-radius: 16px; flex-shrink: 0;
+  width: 46px; height: 28px; border-radius: 14px; flex-shrink: 0;
   background: var(--color-bg-elevated);
   transition: background 260ms var(--ease-out);
   cursor: pointer;
 }
 .toggle-thumb {
   position: absolute; top: 3px; left: 3px;
-  width: 26px; height: 26px; border-radius: 50%;
+  width: 23px; height: 23px; border-radius: 50%;
   background: #fff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
   transition: transform 320ms var(--ease-spring);
@@ -242,6 +242,6 @@ async function handleLogout() {
 .toggle.on .toggle-thumb { transform: translateX(20px); background: var(--lime); }
 .toggle.busy { opacity: 0.5; pointer-events: none; }
 
-.logout-btn { --btn-h: 54px; }
-.made-by { text-align: center; font-size: 12px; color: var(--color-text-tertiary); margin-top: 14px; }
+.logout-btn { --btn-h: 47.5px; }
+.made-by { text-align: center; font-size: 12px; color: var(--color-text-tertiary); margin-top: 11px; }
 </style>

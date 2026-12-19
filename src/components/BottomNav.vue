@@ -46,7 +46,7 @@ function isActive(item) {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 0 14px calc(12px + var(--safe-area-bottom));
+  padding: 0 11px calc(9.5px + var(--safe-area-bottom));
   z-index: var(--z-dropdown);
   pointer-events: none;
   background: linear-gradient(to top, var(--color-bg-primary) 30%, transparent);
@@ -60,12 +60,12 @@ function isActive(item) {
   pointer-events: auto;
   max-width: 460px;
   margin: 0 auto;
-  height: 70px;
+  height: 61.5px;
   padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-radius: 28px;
+  border-radius: 24px;
   background: var(--color-bg-glass);
   backdrop-filter: saturate(1.8) blur(22px);
   -webkit-backdrop-filter: saturate(1.8) blur(22px);
@@ -89,15 +89,15 @@ function isActive(item) {
 
 .dock-icon {
   position: relative;
-  width: 46px;
-  height: 32px;
-  border-radius: 16px;
+  width: 40.5px;
+  height: 28px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: background var(--transition-base), color var(--transition-base), transform var(--transition-spring);
 }
-.dock-icon .material-symbols-rounded { font-size: 24px; }
+.dock-icon .material-symbols-rounded { font-size: 20px; }
 
 .dock-item:active .dock-icon { transform: scale(0.88); }
 
@@ -117,15 +117,15 @@ function isActive(item) {
 
 /* Центральная кнопка «План» — лаймовая */
 .dock-item.center .dock-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 20px;
+  width: 47.5px;
+  height: 47.5px;
+  border-radius: 17px;
   background: var(--lime);
   color: #131417;
   box-shadow: 0 8px 20px rgba(160, 210, 20, 0.45);
   transform: translateY(-4px) rotate(0deg);
 }
-.dock-item.center .dock-icon .material-symbols-rounded { font-size: 28px; font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24; }
+.dock-item.center .dock-icon .material-symbols-rounded { font-size: 23.5px; font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24; }
 .dock-item.center .dock-label { display: none; }
 .dock-item.center.active .dock-icon { background: var(--ink); color: var(--lime); transform: translateY(-4px); box-shadow: var(--shadow-glow-primary); }
 

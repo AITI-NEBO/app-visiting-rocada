@@ -66,15 +66,15 @@ onBeforeUnmount(() => {
   left: 12px; right: 12px;
   bottom: calc(var(--bottom-nav-height) + 14px + env(safe-area-inset-bottom));
   z-index: var(--z-toast);
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px 10px 12px 12px;
-  border-radius: 24px;
+  display: flex; align-items: center; gap: 9.5px;
+  padding: 9.5px 8px 9.5px 9.5px;
+  border-radius: 20.5px;
   background: #131417; color: #fff;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
   max-width: 520px; margin: 0 auto;
 }
 @media (min-width: 1024px) { .install-prompt { bottom: 24px; left: calc(var(--sidebar-width) + 24px); } }
-.install-logo { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 3px #C9F24D; }
+.install-logo { width: 40.5px; height: 40.5px; border-radius: 12px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 3px #C9F24D; }
 .install-text { flex: 1; min-width: 0; }
 .install-title { font: 700 15px var(--font-family); }
 .install-desc { font-size: 12.5px; color: rgba(255, 255, 255, 0.6); margin-top: 2px; line-height: 1.35; }
@@ -82,16 +82,16 @@ onBeforeUnmount(() => {
   flex-shrink: 0; border: 0; cursor: pointer;
   background: #C9F24D; color: #131417;
   font: 700 14px var(--font-family);
-  height: 40px; padding: 0 16px; border-radius: 99px;
+  height: 35px; padding: 0 13px; border-radius: 85px;
   transition: transform 0.15s ease;
 }
 .install-btn:active { transform: scale(0.95); }
 .install-close {
-  flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer;
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; border: 0; cursor: pointer;
   display: grid; place-items: center;
   background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.7);
 }
-.install-close .material-symbols-rounded { font-size: 18px; }
+.install-close .material-symbols-rounded { font-size: 16.5px; }
 .install-slide-enter-active { transition: all 0.5s cubic-bezier(.34, 1.56, .64, 1); }
 .install-slide-leave-active { transition: all 0.25s ease; }
 .install-slide-enter-from, .install-slide-leave-to { opacity: 0; transform: translateY(30px) scale(0.96); }

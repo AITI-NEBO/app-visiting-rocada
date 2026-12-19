@@ -159,8 +159,8 @@ function formatCreated(s) {
 .deal-chip {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 9.5px;
+  padding: 9.5px 11px;
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
@@ -169,57 +169,57 @@ function formatCreated(s) {
   color: var(--color-text-primary);
 }
 .deal-chip-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.deal-chip-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deal-chip-title { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .composer {
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
   border: 2px solid var(--color-border);
   box-shadow: var(--shadow-sm);
-  padding: 16px 16px 12px;
+  padding: 13px 13px 9.5px;
   transition: border-color var(--transition-base), box-shadow var(--transition-base);
 }
 .composer.focused { border-color: var(--ink); box-shadow: 0 0 0 5px rgba(201, 242, 77, 0.45); }
 .composer.sent { opacity: 0.7; }
 .composer textarea {
   width: 100%;
-  min-height: 130px;
+  min-height: 114.5px;
   resize: none;
   background: transparent;
-  font-size: 16px;
+  font-size: 14.5px;
   line-height: 1.55;
 }
 .composer textarea::placeholder { color: var(--color-text-tertiary); }
-.composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--color-border); }
+.composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--color-border); }
 .char-count { font-size: 12px; font-weight: 600; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
 .char-count.warn { color: var(--peach); }
-.send-btn { --btn-h: 44px; }
+.send-btn { --btn-h: 38.5px; }
 
 .success-card {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px;
+  gap: 11px;
+  padding: 13px;
   border-radius: var(--radius-xl);
   background: var(--lime);
   color: #131417;
 }
-.success-icon { width: 44px; height: 44px; border-radius: 14px; background: #131417; color: var(--lime); display: flex; align-items: center; justify-content: center; animation: successBounce 600ms var(--ease-spring) both; }
-.success-title { font-weight: 700; font-size: 15px; }
+.success-icon { width: 38.5px; height: 38.5px; border-radius: 12px; background: #131417; color: var(--lime); display: flex; align-items: center; justify-content: center; animation: successBounce 600ms var(--ease-spring) both; }
+.success-title { font-weight: 700; font-size: 14.5px; }
 .success-text { font-size: 13px; opacity: 0.7; }
 .after-actions { display: flex; flex-direction: column; gap: 6px; margin-top: -8px; }
 
-.history { display: flex; flex-direction: column; gap: 12px; }
-.h-item { display: flex; gap: 10px; align-items: flex-start; }
+.history { display: flex; flex-direction: column; gap: 9.5px; }
+.h-item { display: flex; gap: 8px; align-items: flex-start; }
 .h-avatar {
-  width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
+  width: 31.5px; height: 31.5px; border-radius: 10.5px; flex-shrink: 0;
   background: var(--sky-soft); color: var(--sky);
   font-family: var(--font-display); font-size: 11px; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
 }
-.h-bubble { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 6px 20px 20px 20px; background: var(--color-bg-card); border: 1px solid var(--color-border); }
+.h-bubble { flex: 1; min-width: 0; padding: 9.5px 11px; border-radius: 6px 17px 17px 17px; background: var(--color-bg-card); border: 1px solid var(--color-border); }
 .h-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .h-author { font-size: 13px; font-weight: 700; }
 .h-date { font-size: 12px; color: var(--color-text-tertiary); white-space: nowrap; }
-.h-text { font-size: 14px; line-height: 1.5; color: var(--color-text-primary); word-break: break-word; white-space: pre-line; }
+.h-text { font-size: 13.5px; line-height: 1.5; color: var(--color-text-primary); word-break: break-word; white-space: pre-line; }
 </style>

@@ -156,8 +156,8 @@ onMounted(check)
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 18px;
+  gap: 9.5px;
+  padding: 14.5px;
   text-align: center;
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
@@ -165,10 +165,10 @@ onMounted(check)
   box-shadow: var(--shadow-sm);
   animation: fadeInUp 480ms var(--ease-out) both;
 }
-.ga-checking { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 36px 0 24px; }
+.ga-checking { display: flex; flex-direction: column; align-items: center; gap: 13px; padding: 29px 0 19px; }
 .ga-radar {
   position: relative;
-  width: 96px; height: 96px; border-radius: 50%;
+  width: 84.5px; height: 84.5px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: var(--lime);
 }
@@ -178,32 +178,32 @@ onMounted(check)
   animation: ping 2s ease-out infinite;
 }
 .ga-radar::after { animation-delay: 1s; }
-.ga-radar .material-symbols-rounded { font-size: 40px; color: #131417; }
-.ga-icon { font-size: 44px; color: var(--color-text-primary); }
+.ga-radar .material-symbols-rounded { font-size: 33.5px; color: #131417; }
+.ga-icon { font-size: 37px; color: var(--color-text-primary); }
 .ga-icon-bad {
-  width: 84px; height: 84px; border-radius: 28px;
+  width: 74px; height: 74px; border-radius: 24px;
   display: flex; align-items: center; justify-content: center;
-  background: var(--rose-soft); color: var(--rose); font-size: 40px;
+  background: var(--rose-soft); color: var(--rose); font-size: 33.5px;
 }
-.ga-title { font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1.3; }
-.ga-text { font-size: 14px; color: var(--color-text-secondary); max-width: 340px; line-height: 1.5; }
+.ga-title { font-family: var(--font-display); font-size: 15.5px; font-weight: 600; line-height: 1.3; }
+.ga-text { font-size: 13.5px; color: var(--color-text-secondary); max-width: 340px; line-height: 1.5; }
 .ga-ok {
   display: inline-flex; align-items: center; gap: 6px;
-  font-size: 14px; color: var(--mint); font-weight: 700;
-  background: var(--mint-soft); padding: 6px 12px; border-radius: 999px;
+  font-size: 13.5px; color: var(--mint); font-weight: 700;
+  background: var(--mint-soft); padding: 6px 9.5px; border-radius: 999px;
 }
 .ga-hint { font-size: 12.5px; color: var(--color-text-tertiary); max-width: 340px; line-height: 1.5; }
 .ga-err { font-size: 12.5px; color: var(--rose); }
 .ga-map-wrap { position: relative; width: 100%; }
-.ga-map { width: 100%; height: 260px; border-radius: 20px; overflow: hidden; background: var(--color-bg-elevated); }
+.ga-map { width: 100%; height: 190px; border-radius: 17px; overflow: hidden; background: var(--color-bg-elevated); }
 .ga-map :deep([class*="ground-pane"]) { filter: grayscale(1) contrast(1.05); }
 .ga-map-overlay {
   position: absolute; inset: 0;
   background: color-mix(in srgb, var(--color-bg-card) 70%, transparent);
   display: flex; align-items: center; justify-content: center;
-  border-radius: 20px; z-index: 10;
+  border-radius: 17px; z-index: 10;
 }
-.ga-legend { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--color-text-secondary); }
+.ga-legend { display: flex; gap: 11px; justify-content: center; font-size: 12px; color: var(--color-text-secondary); }
 .ga-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
 .ga-btn, .ga-btn-secondary { width: 100%; }
 </style>

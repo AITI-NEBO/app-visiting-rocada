@@ -89,16 +89,16 @@
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-md: 0.75rem;
-  --space-base: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2rem;
-  --space-2xl: 3rem;
+  --space-base: 0.875rem;
+  --space-lg: 1.25rem;
+  --space-xl: 1.75rem;
+  --space-2xl: 2.5rem;
 
   /* ── Radius ── */
   --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 26px;
+  --radius-md: 12px;
+  --radius-lg: 17px;
+  --radius-xl: 22.5px;
   --radius-2xl: 32px;
   --radius-full: 9999px;
 
@@ -127,8 +127,8 @@
   --z-toast: 1000;
 
   /* ── Layout ── */
-  --header-height: 60px;
-  --bottom-nav-height: 96px;
+  --header-height: 53px;
+  --bottom-nav-height: 84.5px;
   --sidebar-width: 272px;
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --safe-area-top: env(safe-area-inset-top, 0px);
