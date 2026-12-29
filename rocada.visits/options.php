@@ -319,7 +319,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_bitrix_sessid()) {
             $appMessages = array_merge($appMessages ?? [], pwaAppCreateFields($moduleId));
         } elseif ($appAction === 'install_robot') {
             $appMessages[] = pwaAppRobotInstall()
-                ? 'Робот «Отправить push в приложение» установлен. Он появится в списке роботов сделки (раздел «Уведомить сотрудника»)'
+                ? 'Робот «Отправить push в приложение» установлен. Он доступен в роботах и бизнес-процессах CRM.'
                 : 'Не удалось скопировать робота в /local/activities/custom — проверьте права на запись';
         } elseif ($appAction === 'test_push') {
             try {
@@ -1095,7 +1095,7 @@ $appDayNames = [1 => 'Пн', 2 => 'Вт', 3 => 'Ср', 4 => 'Чт', 5 => 'Пт',
     <td>
         <?= $appRobot ? '<span style="color:#3a7d0a">Установлен</span>' : '<span style="color:#c00">Не установлен или устарел</span>' ?>
         <button type="submit" class="adm-btn" style="margin-left:8px" onclick="document.getElementById('app_action').value='install_robot'"><?= $appRobot ? 'Переустановить' : 'Установить' ?></button>
-        <br><small>Ставится на стадии сделки в «Роботах»; время — штатной отложенной отправкой робота</small>
+        <br><small>Для сделок, лидов, контактов, компаний, смарт-процессов, предложений и новых счетов. Время отправки задаётся в автоматизации CRM.</small>
     </td>
 </tr>
 <tr>

@@ -6,9 +6,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /**
  * Робот «Отправить push в приложение RocadaMed».
  *
- * Кому     — ответственный по сделке (по умолчанию) или выбранные сотрудники;
- * Заголовок, Текст — с подстановкой полей сделки (кнопка «…» в настройке робота);
- * Открыть  — карточку визита (по умолчанию) или список визитов на сегодня.
+ * Кому — ответственный за текущий элемент CRM или выбранные сотрудники.
+ * Заголовок и текст поддерживают подстановку полей текущего элемента.
+ * Только у сделок есть соответствующая карточка визита.
  * Время отправки задаётся штатной отложенной отправкой робота.
  */
 class CBPRocadaVisitsPush extends CBPActivity
@@ -27,6 +27,11 @@ class CBPRocadaVisitsPush extends CBPActivity
         $this->SetPropertiesTypes(['Sent' => ['Type' => 'int']]);
     }
 
+    private static function isDeal($document): bool
+    {
+        return strcasecmp(ltrim((string)($document[1] ?? ''), '\\'), 'CCrmDocumentDeal') === 0;
+    }
+
     public function Execute()
     {
         $helper = \Bitrix\Main\Loader::getLocal('modules/rocada.visits/lib/helpers/app.php');
@@ -37,7 +42,8 @@ class CBPRocadaVisitsPush extends CBPActivity
         require_once $helper;
 
         $documentId = $this->GetDocumentId();
-        $dealId     = (int)preg_replace('/\D/', '', (string)($documentId[2] ?? ''));
+        $isDeal = self::isDeal($documentId);
+        $dealId = $isDeal ? (int)preg_replace('/\D/', '', (string)($documentId[2] ?? '')) : 0;
 
         $users = $this->Users ? CBPHelper::ExtractUsers($this->Users, $documentId, false) : [];
         if (!$users && $dealId && \Bitrix\Main\Loader::includeModule('crm')) {
@@ -45,11 +51,24 @@ class CBPRocadaVisitsPush extends CBPActivity
             if ($deal) {
                 $users = [(int)$deal['ASSIGNED_BY_ID']];
             }
+        } elseif (!$users && !$isDeal) {
+            $service = CBPRuntime::GetRuntime()->GetService('DocumentService');
+            $document = $service->GetDocument($documentId);
+            // Бизнес-процесс может вернуть ID сотрудника в виде user_123.
+            foreach ((array)($document['ASSIGNED_BY_ID'] ?? []) as $assigned) {
+                if (is_scalar($assigned) && preg_match('/^(?:user_)?([1-9]\d*)$/i', (string)$assigned, $match)) {
+                    $users[] = (int)$match[1];
+                }
+            }
+            if (!$users) {
+                $this->WriteToTrackingService('Не найден ответственный за элемент CRM. Укажите получателя в поле «Кому».', 0, CBPTrackingType::Error);
+                return CBPActivityExecutionStatus::Closed;
+            }
         }
 
         $title = trim(CBPHelper::stringify($this->PushTitle));
         $text  = trim(CBPHelper::stringify($this->Text));
-        $open  = $this->Open === 'today' ? 'today' : 'deal';
+        $open  = !$isDeal || $this->Open === 'today' ? 'today' : 'deal';
         if ($title === '' && $text === '') {
             $this->WriteToTrackingService('Пустой заголовок и текст — уведомление не отправлено', 0, CBPTrackingType::Error);
             return CBPActivityExecutionStatus::Closed;
@@ -97,14 +116,15 @@ class CBPRocadaVisitsPush extends CBPActivity
         return array_merge($errors, parent::ValidateProperties($arTestProperties, $user));
     }
 
-    protected static function getPropertiesDialogMap(): array
+    protected static function getPropertiesDialogMap($documentType): array
     {
+        $isDeal = self::isDeal($documentType);
         return [
             'PushTitle' => [
                 'Name'      => 'Заголовок',
                 'FieldName' => 'push_title',
                 'Type'      => 'string',
-                'Default'   => 'Новый визит: {=Document:TITLE}',
+                'Default'   => $isDeal ? 'Новый визит: {=Document:TITLE}' : 'RocadaMed',
             ],
             'Text' => [
                 'Name'      => 'Текст',
@@ -113,7 +133,7 @@ class CBPRocadaVisitsPush extends CBPActivity
                 'Required'  => true,
             ],
             'Users' => [
-                'Name'      => 'Кому (пусто — ответственный по сделке)',
+                'Name'      => $isDeal ? 'Кому (пусто — ответственный по сделке)' : 'Кому (пусто — ответственный за элемент CRM)',
                 'FieldName' => 'users',
                 'Type'      => 'user',
                 'Multiple'  => true,
@@ -122,11 +142,11 @@ class CBPRocadaVisitsPush extends CBPActivity
                 'Name'      => 'Что открыть по нажатию',
                 'FieldName' => 'open',
                 'Type'      => 'select',
-                'Options'   => [
+                'Options'   => $isDeal ? [
                     'deal'  => 'Карточку визита',
                     'today' => 'Список визитов на сегодня',
-                ],
-                'Default'   => 'deal',
+                ] : ['today' => 'Список визитов на сегодня'],
+                'Default'   => $isDeal ? 'deal' : 'today',
             ],
         ];
     }
@@ -143,7 +163,7 @@ class CBPRocadaVisitsPush extends CBPActivity
             'formName'           => $formName,
             'siteId'             => $siteId,
         ]);
-        $dialog->setMap(static::getPropertiesDialogMap());
+        $dialog->setMap(static::getPropertiesDialogMap($documentType));
         return $dialog;
     }
 
@@ -152,7 +172,7 @@ class CBPRocadaVisitsPush extends CBPActivity
         $errors = [];
         $documentService = CBPRuntime::GetRuntime()->GetService('DocumentService');
         $properties = [];
-        foreach (static::getPropertiesDialogMap() as $id => $prop) {
+        foreach (static::getPropertiesDialogMap($documentType) as $id => $prop) {
             $field = $documentService->getFieldTypeObject($documentType, $prop);
             if (!$field) {
                 continue;
