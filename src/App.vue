@@ -71,17 +71,10 @@ onMounted(() => {
   const saved = localStorage.getItem('rocadamed_theme')
   applyTheme(saved === 'dark')
 
-  // Trigger onboarding
-  if (route.path !== '/login') {
-    onboarding.value?.checkAndShow()
-  }
-})
-
-// Trigger onboarding after login
-watch(() => route.path, (newPath, oldPath) => {
-  if (oldPath === '/login' && newPath === '/') {
-    onboarding.value?.checkAndShow()
-  }
+  // Знакомство — на первом экране с меню, а не поверх входа
+  router.isReady().then(() => watch(showNav, nav => {
+    if (nav) onboarding.value?.checkAndShow()
+  }, { immediate: true }))
 })
 </script>
 

@@ -2,7 +2,7 @@
   <header class="app-header" :class="{ scrolled, 'is-sub': showBack }">
     <div class="header-left">
       <button v-if="showBack" class="hdr-btn" aria-label="Назад" @click="goBack">
-        <span class="material-symbols-rounded">arrow_back</span>
+        <Icon name="arrow_back" />
       </button>
       <div v-else class="header-logo">
         <img src="/logo.jpeg" alt="RocadaMed" class="logo-img" />
@@ -95,11 +95,10 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 .hdr-btn:active { transform: scale(0.9); }
 
 .logo-img {
-  width: 33.5px;
-  height: 33.5px;
-  border-radius: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 22.4%;
   object-fit: cover;
-  box-shadow: 0 4px 12px rgba(193, 18, 31, 0.25);
 }
 
 @media (min-width: 768px) {

@@ -5,11 +5,7 @@
     :style="{ transform: `translate(-50%, ${indicatorY}px)` }"
     aria-hidden="true"
   >
-    <span
-      class="material-symbols-rounded"
-      :class="{ spin: refreshing }"
-      :style="refreshing ? null : { transform: `rotate(${pull * 3}deg)` }"
-    >refresh</span>
+    <Icon name="refresh" :class="{ spin: refreshing }" :style="refreshing ? null : { transform: `rotate(${pull * 3}deg)` }" />
   </div>
 </template>
 
@@ -141,10 +137,10 @@ onBeforeUnmount(() => {
   opacity: 0; pointer-events: none;
   transition: opacity 0.2s ease, background 0.2s ease;
 }
-.ptr .material-symbols-rounded { font-size: 20px; transition: color 0.2s ease; }
+.ptr .icon { font-size: 20px; transition: color 0.2s ease; }
 .ptr-active { opacity: 1; }
 .ptr-ready { background: var(--lime); color: var(--on-lime); }
-.ptr-ready .material-symbols-rounded { color: var(--on-lime); }
+.ptr-ready .icon { color: var(--on-lime); }
 .spin { animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>

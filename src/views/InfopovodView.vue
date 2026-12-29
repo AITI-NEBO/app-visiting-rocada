@@ -9,12 +9,12 @@
       </div>
 
       <div v-else-if="errorMsg" class="banner banner-error">
-        <span class="material-symbols-rounded">error</span>
+        <Icon name="error" />
         <span>{{ errorMsg }}</span>
       </div>
 
       <div v-else-if="!items.length" class="empty-state animate-fade-in-up">
-        <div class="empty-art"><span class="material-symbols-rounded">lightbulb</span></div>
+        <div class="empty-art"><Icon name="lightbulb" /></div>
         <p class="empty-title">Инфоповоды не найдены</p>
         <p class="empty-text">Для данной сделки нет доступных инфоповодов.</p>
         <button class="btn btn-ink btn-sm" style="margin-top: 8px" @click="finish">На главную</button>
@@ -22,13 +22,10 @@
 
       <div v-else class="infopovod-container">
         <!-- Progress -->
-        <section class="info-hero hero-card animate-fade-in-up">
-          <span class="ih-eyebrow">Обратная связь клиента</span>
-          <p class="ih-title display">Расскажите, как клиент отнёсся к инфоповодам</p>
-          <div class="ih-progress">
-            <div class="ih-bar"><span :style="{ width: (filledCount / items.length * 100) + '%' }"></span></div>
-            <span class="ih-count num">{{ filledCount }}/{{ items.length }}</span>
-          </div>
+        <section class="info-hero animate-fade-in-up">
+          <p class="ih-title">Как клиент отнёсся к инфоповодам?</p>
+          <span class="ih-count">{{ filledCount }} из {{ items.length }}</span>
+          <div class="ih-bar"><span :style="{ width: (filledCount / items.length * 100) + '%' }"></span></div>
         </section>
 
         <form @submit.prevent="submitForm" class="povod-form">
@@ -40,14 +37,14 @@
             :style="{ animationDelay: (idx * 60 + 80) + 'ms' }"
           >
             <div class="povod-head">
-              <span class="povod-idx num">{{ idx + 1 }}</span>
+              <span class="povod-idx">{{ idx + 1 }}</span>
               <h3 class="povod-name">{{ item.name }}</h3>
-              <span class="material-symbols-rounded povod-done fill">check_circle</span>
+              <Icon name="check_circle" class="povod-done" fill />
             </div>
 
             <div v-if="item.products?.length" class="povod-products">
               <span v-for="p in item.products" :key="p.xml_id" class="prod-chip">
-                <span class="material-symbols-rounded">package_2</span>{{ p.name }}
+                <Icon name="package_2" />{{ p.name }}
               </span>
             </div>
 
@@ -56,7 +53,7 @@
               <div class="status-groups">
                 <template v-for="grp in statusGroups" :key="grp.key">
                   <div v-if="item.statuses[grp.key] && item.statuses[grp.key].length" class="status-group" :class="'g-' + grp.key">
-                    <span class="sg-label"><span class="material-symbols-rounded">{{ grp.icon }}</span>{{ grp.label }}</span>
+                    <span class="sg-label"><Icon :name="grp.icon" />{{ grp.label }}</span>
                     <div class="sg-options">
                       <button
                         v-for="st in item.statuses[grp.key]"
@@ -67,7 +64,7 @@
                         @click="formData[item.id].status_id = st.id"
                       >
                         {{ st.name }}
-                        <span v-if="st.is_comment_required" class="st-req" title="Обязателен комментарий">комментарий</span>
+                        <span v-if="st.is_comment_required" class="st-req" >нужен комментарий</span>
                       </button>
                     </div>
                   </div>
@@ -83,7 +80,7 @@
               </label>
               <textarea
                 class="textarea form-textarea"
-                rows="3"
+                rows="2"
                 v-model="formData[item.id].comment"
                 :placeholder="commentPlaceholder(item.id)"
                 :required="isCommentRequired(item.id)"
@@ -94,22 +91,22 @@
             <transition name="fade">
               <div v-if="statusFields(item.id)" class="dyn-fields">
                 <div v-if="statusFields(item.id).add_date" class="field">
-                  <label class="field-label"><span class="material-symbols-rounded">event</span>Дата следующей коммуникации</label>
+                  <label class="field-label"><Icon name="event" />Дата следующей коммуникации</label>
                   <input type="date" class="input form-input" v-model="formData[item.id].next_comm_date" />
                 </div>
 
                 <div v-if="statusFields(item.id).fio" class="field">
-                  <label class="field-label"><span class="material-symbols-rounded">badge</span>ФИО <span class="req">*</span></label>
+                  <label class="field-label"><Icon name="badge" />ФИО <span class="req">*</span></label>
                   <input type="text" class="input form-input" v-model="formData[item.id].fio" required />
                 </div>
 
                 <div v-if="statusFields(item.id).phone" class="field">
-                  <label class="field-label"><span class="material-symbols-rounded">call</span>Номер телефона <span class="req">*</span></label>
+                  <label class="field-label"><Icon name="call" />Номер телефона <span class="req">*</span></label>
                   <input type="tel" class="input form-input" v-model="formData[item.id].phone" required />
                 </div>
 
                 <div v-if="statusFields(item.id).payment_type" class="field">
-                  <label class="field-label"><span class="material-symbols-rounded">credit_card</span>Форма оплаты</label>
+                  <label class="field-label"><Icon name="credit_card" />Форма оплаты</label>
                   <div v-if="paymentTypes.length" class="pay-chips">
                     <button
                       v-for="pt in paymentTypes"
@@ -124,7 +121,7 @@
                 </div>
 
                 <div v-if="statusFields(item.id).launch_bp && item.products && item.products.length" class="field">
-                  <label class="field-label"><span class="material-symbols-rounded">package_2</span>Продукт</label>
+                  <label class="field-label"><Icon name="package_2" />Продукт</label>
                   <select class="select form-select" v-model="formData[item.id].product">
                     <option value="">Выберите продукт (опц.)</option>
                     <option v-for="p in item.products" :key="p.xml_id" :value="p.xml_id">{{ p.name }}</option>
@@ -136,7 +133,7 @@
 
           <!-- Голосовой ввод — в разработке -->
           <div class="voice-card">
-            <span class="tile tile-slate"><span class="material-symbols-rounded">mic</span></span>
+            <span class="tile tile-slate"><Icon name="mic" /></span>
             <div class="voice-text">
               <p class="voice-title">Голосовой ввод <span class="dev-badge">скоро</span></p>
               <p class="voice-desc">Продиктуйте итоги — AI сам заполнит поля.</p>
@@ -145,13 +142,13 @@
 
           <div class="form-actions">
             <button type="submit" class="btn btn-lime btn-block submit-btn" :disabled="submitting">
-              <span v-if="submitting" class="material-symbols-rounded spin">progress_activity</span>
-              <span v-else class="material-symbols-rounded">send</span>
+              <Icon v-if="submitting" name="progress_activity" class="spin" />
+              <Icon v-else name="send" />
               {{ submitting ? 'Сохранение…' : 'Отправить результаты' }}
             </button>
 
             <button type="button" class="btn btn-ghost btn-block no-result-btn" :disabled="submitting" @click="finish">
-              <span class="material-symbols-rounded">block</span>
+              <Icon name="block" />
               Без результата
             </button>
           </div>
@@ -161,7 +158,7 @@
 
     <transition name="toast">
       <div class="toast" v-if="toastMsg">
-        <span class="material-symbols-rounded">info</span>
+        <Icon name="info" />
         {{ toastMsg }}
       </div>
     </transition>
@@ -456,67 +453,65 @@ function finish() {
 
 <style scoped>
 .info-loading { display: flex; flex-direction: column; gap: 11px; }
-.infopovod-container { display: flex; flex-direction: column; gap: 13px; }
+.infopovod-container { display: flex; flex-direction: column; gap: 12px; }
 
-.info-hero { padding: 16px; }
-.ih-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
-.ih-title { font-size: 17.5px; line-height: 1.25; font-weight: 600; margin-top: 8px; color: #fff; }
-.ih-progress { display: flex; align-items: center; gap: 9.5px; margin-top: 13px; }
-.ih-bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
-.ih-bar span { display: block; height: 100%; background: #40C94E; border-radius: 4px; transition: width 600ms var(--ease-out); }
-.ih-count { font-size: 14.5px; font-weight: 600; color: #40C94E; }
+.info-hero { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px 10px; }
+.ih-title { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.ih-count { font-size: 13.5px; font-weight: 600; color: var(--color-text-secondary); }
+.ih-bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--color-bg-elevated); overflow: hidden; }
+.ih-bar span { display: block; height: 100%; background: #40C94E; border-radius: 3px; transition: width 600ms var(--ease-out); }
 
-.povod-form { display: flex; flex-direction: column; gap: 11px; }
+.povod-form { display: flex; flex-direction: column; gap: 10px; }
 .povod-card {
   display: flex;
   flex-direction: column;
-  gap: 13px;
-  padding: 14.5px;
+  gap: 11px;
+  padding: 12px;
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
-  border: 2px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
   transition: border-color 300ms;
 }
 .povod-card.filled { border-color: #40C94E; }
 .povod-head { display: flex; align-items: flex-start; gap: 9.5px; }
 .povod-idx {
-  width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0;
+  width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   background: var(--ink); color: var(--on-ink); font-size: 13.5px; font-weight: 700;
 }
-.povod-name { flex: 1; font-size: 14.5px; font-weight: 700; line-height: 1.3; padding-top: 4px; }
+.povod-name { flex: 1; font-size: 14.5px; font-weight: 700; line-height: 1.3; padding-top: 2px; }
 .povod-done { color: var(--mint); font-size: 22px; opacity: 0; transform: scale(0.4); transition: all 400ms var(--ease-spring); }
 .povod-card.filled .povod-done { opacity: 1; transform: scale(1); }
 
-.povod-products { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
+.povod-products { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -3px; }
 .prod-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; padding: 5px 8px; border-radius: 6px; background: var(--peach-soft); color: var(--peach); }
-.prod-chip .material-symbols-rounded { font-size: 14.5px; }
+.prod-chip .icon { font-size: 14.5px; }
 
 .field-label .hint { font-weight: 500; color: var(--color-text-tertiary); font-size: 12px; }
-.field-label .material-symbols-rounded { font-size: 16.5px; }
+.field-label .icon { font-size: 16.5px; }
 
 .status-groups { display: flex; flex-direction: column; gap: 9.5px; }
 .status-group { --g: var(--slate); --gs: var(--slate-soft); }
 .g-success { --g: var(--mint); --gs: var(--mint-soft); }
 .g-potential { --g: var(--peach); --gs: var(--peach-soft); }
 .g-error { --g: var(--rose); --gs: var(--rose-soft); }
-.sg-label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--g); margin-bottom: 6px; }
-.sg-label .material-symbols-rounded { font-size: 14.5px; }
-.sg-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.sg-label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--g); margin-bottom: 5px; }
+.sg-label .icon { font-size: 14.5px; }
+.sg-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .st-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 37px; padding: 8px 11px;
+  display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  min-height: 44px; padding: 6px 10px;
   border-radius: 6px;
   background: var(--color-bg-primary);
   border: 2px solid transparent;
-  font-size: 13.5px; font-weight: 600; color: var(--color-text-primary);
+  font-size: 13.5px; font-weight: 600; line-height: 1.25; color: var(--color-text-primary);
   text-align: left;
   transition: all 220ms var(--ease-out);
 }
+.st-btn:only-child { grid-column: 1 / -1; }
 .st-btn:active { transform: scale(0.97); }
 .st-btn.selected { background: var(--gs); border-color: var(--g); color: var(--g); }
-.st-req { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.6; }
+.st-req { font-size: 12px; font-weight: 500; opacity: 0.7; }
 
 .dyn-fields { display: flex; flex-direction: column; gap: 11px; padding: 11px; border-radius: 8px; background: var(--color-bg-primary); }
 .dyn-fields .input, .dyn-fields .select { background: var(--color-bg-card); }

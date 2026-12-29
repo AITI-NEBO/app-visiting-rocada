@@ -146,3 +146,8 @@ export function mapsLink(lat, lng, label = '') {
   if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) return ''
   return `https://yandex.ru/maps/?rtext=~${lat},${lng}&rtt=auto${label ? '&text=' + encodeURIComponent(label) : ''}`
 }
+
+/** Название стадии для экрана: без служебного номера из CRM («3.Визиты на сегодня» → «Визиты на сегодня») */
+export function stageLabel(name, id) {
+  return String(name || id || '—').replace(/^\d+\s*[.)]\s*/, '')
+}

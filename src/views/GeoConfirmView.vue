@@ -12,9 +12,7 @@
             </div>
             <div class="map-pin-container" :class="{ sent: isSent }">
               <div class="pin-pulse" v-if="!isSent"></div>
-              <span class="material-symbols-rounded pin-icon" :class="{ sent: isSent }">
-                {{ isSent ? 'check_circle' : 'location_on' }}
-              </span>
+              <Icon :name="isSent ? 'check_circle' : 'location_on'" class="pin-icon" :class="{ sent: isSent }" />
             </div>
             <div class="map-radius" :class="{ active: isLocating }"></div>
           </div>
@@ -24,7 +22,7 @@
         <div class="geo-info animate-fade-in-up" style="animation-delay: 150ms">
           <div class="coord-card">
             <div class="coord-icon">
-              <span class="material-symbols-rounded">explore</span>
+              <Icon name="explore" />
             </div>
             <div class="coord-data">
               <span class="coord-label">Широта</span>
@@ -33,7 +31,7 @@
           </div>
           <div class="coord-card">
             <div class="coord-icon">
-              <span class="material-symbols-rounded">explore</span>
+              <Icon name="explore" />
             </div>
             <div class="coord-data">
               <span class="coord-label">Долгота</span>
@@ -45,7 +43,7 @@
         <!-- Status message -->
         <div class="geo-status animate-fade-in-up" style="animation-delay: 200ms">
           <div v-if="isSent" class="status-success">
-            <span class="material-symbols-rounded success-icon">verified</span>
+            <Icon name="verified" class="success-icon" />
             <h3>Геолокация отправлена!</h3>
             <p>Координаты успешно обновлены в сделке</p>
           </div>
@@ -54,7 +52,7 @@
             <p>Определение местоположения...</p>
           </div>
           <div v-else class="status-idle">
-            <span class="material-symbols-rounded idle-icon">my_location</span>
+            <Icon name="my_location" class="idle-icon" />
             <p>Нажмите кнопку для определения<br/>и отправки вашей геолокации</p>
           </div>
         </div>
@@ -68,7 +66,7 @@
             :disabled="isLocating"
             @click="sendGeo"
           >
-            <span class="material-symbols-rounded geo-btn-icon">{{ isLocating ? 'gps_fixed' : 'send' }}</span>
+            <Icon :name="isLocating ? 'my_location' : 'send'" class="geo-btn-icon" />
             {{ isLocating ? 'Определение...' : 'Отправить геолокацию' }}
           </button>
           <router-link
@@ -76,7 +74,7 @@
             :to="`/visits/${$route.params.id}`"
             class="geo-btn geo-btn-back"
           >
-            <span class="material-symbols-rounded geo-btn-icon">arrow_back</span>
+            <Icon name="arrow_back" class="geo-btn-icon" />
             Вернуться к визиту
           </router-link>
         </div>

@@ -3,12 +3,6 @@
     <AppHeader title="Визиты" />
 
     <div class="page-content">
-      <!-- Title + summary -->
-      <section class="list-head animate-fade-in-up">
-        <h2 class="list-title display">{{ tabMeta.title }}</h2>
-        <p class="list-sub">{{ summary }}</p>
-      </section>
-
       <!-- Переключатель направлений -->
       <div v-if="hasMultiple" class="direction-bar animate-fade-in-down">
         <button
@@ -18,7 +12,7 @@
           :class="{ active: currentDirection?.id === dir.id }"
           @click="switchDirection(dir.id)"
         >
-          <span class="material-symbols-rounded">{{ dirIcon(dir.icon) }}</span>
+          <Icon :name="dirIcon(dir.icon)" />
           {{ dir.name }}
         </button>
       </div>
@@ -42,22 +36,24 @@
 
       <!-- Search -->
       <div v-if="currentVisits.length > 2 || query" class="search animate-fade-in-up">
-        <span class="material-symbols-rounded">search</span>
+        <Icon name="search" />
         <input v-model="query" type="search" placeholder="Поиск по имени, адресу, клинике" inputmode="search" />
         <button v-if="query" class="search-clear" aria-label="Очистить" @click="query = ''">
-          <span class="material-symbols-rounded">close</span>
+          <Icon name="close" />
         </button>
       </div>
+
+      <p v-if="currentVisits.length" class="list-sub">{{ summary }}</p>
 
       <!-- Visit list -->
       <transition name="fade" mode="out-in">
         <div :key="activeTab + (currentDirection?.id || '')" class="visits-list stagger-children">
-          <VisitCard v-for="visit in filteredVisits" :key="visit.id" :visit="visit" />
+          <VisitCard v-for="visit in filteredVisits" :key="visit.id" :visit="visit" :period="tabMeta.period" />
 
           <button v-if="currentHasMore && !query" class="btn btn-soft btn-block" :disabled="loadingMore" @click="loadMore">
-            <span v-if="loadingMore" class="material-symbols-rounded spin">progress_activity</span>
+            <Icon v-if="loadingMore" name="progress_activity" class="spin" />
             <template v-else>
-              <span class="material-symbols-rounded">expand_more</span>
+              <Icon name="keyboard_arrow_down" />
               Показать ещё · {{ currentVisits.length }} из {{ currentTotal }}
             </template>
           </button>
@@ -78,11 +74,11 @@
 
       <!-- Empty -->
       <div v-if="!loading && !loadingMore && !filteredVisits.length" class="empty-state animate-fade-in-up">
-        <div class="empty-art"><span class="material-symbols-rounded">{{ query ? 'search_off' : tabMeta.emptyIcon }}</span></div>
+        <div class="empty-art"><Icon :name="query ? 'search_off' : tabMeta.emptyIcon" /></div>
         <p class="empty-title">{{ query ? 'Ничего не нашлось' : tabMeta.emptyTitle }}</p>
         <p class="empty-text">{{ query ? 'Попробуйте другое имя или адрес.' : tabMeta.emptyText }}</p>
         <router-link v-if="!query && activeTab !== 'completed'" to="/plan" class="btn btn-lime btn-sm" style="margin-top: 8px">
-          <span class="material-symbols-rounded">add</span>Запланировать визит
+          <Icon name="add" />Запланировать визит
         </router-link>
       </div>
     </div>
@@ -123,7 +119,7 @@ async function switchDirection(id) {
 
 // Иконки направлений из настроек модуля (briefcase и т.п.) → Material Symbols
 function dirIcon(icon) {
-  const map = { briefcase: 'work', build: 'build', service: 'build', sales: 'storefront', truck: 'local_shipping', star: 'star' }
+  const map = { briefcase: 'work', build: 'build', wrench: 'build', service: 'build', sales: 'storefront', truck: 'local_shipping', star: 'star', phone: 'call', map: 'map', settings: 'settings', users: 'group' }
   return map[icon] || 'work'
 }
 
@@ -139,9 +135,9 @@ const tabs = computed(() => [
 const tabIndex = computed(() => tabs.value.findIndex(t => t.key === activeTab.value))
 
 const tabMeta = computed(() => ({
-  today: { title: 'Сегодня', emptyIcon: 'event_available', emptyTitle: 'На сегодня визитов нет', emptyText: 'Новые визиты из CRM появятся здесь сами — потяните экран вниз, чтобы обновить.' },
-  tomorrow: { title: 'Завтра', emptyIcon: 'event_upcoming', emptyTitle: 'На завтра пока пусто', emptyText: 'Запланируйте визиты заранее — так проще построить маршрут.' },
-  completed: { title: 'Завершённые', emptyIcon: 'task_alt', emptyTitle: 'Сегодня ещё нет завершённых', emptyText: 'Завершите визит — он появится в этом списке.' },
+  today: { period: 'Сегодня', emptyIcon: 'event_available', emptyTitle: 'На сегодня визитов нет', emptyText: 'Новые визиты из CRM появятся здесь сами — потяните экран вниз, чтобы обновить.' },
+  tomorrow: { period: 'Завтра', emptyIcon: 'event_upcoming', emptyTitle: 'На завтра пока пусто', emptyText: 'Запланируйте визиты заранее — так проще построить маршрут.' },
+  completed: { period: '', emptyIcon: 'task_alt', emptyTitle: 'Сегодня ещё нет завершённых', emptyText: 'Завершите визит — он появится в этом списке.' },
 }[activeTab.value]))
 
 const currentVisits = computed(() =>
@@ -194,11 +190,10 @@ watch(activeTab, async (tab) => {
 </script>
 
 <style scoped>
-.list-head { padding-top: 2px; }
-.list-title { font-size: 25px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
-.list-sub { font-size: 13.5px; color: var(--color-text-secondary); margin-top: 4px; }
+.visits-page .page-content { gap: 10px; }
+.list-sub { font-size: 12.5px; color: var(--color-text-secondary); margin: 2px 2px -2px; }
 
-.direction-bar { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -8px -13px 0; padding: 0 13px; }
+.direction-bar { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -13px; padding: 0 13px; }
 .direction-bar::-webkit-scrollbar { display: none; }
 
 /* Segmented control */
@@ -206,27 +201,25 @@ watch(activeTab, async (tab) => {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: 5px;
+  padding: 3px;
   border-radius: 8px;
   background: var(--color-bg-elevated);
-  margin-top: -6px;
 }
 .seg-indicator {
   position: absolute;
-  top: 5px;
-  bottom: 5px;
-  left: 5px;
-  width: calc((100% - 10px) / 3);
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
   border-radius: 6px;
   background: var(--ink);
-  box-shadow: 0 6px 16px rgba(30, 30, 30, 0.2);
   transform: translateX(calc(var(--idx) * 100%));
   transition: transform 420ms var(--ease-spring);
 }
 .seg-btn {
   position: relative;
   z-index: 1;
-  height: 38.5px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -238,10 +231,10 @@ watch(activeTab, async (tab) => {
 }
 .seg-btn.active { color: var(--on-ink); }
 .seg-count {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
   font-size: 11px;
   font-weight: 700;
   display: inline-flex;
@@ -258,21 +251,20 @@ watch(activeTab, async (tab) => {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 44px;
-  padding: 0 8px 0 13px;
+  height: 40px;
+  padding: 0 6px 0 11px;
   border-radius: var(--radius-md);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
   color: var(--color-text-tertiary);
-  margin-top: -6px;
 }
 .search input { flex: 1; min-width: 0; background: transparent; height: 100%; font-size: 14.5px; }
 .search input::-webkit-search-cancel-button { display: none; }
 .search-clear { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--color-bg-primary); color: var(--color-text-secondary); }
-.search-clear .material-symbols-rounded { font-size: 16.5px; }
+.search-clear .icon { font-size: 16.5px; }
 
-.visits-list { display: flex; flex-direction: column; gap: 9.5px; }
+.visits-list { display: flex; flex-direction: column; gap: 8px; }
 
 .skel-card {
   display: flex;

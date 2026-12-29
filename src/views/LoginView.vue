@@ -4,8 +4,10 @@
 
     <header class="login-top animate-fade-in-down">
       <img src="/logo.jpeg" alt="RocadaMed" class="login-logo" />
-      <span class="login-brand">RocadaMed</span>
-      <span class="login-tag">для выездных сотрудников</span>
+      <div>
+        <div class="login-brand">RocadaMed</div>
+        <div class="login-tag">для выездных сотрудников</div>
+      </div>
     </header>
 
     <!-- Плавающие «превью» интерфейса -->
@@ -23,11 +25,11 @@
         <span class="num">72%</span>
       </div>
       <div class="float-card fc-pin">
-        <span class="material-symbols-rounded fill">location_on</span>
+        <Icon name="location_on" fill />
         <span>Вы на месте</span>
       </div>
       <div class="float-card fc-check">
-        <span class="material-symbols-rounded">check</span>
+        <Icon name="check" />
       </div>
     </div>
 
@@ -44,35 +46,34 @@
 
     <section class="auth-box animate-fade-in-up" style="animation-delay: 160ms">
       <div v-if="sessionExpired" class="banner banner-warn">
-        <span class="material-symbols-rounded">schedule</span>
+        <Icon name="schedule" />
         <span>Срок действия сессии истёк. Авторизуйтесь снова.</span>
       </div>
 
       <div v-if="errorMsg" class="banner banner-error">
-        <span class="material-symbols-rounded">error</span>
+        <Icon name="error" />
         <span>{{ errorMsg }}</span>
       </div>
 
       <button class="btn btn-ink btn-block oauth-btn" :disabled="loading" @click="handleOAuth">
         <template v-if="loading">
-          <span class="material-symbols-rounded spin">progress_activity</span>
+          <Icon name="progress_activity" class="spin" />
           Выполняется вход…
         </template>
         <template v-else>
           <span class="b24-badge">24</span>
           Войти через Битрикс24
-          <span class="material-symbols-rounded">arrow_forward</span>
+          <Icon name="arrow_forward" />
         </template>
       </button>
 
       <button v-if="isDemo" class="btn btn-lime btn-block" @click="handleDemo">
-        <span class="material-symbols-rounded">play_circle</span>
+        <Icon name="play_circle" />
         Демо-режим (без входа)
       </button>
 
       <p class="portal-hint">
-        Портал <a href="https://office.rocadatech.ru" target="_blank" rel="noopener">office.rocadatech.ru</a>
-        · <span class="material-symbols-rounded">lock</span> защищённое подключение
+        <Icon name="lock" /> Портал <a href="https://office.rocadatech.ru" target="_blank" rel="noopener">office.rocadatech.ru</a>
       </p>
     </section>
   </div>
@@ -135,10 +136,10 @@ async function handleDemo() {
   pointer-events: none;
 }
 
-.login-top { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.login-logo { width: 38.5px; height: 38.5px; border-radius: 6px; object-fit: cover; box-shadow: 0 8px 20px rgba(193, 18, 31, 0.28); }
-.login-brand { font-family: var(--font-display); font-weight: 700; font-size: 15.5px; letter-spacing: -0.02em; }
-.login-tag { font-size: 12px; color: var(--color-text-tertiary); width: 100%; margin-left: 43px; margin-top: -8px; }
+.login-top { position: relative; display: flex; align-items: center; gap: 10px; }
+.login-logo { width: 40px; height: 40px; border-radius: 22.4%; object-fit: cover; box-shadow: 0 8px 20px rgba(193, 18, 31, 0.28); }
+.login-brand { font-family: var(--font-display); font-weight: 700; font-size: 15.5px; line-height: 1.2; letter-spacing: -0.02em; }
+.login-tag { font-size: 12.5px; line-height: 1.3; color: var(--color-text-secondary); }
 
 /* Art */
 .login-art { position: relative; height: 202.5px; margin: 8px 0 0; }
@@ -168,7 +169,7 @@ async function handleDemo() {
 .fc-ring .num { color: #fff; font-size: 14.5px; font-weight: 600; }
 
 .fc-pin { right: 30px; top: 150px; padding: 8px 13px 8px 8px; font-size: 13px; font-weight: 700; background: var(--lime); border-color: transparent; color: var(--on-lime); transform: rotate(-3deg); animation-delay: -2s; }
-.fc-pin .material-symbols-rounded { width: 28px; height: 28px; border-radius: 50%; background: #1E1E1E; color: var(--lime); display: flex; align-items: center; justify-content: center; font-size: 16.5px; }
+.fc-pin .icon { width: 28px; height: 28px; border-radius: 50%; background: #1E1E1E; color: var(--lime); display: flex; align-items: center; justify-content: center; font-size: 16.5px; }
 
 .fc-check { left: 40px; top: 150px; width: 46px; height: 46px; border-radius: 8px; justify-content: center; color: var(--mint); background: var(--mint-soft); border-color: transparent; transform: rotate(8deg); animation-delay: -4s; }
 
@@ -194,12 +195,12 @@ async function handleDemo() {
   font-family: var(--font-display); font-weight: 800; font-size: 13px;
   display: flex; align-items: center; justify-content: center;
 }
-.oauth-btn > .material-symbols-rounded:last-child { width: 33.5px; }
+.oauth-btn > .icon:last-child { width: 33.5px; }
 
 .portal-hint {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px;
-  margin-top: 6px; font-size: 12px; color: var(--color-text-tertiary); text-align: center;
+  margin-top: 6px; font-size: 13px; color: var(--color-text-secondary); text-align: center;
 }
 .portal-hint a { color: var(--color-text-secondary); font-weight: 600; }
-.portal-hint .material-symbols-rounded { font-size: 13.5px; }
+.portal-hint .icon { font-size: 13.5px; }
 </style>

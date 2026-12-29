@@ -27,6 +27,12 @@
   --rose: #EB5757;     --rose-soft: #FFF0F0;
   --slate: #8F8F8F;    --slate-soft: #F5F5F5;
 
+  /* ── Рисунок карты на главной ── */
+  --map-land: #ECEFF3;
+  --map-road: #FFFFFF;
+  --map-water: #D3E6F5;
+  --map-park: #DCEED9;
+
   /* ── Legacy names (используются в компонентах) ── */
   --color-primary: var(--ink);
   --color-primary-light: var(--ink-soft);
@@ -92,7 +98,7 @@
   --space-sm: 0.5rem;
   --space-md: 0.75rem;
   --space-base: 0.875rem;
-  --space-lg: 1.25rem;
+  --space-lg: 1.1rem;
   --space-xl: 1.75rem;
   --space-2xl: 2.5rem;
 
@@ -130,8 +136,8 @@
   --z-toast: 1000;
 
   /* ── Layout ── */
-  --header-height: 53px;
-  --bottom-nav-height: 84.5px;
+  --header-height: 50px;
+  --bottom-nav-height: 55px;
   --sidebar-width: 272px;
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --safe-area-top: env(safe-area-inset-top, 0px);
@@ -154,6 +160,11 @@
   --peach-soft: rgba(255, 162, 3, 0.18);
   --rose-soft: rgba(235, 87, 87, 0.18);
   --slate-soft: rgba(148, 163, 184, 0.16);
+
+  --map-land: #24262C;
+  --map-road: #34373F;
+  --map-water: #1D3346;
+  --map-park: #22352A;
 
   --color-primary-glow: rgba(0, 0, 0, 0.4);
   --color-bg-primary: #0F1013;

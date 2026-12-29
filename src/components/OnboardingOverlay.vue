@@ -18,7 +18,7 @@
           <div class="onb-step" :key="currentStep">
             <div class="onb-art" :class="`tone-${steps[currentStep].tone}`">
               <img v-if="currentStep === 0" src="/logo.jpeg" alt="RocadaMed" class="onb-logo" />
-              <span v-else class="material-symbols-rounded onb-icon">{{ steps[currentStep].icon }}</span>
+              <Icon v-else :name="steps[currentStep].icon" class="onb-icon" />
               <span class="onb-ring r1"></span>
               <span class="onb-ring r2"></span>
             </div>
@@ -30,11 +30,11 @@
 
         <div class="onb-actions">
           <button v-if="currentStep > 0" class="icon-btn onb-back" @click="prev" aria-label="Назад">
-            <span class="material-symbols-rounded">arrow_back</span>
+            <Icon name="arrow_back" />
           </button>
           <button class="btn btn-ink onb-next" @click="next">
             <span>{{ isLastStep ? 'Начать работу' : 'Далее' }}</span>
-            <span class="material-symbols-rounded">{{ isLastStep ? 'check' : 'arrow_forward' }}</span>
+            <Icon :name="isLastStep ? 'check' : 'arrow_forward'" />
           </button>
         </div>
       </div>
@@ -174,14 +174,14 @@ defineExpose({ checkAndShow })
 .tone-lilac { background: var(--lilac-soft); }
 .tone-peach { background: var(--peach-soft); }
 .onb-logo {
-  width: 74px; height: 74px; border-radius: 10px; object-fit: cover;
+  width: 80px; height: 80px; border-radius: 22.4%; object-fit: cover;
   position: relative; z-index: 1;
   box-shadow: 0 12px 30px rgba(0,0,0,.18);
   animation: float 4s ease-in-out infinite;
 }
 .onb-icon {
   position: relative; z-index: 1;
-  width: 77.5px; height: 77.5px; border-radius: 10px;
+  width: 78px; height: 78px; border-radius: 22.4%;
   display: grid; place-items: center;
   font-size: 37px;
   background: #1E1E1E; color: #F50000;

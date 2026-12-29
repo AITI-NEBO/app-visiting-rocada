@@ -9,7 +9,7 @@
         <h1 class="cb-title display">Ошибка входа</h1>
         <p class="cb-msg">{{ error }}</p>
         <button class="btn btn-ink btn-block" @click="retryAuth">
-          <span class="material-symbols-rounded">refresh</span>Авторизоваться снова
+          <Icon name="refresh" />Авторизоваться снова
         </button>
         <button class="btn btn-ghost btn-block" @click="goLogin">На страницу входа</button>
       </template>
@@ -79,9 +79,9 @@ function retryAuth() {
 .cb { min-height: 100dvh; display: grid; place-items: center; padding: 19px; background: var(--color-bg-primary); }
 .cb-card { width: 100%; max-width: 380px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: fadeInUp 0.5s var(--ease-out) both; }
 .cb-logo { position: relative; width: 74px; height: 74px; margin-bottom: 11px; }
-.cb-logo img { width: 74px; height: 74px; border-radius: 10px; object-fit: cover; position: relative; z-index: 1; box-shadow: 0 0 0 5px var(--lime), var(--shadow-md); }
+.cb-logo img { width: 74px; height: 74px; border-radius: 22.4%; object-fit: cover; position: relative; z-index: 1; box-shadow: var(--shadow-md); }
 .cb-logo.err img { box-shadow: 0 0 0 5px var(--rose-soft), var(--shadow-md); }
-.cb-ring { position: absolute; inset: -12px; border-radius: 14px; border: 1.5px solid var(--lime-strong); animation: ping 2s var(--ease-out) infinite; }
+.cb-ring { position: absolute; inset: -11px; border-radius: 27px; border: 1.5px solid var(--lime-strong); animation: ping 2s var(--ease-out) infinite; }
 .cb-title { font-size: 22px; }
 .cb-msg { color: var(--color-text-secondary); font-size: 14.5px; line-height: 1.5; margin-bottom: 8px; }
 .cb-bar { width: 123px; height: 4px; border-radius: 14px; background: var(--color-border); overflow: hidden; margin-top: 8px; }

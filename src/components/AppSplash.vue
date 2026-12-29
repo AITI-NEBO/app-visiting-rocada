@@ -45,14 +45,14 @@ onMounted(() => {
 }
 @keyframes splashDrift { to { transform: translate(22px, 22px); } }
 .splash-content { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.splash-logo-wrap { position: relative; width: 84.5px; height: 84.5px; display: grid; place-items: center; margin-bottom: 21px; }
+.splash-logo-wrap { position: relative; width: 92px; height: 92px; display: grid; place-items: center; margin-bottom: 24px; }
 .splash-logo {
-  width: 84.5px; height: 84.5px; border-radius: 10px; object-fit: cover; position: relative; z-index: 1;
-  box-shadow: 0 0 0 6px rgba(245, 0, 0, 0.9), 0 20px 50px rgba(0, 0, 0, 0.5);
+  width: 92px; height: 92px; border-radius: 22.4%; object-fit: cover; position: relative; z-index: 1;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5);
   animation: splashPop 0.7s cubic-bezier(.34, 1.56, .64, 1) both;
 }
 .splash-ring {
-  position: absolute; inset: -14px; border-radius: 14px;
+  position: absolute; inset: -12px; border-radius: 32px;
   border: 1.5px solid rgba(245, 0, 0, 0.5);
   animation: ping 2.2s cubic-bezier(.22, 1, .36, 1) infinite;
 }

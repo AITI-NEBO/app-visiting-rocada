@@ -6,7 +6,6 @@
     <!-- Overlay: Header -->
     <div v-show="!showRoutePanel" class="map-top">
       <div class="map-bar">
-        <span class="map-bar-icon"><span class="material-symbols-rounded fill">map</span></span>
         <div class="map-bar-text">
           <h2 class="map-title">Карта клиентов</h2>
           <p class="map-sub">
@@ -14,12 +13,11 @@
             <template v-else>{{ allClients.length }} {{ plural(allClients.length, 'клиент', 'клиента', 'клиентов') }} · {{ todayVisits.length }} сегодня</template>
           </p>
         </div>
-        <span v-if="clientsLoading" class="material-symbols-rounded spin map-bar-spin">progress_activity</span>
-      </div>
-
-      <div class="map-legend">
-        <span><i class="lg-planned"></i>Запланирован</span>
-        <span><i class="lg-free"></i>Без визита</span>
+        <Icon v-if="clientsLoading" name="progress_activity" class="spin map-bar-spin" />
+        <div v-else class="map-legend">
+          <span><i class="lg-planned"></i>Есть визит</span>
+          <span><i class="lg-free"></i>Без визита</span>
+        </div>
       </div>
 
       <!-- Build Route Button -->
@@ -30,7 +28,7 @@
         @click="onBuildVisitsRoute"
         title="Сформировать маршрут"
       >
-        <span class="material-symbols-rounded">{{ routeLoading ? 'progress_activity' : 'route' }}</span>
+        <Icon :name="routeLoading ? 'progress_activity' : 'route'" />
         {{ routeLoading ? 'Определяем местоположение…' : 'Маршрут визитов' }}
         <span class="route-count">{{ Object.keys(groupedRouteVisits).length }}</span>
       </button>
@@ -38,10 +36,10 @@
 
     <!-- Map controls -->
     <div class="map-controls">
-      <button class="ctrl" @click="zoomBy(1)" aria-label="Приблизить"><span class="material-symbols-rounded">add</span></button>
-      <button class="ctrl" @click="zoomBy(-1)" aria-label="Отдалить"><span class="material-symbols-rounded">remove</span></button>
+      <button class="ctrl" @click="zoomBy(1)" aria-label="Приблизить"><Icon name="add" /></button>
+      <button class="ctrl" @click="zoomBy(-1)" aria-label="Отдалить"><Icon name="remove" /></button>
       <button class="ctrl ctrl-loc" @click="goToMyLocation" :class="{ locating: isLocating }" aria-label="Моё местоположение">
-        <span class="material-symbols-rounded" :class="{ fill: isLocating }">{{ isLocating ? 'gps_fixed' : 'near_me' }}</span>
+        <Icon :name="isLocating ? 'my_location' : 'near_me'" :fill="isLocating" />
       </button>
     </div>
 
@@ -60,7 +58,7 @@
           <template v-for="(group, cid) in pointsDialogGroups" :key="cid">
             <div class="company-block">
               <div class="cb-head">
-                <span class="tile" :class="group[0].is_planned ? 'tile-lime' : 'tile-ink'"><span class="material-symbols-rounded">apartment</span></span>
+                <span class="tile" :class="group[0].is_planned ? 'tile-lime' : 'tile-ink'"><Icon name="apartment" /></span>
                 <div class="cb-info">
                   <h3 class="cb-name">{{ group[0].company_name || group[0].deal_title || 'Без названия' }}</h3>
                   <p v-if="group[0].company_address" class="cb-addr">{{ group[0].company_address }}</p>
@@ -70,19 +68,19 @@
 
               <div class="cb-quick">
                 <a v-if="group[0].company_phone" :href="'tel:' + group[0].company_phone" class="quick">
-                  <span class="material-symbols-rounded">call</span>Позвонить
+                  <Icon name="call" />Позвонить
                 </a>
                 <a v-if="group[0].lat" :href="`https://yandex.ru/maps/?rtext=~${group[0].lat},${group[0].lng}&rtt=auto`" target="_blank" rel="noopener" class="quick">
-                  <span class="material-symbols-rounded">directions_car</span>Маршрут
+                  <Icon name="directions_car" />Маршрут
                 </a>
                 <router-link v-if="group[0].company_id" :to="`/company/${group[0].company_id}`" class="quick">
-                  <span class="material-symbols-rounded">apartment</span>Карточка
+                  <Icon name="apartment" />Карточка
                 </router-link>
               </div>
 
               <p class="cb-sub eyebrow">Активные визиты</p>
               <div v-if="companyVisitsLoading[cid]" class="cb-loading">
-                <span class="material-symbols-rounded spin">progress_activity</span>
+                <Icon name="progress_activity" class="spin" />
               </div>
 
               <template v-else>
@@ -91,19 +89,19 @@
                     <div class="cbv-info">
                       <span class="cbv-title">{{ splitTitle(v.title || String(v.id)).name }}</span>
                       <span class="cbv-meta">
-                        <span v-if="v.stage_name" class="cbv-stage">{{ v.stage_name }}</span>
+                        <span v-if="v.stage_name" class="cbv-stage">{{ stageLabel(v.stage_name) }}</span>
                         <span v-if="v.visit_date" class="cbv-date">{{ fmtDayTime(v.visit_date) }}</span>
                       </span>
                     </div>
-                    <span class="icon-btn ink cbv-go"><span class="material-symbols-rounded">arrow_forward</span></span>
+                    <span class="icon-btn ink cbv-go"><Icon name="arrow_forward" /></span>
                   </router-link>
                   <div v-if="!(companyVisits[cid] && companyVisits[cid].length)" class="cb-empty">
-                    <span class="material-symbols-rounded">event_busy</span>Нет активных визитов
+                    <Icon name="event_busy" />Нет активных визитов
                   </div>
                 </div>
 
                 <button class="btn btn-lime btn-block" @click.stop="goToPlan(group[0])">
-                  <span class="material-symbols-rounded">calendar_add_on</span> Запланировать визит
+                  <Icon name="calendar_add_on" /> Запланировать визит
                 </button>
               </template>
             </div>
@@ -125,7 +123,7 @@
               <h3 class="rb-title display">Маршрут визитов</h3>
               <p class="rb-sub">Порядок объезда — от ближайшей точки</p>
             </div>
-            <button class="icon-btn" @click="showRoutePanel = false" aria-label="Закрыть"><span class="material-symbols-rounded">close</span></button>
+            <button class="icon-btn" @click="showRoutePanel = false" aria-label="Закрыть"><Icon name="close" /></button>
           </div>
 
           <div v-if="Object.keys(groupedRouteVisits).length === 0" class="cb-empty">
@@ -134,7 +132,7 @@
           <div v-else class="rb-list">
             <label v-for="(group, cid) in groupedRouteVisits" :key="cid" class="rb-item" :class="{ on: selectedRouteGroups[cid] }">
               <input type="checkbox" :checked="selectedRouteGroups[cid]" @change="toggleRouteGroup(cid)" />
-              <span class="rb-check"><span class="material-symbols-rounded">check</span></span>
+              <span class="rb-check"><Icon name="check" /></span>
               <span class="rb-info">
                 <span class="rb-name">{{ group[0].company_name || splitTitle(group[0].title).name || 'Без названия ' + cid }}</span>
                 <span class="rb-addr">{{ fmtTime(group[0].visit_date) }}<template v-if="group[0].company_address"> · {{ group[0].company_address }}</template></span>
@@ -145,10 +143,10 @@
 
         <div class="rb-footer" v-if="Object.keys(groupedRouteVisits).length > 0">
           <a v-if="isAndroid" :href="naviLink" class="btn btn-ink btn-block" :class="{ disabled: !naviLink }">
-            <span class="material-symbols-rounded">navigation</span> Открыть в Навигаторе
+            <Icon name="navigation" /> Открыть в Навигаторе
           </a>
           <a :href="routeLink" target="_blank" class="btn btn-block" :class="[{ disabled: !routeLink }, isAndroid ? 'btn-soft' : 'btn-lime']">
-            <span class="material-symbols-rounded">near_me</span> Открыть в Я.Картах
+            <Icon name="near_me" /> Открыть в Я.Картах
           </a>
         </div>
       </div>
@@ -184,7 +182,7 @@
           <div class="modal-actions">
             <button class="btn btn-soft" @click="showPlanModal = false" :disabled="isPlanning">Отмена</button>
             <button class="btn btn-lime" @click="confirmPlan" :disabled="isPlanning">
-              <span class="material-symbols-rounded" v-if="!isPlanning">check</span>
+              <Icon v-if="!isPlanning" name="check" />
               {{ isPlanning ? 'Отправка…' : 'Запланировать' }}
             </button>
           </div>
@@ -195,7 +193,7 @@
     <!-- Toast -->
     <transition name="toast">
       <div v-if="toastMsg" class="toast">
-        <span class="material-symbols-rounded">check_circle</span>
+        <Icon name="check_circle" />
         {{ toastMsg }}
       </div>
     </transition>
@@ -208,7 +206,7 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useVisits } from '../composables/useVisits'
 import { useApi } from '../composables/useApi'
-import { splitTitle, fmtTime, fmtDayTime, plural } from '../data/visitFormat'
+import { splitTitle, fmtTime, fmtDayTime, plural, stageLabel } from '../data/visitFormat'
 
 const route = useRoute()
 const api = useApi()
@@ -527,7 +525,7 @@ function updateMarkers() {
   if (!fittedToPoints && placemarks.length) {
     fittedToPoints = true
     const bounds = clusterer.getBounds()
-    if (bounds) mapInstance.setBounds(bounds, { checkZoomRange: true, zoomMargin: [170, 70, 130, 40] })
+    if (bounds) mapInstance.setBounds(bounds, { checkZoomRange: true, zoomMargin: [140, 70, 140, 40] })
   }
 }
 
@@ -800,7 +798,7 @@ watch(activeTab, () => {
   display: flex;
   align-items: center;
   gap: 9.5px;
-  padding: 8px 13px 8px 8px;
+  padding: 9px 13px;
   border-radius: 10px;
   background: var(--color-bg-glass);
   backdrop-filter: saturate(1.8) blur(20px);
@@ -809,37 +807,23 @@ watch(activeTab, () => {
   box-shadow: var(--shadow-lg);
   animation: fadeInDown 500ms var(--ease-out) both;
 }
-.map-bar-icon { width: 38.5px; height: 38.5px; border-radius: 8px; background: var(--ink); color: var(--lime); display: flex; align-items: center; justify-content: center; }
 .map-bar-text { flex: 1; min-width: 0; }
 .map-title { font-family: var(--font-display); font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
 .map-sub { font-size: 12.5px; color: var(--color-text-secondary); }
 .map-bar-spin { color: var(--color-text-tertiary); }
 
-.map-legend {
-  display: flex;
-  gap: 9.5px;
-  padding: 6px 9.5px;
-  border-radius: 6px;
-  background: var(--color-bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-border);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  animation: fadeInDown 500ms var(--ease-out) both 80ms;
-}
+.map-legend { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; font-weight: 500; line-height: 1.35; color: var(--color-text-secondary); }
 .map-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
-.lg-planned { background: #40C94E; box-shadow: 0 0 0 3px rgba(127, 184, 0, 0.25); }
+.lg-planned { background: #40C94E; }
 .lg-free { background: #1E1E1E; }
 
 .route-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 40.5px;
-  padding: 0 8px 0 13px;
-  border-radius: 6px;
+  height: 40px;
+  padding: 0 7px 0 12px;
+  border-radius: 8px;
   background: var(--ink);
   color: var(--on-ink);
   font-size: 13.5px;
@@ -847,14 +831,14 @@ watch(activeTab, () => {
   box-shadow: var(--shadow-lg);
   animation: fadeInDown 500ms var(--ease-out) both 140ms;
 }
-.route-btn .material-symbols-rounded { color: var(--lime); font-size: 18.5px; }
+.route-btn .icon { color: var(--lime); font-size: 18.5px; }
 .route-btn:disabled { opacity: 0.7; }
 .route-count { min-width: 26.5px; height: 26.5px; padding: 0 8px; border-radius: 6px; background: var(--lime); color: var(--on-lime); font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 
 .map-controls {
   position: absolute;
   right: 12px;
-  bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + 12px);
+  bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + 42px); /* выше логотипа и условий Яндекса */
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -876,12 +860,12 @@ watch(activeTab, () => {
   transition: transform var(--transition-fast);
 }
 .ctrl:active { transform: scale(0.9); }
-.ctrl-loc { margin-top: 6px; background: var(--lime); color: var(--on-lime); border-color: transparent; box-shadow: 0 8px 20px rgba(245, 0, 0, 0.4); }
-.ctrl-loc.locating .material-symbols-rounded { animation: pulse 1s ease-in-out infinite; }
+.ctrl-loc { margin-top: 6px; background: var(--lime); color: var(--on-lime); border-color: transparent; }
+.ctrl-loc.locating .icon { animation: pulse 1s ease-in-out infinite; }
 
 @media (min-width: 768px) {
   .map-page { height: 100dvh; }
-  .map-controls { bottom: 24px; }
+  .map-controls { bottom: 48px; }
   .map-top { max-width: 420px; }
 }
 
@@ -901,7 +885,7 @@ watch(activeTab, () => {
   background: var(--color-bg-primary); color: var(--color-text-primary);
   font-size: 11.5px; font-weight: 600; text-decoration: none;
 }
-.quick .material-symbols-rounded { font-size: 18.5px; }
+.quick .icon { font-size: 18.5px; }
 .cb-sub { margin-top: 4px; }
 .cb-loading { display: flex; justify-content: center; padding: 13px 0; color: var(--color-text-tertiary); }
 .cb-visits { display: flex; flex-direction: column; gap: 8px; }
@@ -933,7 +917,7 @@ watch(activeTab, () => {
 .rb-item.on { background: var(--color-bg-card); border-color: var(--ink); }
 .rb-item input { display: none; }
 .rb-check { width: 23px; height: 23px; border-radius: 6px; border: 2px solid var(--color-border-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: transparent; transition: all 220ms var(--ease-spring); }
-.rb-check .material-symbols-rounded { font-size: 16.5px; font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 24; }
+.rb-check .icon { font-size: 16.5px; }
 .rb-item.on .rb-check { background: var(--lime); border-color: var(--lime); color: var(--on-lime); }
 .rb-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .rb-name { font-size: 14px; font-weight: 600; }

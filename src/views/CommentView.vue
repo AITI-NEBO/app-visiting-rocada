@@ -5,12 +5,12 @@
     <div class="page-content">
       <!-- Deal info -->
       <router-link :to="`/visits/${$route.params.id}`" class="deal-chip animate-fade-in-up">
-        <span class="tile tile-lilac"><span class="material-symbols-rounded">event_note</span></span>
+        <span class="tile tile-lilac"><Icon name="event_note" /></span>
         <span class="deal-chip-text">
           <span class="eyebrow">Визит</span>
           <span class="deal-chip-title">{{ visitName || `Сделка #${$route.params.id}` }}</span>
         </span>
-        <span class="material-symbols-rounded" style="color: var(--color-text-tertiary)">chevron_right</span>
+        <Icon name="chevron_right" style="color: var(--color-text-tertiary)" />
       </router-link>
 
       <!-- Composer -->
@@ -33,7 +33,7 @@
             @click="sendComment"
           >
             <LogoSpinner v-if="isSending" size="small" />
-            <span v-else class="material-symbols-rounded">send</span>
+            <Icon v-else name="send" />
             {{ isSending ? 'Отправка…' : 'Отправить' }}
           </button>
         </div>
@@ -41,13 +41,13 @@
 
       <!-- Error -->
       <div v-if="errorMsg" class="banner banner-error">
-        <span class="material-symbols-rounded">error</span>
+        <Icon name="error" />
         <span>{{ errorMsg }}</span>
       </div>
 
       <!-- Success -->
       <div v-if="isSent" class="success-card animate-scale-in">
-        <span class="success-icon"><span class="material-symbols-rounded">check</span></span>
+        <span class="success-icon"><Icon name="check" /></span>
         <div>
           <p class="success-title">Комментарий добавлен</p>
           <p class="success-text">Он уже в таймлайне сделки</p>
@@ -55,7 +55,7 @@
       </div>
       <div v-if="isSent" class="after-actions">
         <router-link :to="`/visits/${$route.params.id}`" class="btn btn-ink btn-block">
-          <span class="material-symbols-rounded">arrow_back</span>
+          <Icon name="arrow_back" />
           Назад к визиту
         </router-link>
         <button class="btn btn-ghost btn-block" @click="writeAnother">Написать ещё</button>

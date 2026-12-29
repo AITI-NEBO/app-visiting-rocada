@@ -7,7 +7,7 @@
     <div v-if="step === 2" class="step-content animate-fade-in-up">
       <!-- Статус (опционально) -->
       <div v-if="statuses.length" class="block">
-        <h3 class="block-title"><span class="material-symbols-rounded">flag</span>Статус <span class="opt">необязательно</span></h3>
+        <h3 class="block-title"><Icon name="flag" />Статус <span class="opt">необязательно</span></h3>
         <div class="result-options">
           <button
             v-for="st in statuses"
@@ -36,7 +36,7 @@
       <!-- Фото (обязательно для сервиса) -->
       <div class="block photo-section">
         <h3 class="block-title">
-          <span class="material-symbols-rounded">photo_camera</span>
+          <Icon name="photo_camera" />
           Фото выполненных работ <span class="req">*</span>
         </h3>
         <div class="photo-grid">
@@ -44,19 +44,19 @@
             <img :src="p.preview" alt="Фото" />
             <div class="photo-label">{{ p.fieldLabel }}</div>
             <button class="photo-remove" @click="photos.splice(i,1)">
-              <span class="material-symbols-rounded">close</span>
+              <Icon name="close" />
             </button>
           </div>
           <!-- Кнопки по полям статуса или общая -->
           <template v-if="selectedStatusPhotoFields.length">
             <label v-for="field in selectedStatusPhotoFields" :key="field.code" class="photo-add">
-              <span class="material-symbols-rounded">add_a_photo</span>
+              <Icon name="add_a_photo" />
               <span>{{ field.label }}</span>
               <input type="file" accept="image/*" capture="environment" @change="e => handlePhoto(e, field)" hidden />
             </label>
           </template>
           <label v-else class="photo-add">
-            <span class="material-symbols-rounded">add_a_photo</span>
+            <Icon name="add_a_photo" />
             <span>Добавить фото</span>
             <input type="file" accept="image/*" capture="environment" @change="e => handlePhoto(e, null)" hidden />
           </label>
@@ -66,20 +66,20 @@
 
       <!-- Комментарий -->
       <div class="block">
-        <h3 class="block-title"><span class="material-symbols-rounded">edit_note</span>Описание выполненных работ</h3>
+        <h3 class="block-title"><Icon name="edit_note" />Описание выполненных работ</h3>
         <textarea v-model="comment" class="textarea note-textarea" rows="4" placeholder="Комментарий в таймлайн сделки"></textarea>
       </div>
 
       <div v-if="errorMsg" class="error-banner">
-        <span class="material-symbols-rounded">error</span>
+        <Icon name="error" />
         <span>{{ errorMsg }}</span>
       </div>
 
       <p v-if="saveHint" class="save-hint">{{ saveHint }}</p>
 
       <button class="btn btn-ink btn-block primary-btn" :disabled="!canSave || submitting" @click="submit">
-        <span v-if="submitting" class="material-symbols-rounded spin">progress_activity</span>
-        <span v-else class="material-symbols-rounded">task_alt</span>
+        <Icon v-if="submitting" name="progress_activity" class="spin" />
+        <Icon v-else name="task_alt" />
         {{ savingStage === 'geo' ? 'Определяем местоположение…' : submitting ? 'Сохранение…' : 'Завершить работу' }}
       </button>
     </div>
@@ -88,7 +88,7 @@
     <div v-if="step === 3" class="step-content animate-fade-in-up">
       <div class="done-wrap">
         <div class="done-badge">
-          <span class="material-symbols-rounded">check</span>
+          <Icon name="check" />
           <span class="confetti" aria-hidden="true">
             <i v-for="n in 14" :key="n" :style="{ '--r': (n * 360 / 14) + 'deg', '--c': ['#F50000', '#1E1E1E', '#354052', '#0386FF', '#FFA203'][n % 5] }"></i>
           </span>
@@ -99,11 +99,11 @@
 
       <div class="done-actions">
         <router-link :to="`/visits/${visitId}/infopovod`" class="btn btn-lime btn-block">
-          <span class="material-symbols-rounded">playlist_add_check</span>
+          <Icon name="playlist_add_check" />
           Заполнить инфоповод
         </router-link>
         <router-link :to="`/visits/${visitId}`" class="btn btn-soft btn-block">
-          <span class="material-symbols-rounded">arrow_back</span>
+          <Icon name="arrow_back" />
           Вернуться к визиту
         </router-link>
         <router-link to="/" class="btn btn-ghost btn-block">На главную</router-link>
@@ -247,13 +247,12 @@ async function submit() {
 </script>
 
 <style scoped>
-.step-content { display: flex; flex-direction: column; gap: 14.5px; }
+.step-content { display: flex; flex-direction: column; gap: 10px; }
 .block {
-  padding: 14.5px;
+  padding: 12px;
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 9.5px;
@@ -277,15 +276,15 @@ async function submit() {
 
 .loading-hint, .empty-hint { display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); font-size: 13.5px; }
 
-.result-options { display: flex; flex-direction: column; gap: 8px; }
+.result-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .result-option {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 9.5px;
+  gap: 8px;
   width: 100%;
-  min-height: 51px;
-  padding: 9.5px 11px;
+  min-height: 50px;
+  padding: 7px 10px;
   border-radius: 8px;
   background: var(--color-bg-primary);
   border: 2px solid transparent;
@@ -299,7 +298,7 @@ async function submit() {
   border-color: var(--st);
 }
 .result-ring {
-  width: 22px; height: 22px; border-radius: 50%;
+  width: 20px; height: 20px; border-radius: 50%;
   border: 2px solid var(--st);
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
@@ -307,14 +306,14 @@ async function submit() {
 }
 .result-ring::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--st); transform: scale(0); transition: transform 300ms var(--ease-spring); }
 .result-option.selected .result-ring::after { transform: scale(1); }
-.result-option-label { flex: 1; font-size: 14.5px; font-weight: 600; }
+.result-option-label { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.25; }
 .success-badge {
   display: inline-flex; align-items: center; gap: 4px;
   font-size: 11px; font-weight: 700;
   padding: 4px 8px; border-radius: 4px;
   background: var(--mint-soft); color: var(--mint);
 }
-.success-badge .material-symbols-rounded { font-size: 13.5px; }
+.success-badge .icon { font-size: 13.5px; }
 .section-hint { font-size: 13px; color: var(--color-text-tertiary); }
 
 .success-hint {
@@ -331,7 +330,7 @@ async function submit() {
 .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .photo-label { position: absolute; left: 6px; bottom: 6px; right: 6px; font-size: 10px; font-weight: 600; color: #fff; background: rgba(0,0,0,0.55); padding: 2px 6px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .photo-remove { position: absolute; top: 6px; right: 6px; width: 23px; height: 23px; border-radius: 50%; background: rgba(30, 30, 30,0.7); color: #fff; display: flex; align-items: center; justify-content: center; }
-.photo-remove .material-symbols-rounded { font-size: 14.5px; }
+.photo-remove .icon { font-size: 14.5px; }
 .photo-add {
   aspect-ratio: 1; border-radius: 8px;
   border: 2px dashed var(--color-border-light);
@@ -340,7 +339,7 @@ async function submit() {
   cursor: pointer; transition: all var(--transition-fast);
 }
 .photo-add:active { transform: scale(0.96); }
-.photo-add .material-symbols-rounded { font-size: 22px; color: var(--color-text-primary); }
+.photo-add .icon { font-size: 22px; color: var(--color-text-primary); }
 .photo-warning { font-size: 12.5px; color: var(--rose); }
 
 .save-hint { font-size: 13px; color: var(--color-text-secondary); text-align: center; padding: 0 9.5px; }
@@ -350,14 +349,13 @@ async function submit() {
 .done-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 16px 0 4px; }
 .done-badge {
   position: relative;
-  width: 98.5px; height: 98.5px; border-radius: 14px;
+  width: 80px; height: 80px; border-radius: 22.4%;
   background: #40C94E;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 18px 40px rgba(64, 201, 78, 0.4);
   animation: successBounce 700ms var(--ease-spring) both;
   margin-bottom: 8px; color: var(--on-lime)
 }
-.done-badge .material-symbols-rounded { font-size: 48.5px; color: #fff; font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 48; }
+.done-badge .icon { font-size: 42px; color: #fff; }
 .confetti { position: absolute; inset: 0; pointer-events: none; }
 .confetti i {
   position: absolute; left: 50%; top: 50%;

@@ -5,169 +5,118 @@
     <div class="page-content">
       <!-- Greeting -->
       <section class="greeting animate-fade-in-up">
-        <p class="eyebrow">{{ todayLong }}</p>
-        <h2 class="greeting-title display">
-          {{ greeting }},<br />
-          <span class="greeting-name">{{ firstName }}</span>
-        </h2>
-        <p v-if="user.role" class="greeting-role">{{ user.role }}</p>
+        <p class="greeting-date">{{ todayLong }}</p>
+        <h2 class="greeting-title display">{{ greeting }}, {{ firstName }}</h2>
       </section>
 
-      <!-- Day progress -->
-      <section class="hero-card day-card animate-fade-in-up" style="animation-delay: 60ms">
-        <div class="ring-wrap">
-          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="ring-track" cx="60" cy="60" r="50" />
-            <circle
-              class="ring-fail"
-              cx="60" cy="60" r="50"
-              :style="{ strokeDasharray: `${failArc} ${CIRC}`, strokeDashoffset: -successArc }"
-            />
-            <circle
-              class="ring-done"
-              cx="60" cy="60" r="50"
-              :style="{ strokeDasharray: `${successArc} ${CIRC}` }"
-            />
-          </svg>
-          <div class="ring-center">
-            <span class="ring-pct num"><CountUp :value="progressPercent" />%</span>
-            <span class="ring-sub">дня</span>
-          </div>
-        </div>
-
-        <div class="day-info">
-          <span class="day-eyebrow">План на сегодня</span>
-          <p class="day-big">
-            <CountUp class="day-done" :value="doneCount" />
-            <span class="day-of">из {{ planTotal }}</span>
-          </p>
-          <p class="day-caption">{{ dayCaption }}</p>
-          <div class="day-chips">
-            <span class="day-chip ok"><span class="material-symbols-rounded">check</span>{{ successCount }}</span>
-            <span class="day-chip bad"><span class="material-symbols-rounded">close</span>{{ failCount }}</span>
-            <span class="day-chip left"><span class="material-symbols-rounded">schedule</span>{{ todayTotal }}</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Next visit -->
-      <section v-if="nextVisit" class="animate-fade-in-up" style="animation-delay: 120ms">
-        <div class="section-head">
-          <h3>Следующий визит</h3>
-          <router-link to="/visits">Все визиты<span class="material-symbols-rounded" style="font-size:18px">chevron_right</span></router-link>
-        </div>
-
-        <div class="next-card">
-          <div class="next-top">
-            <div class="next-when">
-              <span class="next-time num">{{ nextTime || '—' }}</span>
-              <span class="next-day">{{ nextDay }}</span>
-            </div>
-            <span v-if="nextRelative" class="next-rel">
-              <span class="pulse-dot"></span>{{ nextRelative }}
+      <div class="grid-2 home-grid animate-fade-in-up" style="animation-delay: 60ms">
+        <!-- План дня -->
+        <router-link to="/visits" class="tile-card day-card">
+          <span class="day-top">
+            <span class="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-track" cx="60" cy="60" r="50" />
+                <circle
+                  class="ring-fail"
+                  cx="60" cy="60" r="50"
+                  :style="{ strokeDasharray: `${failArc} ${CIRC}`, strokeDashoffset: -successArc }"
+                />
+                <circle
+                  class="ring-done"
+                  cx="60" cy="60" r="50"
+                  :style="{ strokeDasharray: `${successArc} ${CIRC}` }"
+                />
+              </svg>
+              <span class="ring-pct"><CountUp :value="progressPercent" />%</span>
             </span>
-          </div>
+            <span class="day-chips">
+              <span class="day-chip ok" :aria-label="`Успешно: ${successCount}`"><Icon name="check" />{{ successCount }}</span>
+              <span class="day-chip bad" :aria-label="`Неуспешно: ${failCount}`"><Icon name="close" />{{ failCount }}</span>
+            </span>
+          </span>
+          <span>
+            <span class="day-big"><CountUp class="day-done num" :value="doneCount" /> из {{ planTotal }} сегодня</span>
+            <span class="day-caption">{{ dayCaption }}</span>
+          </span>
+        </router-link>
 
-          <h4 class="next-name">{{ nextParts.name }}</h4>
-          <p v-if="nextVisit.company_address" class="next-addr">
-            <span class="material-symbols-rounded">location_on</span>{{ nextVisit.company_address }}
-          </p>
-
-          <div class="next-actions">
-            <router-link :to="`/visits/${nextVisit.id}`" class="btn btn-ink btn-sm next-open">
-              Открыть визит
-              <span class="material-symbols-rounded">arrow_forward</span>
-            </router-link>
-            <a v-if="nextRoute" :href="nextRoute" target="_blank" rel="noopener" class="icon-btn next-route" aria-label="Маршрут">
-              <span class="material-symbols-rounded">directions_car</span>
-            </a>
-          </div>
+        <!-- Следующий визит -->
+        <div v-if="nextVisit" class="tile-card next-card">
+          <span>
+            <span class="next-top">
+              <span class="next-time num">{{ nextTime || '—' }}</span>
+              <a v-if="nextRoute" :href="nextRoute" target="_blank" rel="noopener" class="next-route" aria-label="Маршрут">
+                <Icon name="directions_car" />
+              </a>
+            </span>
+            <span class="next-rel">{{ nextRelative || nextDay }}</span>
+          </span>
+          <span>
+            <router-link :to="`/visits/${nextVisit.id}`" class="next-name">{{ nextParts.name }}</router-link>
+            <span v-if="nextVisit.company_address" class="next-addr">{{ nextVisit.company_address }}</span>
+          </span>
         </div>
-      </section>
-
-      <!-- Skeleton while first load -->
-      <section v-else-if="loading" class="next-skeleton">
-        <div class="skeleton" style="height: 18px; width: 40%; margin-bottom: 14px"></div>
-        <div class="skeleton" style="height: 190px; border-radius: 14px"></div>
-      </section>
-
-      <!-- All done -->
-      <section v-else-if="planTotal > 0" class="all-done animate-fade-in-up">
-        <span class="material-symbols-rounded">celebration</span>
-        <div>
-          <p class="all-done-title">Все визиты на сегодня завершены</p>
-          <p class="all-done-text">Отличная работа! Загляните в визиты на завтра.</p>
+        <div v-else-if="loading" class="skeleton next-skeleton"></div>
+        <div v-else class="tile-card done-card">
+          <Icon :name="planTotal > 0 ? 'celebration' : 'beach_access'" />
+          <span>
+            <span class="done-title">{{ planTotal > 0 ? 'Всё готово' : 'Свободный день' }}</span>
+            <span class="done-text">{{ planTotal > 0 ? 'Визиты на сегодня завершены' : 'На сегодня визитов нет' }}</span>
+          </span>
         </div>
-      </section>
 
-      <!-- Bento actions -->
-      <section class="animate-fade-in-up" style="animation-delay: 180ms">
-        <div class="section-head"><h3>Быстрые действия</h3></div>
-        <div class="bento">
-          <router-link to="/visits" class="bento-item b-today action-card">
-            <span class="tile tile-lilac"><span class="material-symbols-rounded">today</span></span>
-            <span class="bento-num num"><CountUp :value="todayTotal" /></span>
-            <span class="bento-label">Визиты сегодня</span>
+        <!-- Карта -->
+        <router-link to="/map" class="tile-card map-card">
+          <svg class="map-art" viewBox="0 0 170 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="170" height="80" class="m-land" />
+            <path d="M80 -4 C 90 16, 116 22, 126 42 S 154 64, 174 62 V 84 H 138 C 130 66, 102 58, 94 42 S 70 14, 66 -4 Z" class="m-water" />
+            <path d="M136 -4 H 174 V 24 L 141 18 Z M-4 48 L 25 44 L 33 84 H -4 Z" class="m-park" />
+            <path d="M-4 30 L 174 8 M-4 66 L 61 53 L 174 78 M21 -4 L 38 84 M54 -4 L 65 84 M134 -4 L 119 84" class="m-road" />
+            <path d="M33 59 L 58 54 Q 61.5 53 61 50 L 58.5 27 Q 58 23 62 22.5 L 96 18 L 125 42" class="m-route" />
+            <circle cx="33" cy="59" r="4.5" class="m-stop" />
+            <circle cx="96" cy="18" r="4.5" class="m-stop" />
+            <path d="M125 44 C 117 34, 115 30, 115 26 A 10 10 0 0 1 135 26 C 135 30, 133 34, 125 44 Z" class="m-pin" />
+            <circle cx="125" cy="26" r="3.6" class="m-pin-dot" />
+          </svg>
+          <span class="map-title">Карта клиентов</span>
+        </router-link>
+
+        <!-- Завтра и завершённые -->
+        <div class="stats">
+          <router-link to="/visits?tab=tomorrow" class="tile-card stat">
+            <Icon name="event_upcoming" style="color: var(--sky)" />
+            <span class="stat-label">Завтра</span>
+            <span class="stat-num"><CountUp :value="tomorrowTotal" /></span>
           </router-link>
-          <router-link to="/visits?tab=tomorrow" class="bento-item b-tomorrow action-card">
-            <span class="tile tile-sky"><span class="material-symbols-rounded">event_upcoming</span></span>
-            <span class="bento-num num"><CountUp :value="tomorrowTotal" /></span>
-            <span class="bento-label">Завтра</span>
-          </router-link>
-          <router-link to="/map" class="bento-item b-map action-card">
-            <div class="b-map-art" aria-hidden="true">
-              <span class="pin p1"></span><span class="pin p2"></span><span class="pin p3"></span>
-              <svg viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M10 60 C 50 10, 80 70, 120 30 S 180 20, 190 40" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" /></svg>
-            </div>
-            <div class="b-map-text">
-              <span class="bento-label strong">Карта клиентов</span>
-              <span class="bento-hint">Маршрут по визитам дня</span>
-            </div>
-            <span class="icon-btn lime b-map-go"><span class="material-symbols-rounded">arrow_outward</span></span>
-          </router-link>
-          <router-link to="/visits?tab=completed" class="bento-item b-done action-card">
-            <span class="tile tile-mint"><span class="material-symbols-rounded">task_alt</span></span>
-            <span class="bento-num num"><CountUp :value="completedTotal" /></span>
-            <span class="bento-label">Завершено</span>
-          </router-link>
-          <router-link to="/plan" class="bento-item b-plan action-card">
-            <span class="tile tile-ink"><span class="material-symbols-rounded">calendar_add_on</span></span>
-            <span class="bento-label strong">Запланировать</span>
-            <span class="bento-hint">Новый визит</span>
+          <router-link to="/visits?tab=completed" class="tile-card stat">
+            <Icon name="task_alt" style="color: var(--mint)" />
+            <span class="stat-label">Завершено</span>
+            <span class="stat-num"><CountUp :value="completedTotal" /></span>
           </router-link>
         </div>
-      </section>
+      </div>
 
-      <!-- Today timeline -->
-      <section v-if="restOfDay.length" class="animate-fade-in-up" style="animation-delay: 240ms">
+      <!-- Остальные визиты дня; если их нет — визиты на завтра. Занимает остаток экрана и прокручивается внутри -->
+      <section v-if="agenda.list.length" class="agenda animate-fade-in-up" style="animation-delay: 120ms">
         <div class="section-head">
-          <h3>Расписание дня</h3>
-          <span class="link">{{ todayTotal }} {{ plural(todayTotal, 'визит', 'визита', 'визитов') }}</span>
+          <h3>{{ agenda.title }}</h3>
+          <router-link :to="agenda.link">Все {{ agenda.total }}<Icon name="chevron_right" style="font-size: 16px" /></router-link>
         </div>
         <ol class="timeline">
-          <li v-for="v in restOfDay" :key="v.id">
+          <li v-for="v in agenda.list" :key="v.id">
             <router-link :to="`/visits/${v.id}`" class="tl-row">
-              <span class="tl-time num">{{ fmtTime(v.visit_date || v.date) || '—' }}</span>
+              <span class="tl-time">{{ fmtTime(v.visit_date || v.date) || '—' }}</span>
               <span class="tl-dot" :style="{ background: stageTone(v.stage_id, v.stage_name).color }"></span>
               <span class="tl-body">
                 <span class="tl-name">{{ splitTitle(v.title).name }}</span>
                 <span v-if="v.company_address" class="tl-addr">{{ v.company_address }}</span>
               </span>
-              <span class="material-symbols-rounded tl-chev">chevron_right</span>
+              <Icon name="chevron_right" class="tl-chev" />
             </router-link>
           </li>
         </ol>
       </section>
-
-      <!-- Empty day -->
-      <section v-if="!loading && planTotal === 0" class="empty-state animate-fade-in-up">
-        <div class="empty-art"><span class="material-symbols-rounded">beach_access</span></div>
-        <p class="empty-title">На сегодня визитов нет</p>
-        <p class="empty-text">Запланируйте визит или посмотрите, что ждёт завтра.</p>
-        <router-link to="/plan" class="btn btn-lime btn-sm" style="margin-top: 8px">
-          <span class="material-symbols-rounded">add</span>Запланировать
-        </router-link>
-      </section>
+      <div v-else-if="loading" class="skeleton agenda agenda-skeleton"></div>
     </div>
   </div>
 </template>
@@ -181,7 +130,7 @@ import { useVisits } from '../composables/useVisits'
 import { splitTitle, stageTone, fmtTime, dayLabel, relativeTo, plural, mapsLink, toDate } from '../data/visitFormat'
 
 const auth = useAuth()
-const { visitsToday, todayTotal, tomorrowTotal, completedTotal, successCount, failCount, loadVisits, loading } = useVisits()
+const { visitsToday, visitsTomorrow, todayTotal, tomorrowTotal, completedTotal, successCount, failCount, loadVisits, loading } = useVisits()
 
 onMounted(() => loadVisits())
 
@@ -192,7 +141,7 @@ onBeforeUnmount(() => clearInterval(timer))
 
 const user = computed(() => {
   const u = auth.user.value || {}
-  return { name: u.fullName || 'Пользователь', first: u.firstName || '', role: u.position || '' }
+  return { name: u.fullName || 'Пользователь', first: u.firstName || '' }
 })
 const firstName = computed(() => user.value.first || user.value.name)
 
@@ -219,19 +168,17 @@ const successArc = computed(() => planTotal.value ? (successCount.value / planTo
 const failArc = computed(() => planTotal.value ? (failCount.value / planTotal.value) * CIRC : 0)
 
 const dayCaption = computed(() => {
-  if (!planTotal.value) return 'Визитов на сегодня нет'
-  if (!todayTotal.value) return 'Все визиты завершены 🎉'
+  if (!planTotal.value) return 'Визитов нет'
+  if (!todayTotal.value) return 'Все завершены'
   return `Осталось ${todayTotal.value} ${plural(todayTotal.value, 'визит', 'визита', 'визитов')}`
 })
 
-// Визиты дня по времени
-const sortedToday = computed(() =>
-  [...visitsToday.value].sort((a, b) => {
-    const da = toDate(a.visit_date || a.date)?.getTime() ?? Infinity
-    const db = toDate(b.visit_date || b.date)?.getTime() ?? Infinity
-    return da - db
-  })
-)
+// Визиты по времени
+function byTime(list) {
+  const at = v => toDate(v.visit_date || v.date)?.getTime() ?? Infinity
+  return [...list].sort((a, b) => at(a) - at(b))
+}
+const sortedToday = computed(() => byTime(visitsToday.value))
 
 // Ближайший: первый, который ещё не прошёл больше чем на 30 минут; иначе первый в списке
 const nextVisit = computed(() => {
@@ -248,186 +195,166 @@ const nextDay = computed(() => dayLabel(nextVisit.value?.visit_date || nextVisit
 const nextRelative = computed(() => relativeTo(nextVisit.value?.visit_date || nextVisit.value?.date, now.value))
 const nextRoute = computed(() => nextVisit.value ? mapsLink(nextVisit.value.lat, nextVisit.value.lng) : '')
 
-const restOfDay = computed(() => sortedToday.value.filter(v => v.id !== nextVisit.value?.id).slice(0, 6))
+const agenda = computed(() => {
+  const rest = sortedToday.value.filter(v => v.id !== nextVisit.value?.id)
+  return rest.length || nextVisit.value
+    ? { title: 'Ещё сегодня', list: rest, total: todayTotal.value, link: '/visits' }
+    : { title: 'Завтра', list: byTime(visitsTomorrow.value), total: tomorrowTotal.value, link: '/visits?tab=tomorrow' }
+})
 </script>
 
 <style scoped>
 /* Greeting */
-.greeting { padding-top: 4px; }
-.greeting .eyebrow { margin-bottom: 8px; }
-.greeting-title {
-  font-size: 22px;
-  line-height: 1.08;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-}
-.greeting-name { color: var(--color-text-primary); font-weight: 700; }
-.greeting-role { margin-top: 8px; font-size: 13px; color: var(--color-text-tertiary); }
+.greeting-date { font-size: 12.5px; color: var(--color-text-secondary); }
+.greeting-title { font-size: 17px; line-height: 1.25; font-weight: 600; margin-top: 2px; }
 
-/* Day card */
-.day-card { display: flex; align-items: center; gap: 16px; }
-.ring-wrap { position: relative; width: 90px; height: 90px; flex-shrink: 0; }
-.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dasharray 1.2s var(--ease-out), stroke-dashoffset 1.2s var(--ease-out); }
-.ring-track { stroke: rgba(255, 255, 255, 0.1); }
-.ring-done { stroke: #40C94E; filter: drop-shadow(0 0 6px rgba(64, 201, 78, 0.55)); }
-.ring-fail { stroke: #FF6B6B; }
-.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ring-pct { font-size: 18px; font-weight: 600; color: #fff; }
-.ring-sub { font-size: 11px; color: rgba(255, 255, 255, 0.5); margin-top: 2px; }
-
-.day-info { flex: 1; min-width: 0; }
-.day-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
-.day-big { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
-.day-done { font-size: 33.5px; font-weight: 700; color: #fff; line-height: 1; }
-.day-of { font-size: 14.5px; color: rgba(255, 255, 255, 0.6); font-weight: 500; }
-.day-caption { font-size: 13px; color: rgba(255, 255, 255, 0.7); margin-top: 6px; }
-.day-chips { display: flex; gap: 6px; margin-top: 9.5px; flex-wrap: wrap; }
-.day-chip {
-  display: inline-flex; align-items: center; gap: 3px;
-  height: 23px; padding: 0 9px 0 6px; border-radius: 6px;
-  font-size: 12px; font-weight: 700;
-  background: rgba(255, 255, 255, 0.08); color: #fff;
-}
-.day-chip .material-symbols-rounded { font-size: 14.5px; }
-.day-chip.ok .material-symbols-rounded { color: #40C94E; }
-.day-chip.bad .material-symbols-rounded { color: #FF8A8D; }
-.day-chip.left .material-symbols-rounded { color: rgba(255, 255, 255, 0.6); }
-
-/* Next visit — лаймовая карточка */
-.next-card {
+/* Плитки */
+.tile-card {
   position: relative;
-  overflow: hidden;
-  padding: 16px;
-  border-radius: var(--radius-2xl);
-  background: var(--lime);
-  color: var(--on-lime);
-  box-shadow: 0 14px 30px rgba(245, 0, 0, 0.25);
-  isolation: isolate;
-}
-.next-card::after {
-  content: '';
-  position: absolute;
-  right: -40px;
-  bottom: -60px;
-  width: 176px;
-  height: 176px;
-  border-radius: 50%;
-  border: 28px solid rgba(255, 255, 255, 0.28);
-  z-index: -1;
-}
-.next-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.next-when { display: flex; align-items: baseline; gap: 8px; }
-.next-time { font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: -0.04em; }
-.next-day { font-size: 13px; font-weight: 600; opacity: 0.6; }
-.next-rel {
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 26.5px; padding: 0 9.5px; border-radius: 6px;
-  background: #1E1E1E; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap;
-}
-.pulse-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #40C94E; }
-.pulse-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #40C94E; animation: ping 1.6s ease-out infinite; }
-.next-name { font-size: 17.5px; font-weight: 700; line-height: 1.25; margin-top: 13px; letter-spacing: -0.015em; }
-.next-addr { display: flex; gap: 6px; font-size: 13.5px; margin-top: 8px; opacity: 0.72; line-height: 1.4; }
-.next-addr .material-symbols-rounded { font-size: 16.5px; }
-.next-actions { display: flex; gap: 8px; margin-top: 14.5px; }
-.next-open { flex: 1; --btn-h: 42px; background: #1E1E1E; color: #fff; }
-.next-route { width: 42px; height: 42px; background: rgba(255, 255, 255, 0.55); border-color: transparent; color: #1E1E1E; }
-
-.all-done {
-  display: flex; align-items: center; gap: 11px;
-  padding: 14.5px; border-radius: var(--radius-xl);
-  background: var(--mint-soft); color: var(--mint);
-}
-.all-done .material-symbols-rounded { font-size: 27px; }
-.all-done-title { font-weight: 700; color: var(--color-text-primary); }
-.all-done-text { font-size: 13px; color: var(--color-text-secondary); }
-
-/* Bento */
-.bento {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-.bento-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 13px;
-  min-height: 116px;
+  min-width: 0;
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  text-decoration: none;
   color: var(--color-text-primary);
-  transition: transform var(--transition-fast), box-shadow var(--transition-base);
-}
-.bento-item:active { transform: scale(0.97); }
-.bento-num { font-size: 22px; font-weight: 600; margin-top: auto; line-height: 1; }
-.bento-label { font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
-.bento-label.strong { color: var(--color-text-primary); font-size: 14.5px; margin-top: auto; }
-.bento-hint { font-size: 12px; color: var(--color-text-tertiary); }
-
-.b-map {
-  grid-column: span 2;
-  min-height: 105.5px;
-  flex-direction: row;
-  align-items: flex-end;
-  background: var(--hero-bg);
-  color: #fff;
+  text-decoration: none;
   overflow: hidden;
 }
-.b-map .bento-label.strong { color: #fff; }
-.b-map .bento-hint { color: rgba(255, 255, 255, 0.55); }
-.b-map-text { display: flex; flex-direction: column; gap: 2px; flex: 1; position: relative; z-index: 1; }
-.b-map-go { position: relative; z-index: 1; }
-.b-map-art { position: absolute; inset: 0; color: rgba(245, 0, 0, 0.55); background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; }
-.b-map-art svg { position: absolute; inset: 10px 0 30px; width: 100%; height: 60%; }
-.pin { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 5px rgba(245, 0, 0, 0.2); color: var(--on-lime) }
-.pin.p1 { left: 8%; top: 58%; }
-.pin.p2 { left: 58%; top: 30%; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,0.15); }
-.pin.p3 { right: 6%; top: 42%; }
 
-.b-plan { background: var(--color-bg-card); }
+/* План дня */
+.day-card { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: clamp(142px, 20dvh, 180px); padding: 12px; background: var(--hero-bg); border-color: transparent; color: #fff; }
+.day-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ring-wrap { position: relative; width: 66px; height: 66px; flex-shrink: 0; display: grid; place-items: center; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 11; transition: stroke-dasharray 1.2s var(--ease-out), stroke-dashoffset 1.2s var(--ease-out); }
+.ring-track { stroke: rgba(255, 255, 255, 0.16); }
+.ring-done { stroke: #40C94E; }
+.ring-fail { stroke: #FF6B6B; }
+.ring-pct { position: relative; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.day-chips { display: flex; flex-direction: column; gap: 6px; }
+.day-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 46px; height: 27px; padding: 0 8px 0 6px; border-radius: 7px;
+  font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.1);
+}
+.day-chip .icon { font-size: 16px; }
+.day-chip.ok .icon { color: #40C94E; }
+.day-chip.bad .icon { color: #FF8A8D; }
+.day-big { display: block; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.day-done { font-size: 20px; font-weight: 700; margin-right: 2px; }
+.day-caption { display: block; font-size: 13px; line-height: 1.35; margin-top: 2px; color: rgba(255, 255, 255, 0.75); }
+
+/* Следующий визит */
+.next-card { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px; background: var(--lime); border-color: transparent; color: var(--on-lime); }
+.next-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 34px; }
+.next-time { display: block; font-size: 21px; font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; }
+.next-rel { display: block; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.next-route { position: relative; z-index: 1; width: 42px; height: 36px; margin: -3px -3px 0 0; flex-shrink: 0; border-radius: 9px; display: grid; place-items: center; background: #fff; color: #1E1E1E; }
+.next-route .icon { font-size: 20px; }
+.next-name { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.25; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.next-name::after { content: ''; position: absolute; inset: 0; } /* нажатие на всю плитку открывает визит */
+.next-addr { font-size: 13px; line-height: 1.3; margin-top: 3px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.next-skeleton { border-radius: var(--radius-xl); }
+
+.done-card { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px; background: var(--mint-soft); border-color: transparent; }
+.done-card .icon { font-size: 30px; color: var(--mint); }
+.done-title,
+.done-text { display: block; line-height: 1.35; }
+.done-title { font-size: 14.5px; font-weight: 700; }
+.done-text { font-size: 13px; color: var(--color-text-secondary); }
+
+/* Карта */
+.map-card { min-height: clamp(94px, 13dvh, 120px); }
+.map-art { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% - 27px); }
+.map-title { position: absolute; left: 0; right: 0; bottom: 0; height: 27px; padding: 0 12px; font-size: 13.5px; font-weight: 600; line-height: 25px; background: var(--color-bg-card); }
+.m-land { fill: var(--map-land); }
+.m-water { fill: var(--map-water); }
+.m-park { fill: var(--map-park); }
+.m-road { fill: none; stroke: var(--map-road); stroke-width: 4; }
+.m-route { fill: none; stroke: var(--lime); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.m-stop { fill: #fff; stroke: var(--lime); stroke-width: 2.5; }
+.m-pin { fill: #1E1E1E; }
+.m-pin-dot { fill: #fff; }
+[data-theme="dark"] .m-pin { fill: #fff; }
+[data-theme="dark"] .m-pin-dot { fill: #1E1E1E; }
+
+/* Завтра и завершённые */
+.stats { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; min-width: 0; }
+.stat { display: flex; align-items: center; gap: 7px; padding: 0 12px 0 10px; }
+.stat .icon { font-size: 21px; }
+.stat-label { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; }
+.stat-num { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Timeline */
 .timeline {
+  display: flex;
+  flex-direction: column;
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
-  padding: 6px 0;
+  padding: 4px 0;
 }
+.timeline li { display: flex; flex: 1 0 auto; min-height: 50px; max-height: 84px; }
 .tl-row {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 9.5px;
-  padding: 9.5px 11px 9.5px 13px;
+  gap: 9px;
+  padding: 7px 10px 7px 13px;
   text-decoration: none;
   color: var(--color-text-primary);
   position: relative;
 }
+/* Линия между точками: 13 (отступ) + 40 (время) + 9 (зазор) + 4 (половина точки) − 1 */
 .timeline li + li .tl-row::before {
   content: '';
   position: absolute;
-  left: 76px;
-  top: -12px;
-  height: 21px;
+  left: 65px;
+  top: 0;
+  height: calc(50% - 7px);
   width: 2px;
   background: var(--color-border-light);
 }
-.tl-time { width: 40.5px; font-size: 13.5px; font-weight: 600; color: var(--color-text-secondary); flex-shrink: 0; }
-.tl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 4px var(--color-bg-card); position: relative; z-index: 1; }
+.timeline li:not(:last-child) .tl-row::after {
+  content: '';
+  position: absolute;
+  left: 65px;
+  bottom: 0;
+  height: calc(50% - 7px);
+  width: 2px;
+  background: var(--color-border-light);
+}
+.tl-time { width: 40px; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); flex-shrink: 0; }
+.tl-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .tl-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.tl-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tl-addr { font-size: 12.5px; color: var(--color-text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tl-chev { color: var(--color-text-tertiary); font-size: 18.5px; }
+.tl-name { font-size: 14px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tl-addr { font-size: 12.5px; line-height: 1.35; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-chev { color: var(--color-text-tertiary); font-size: 17px; }
+
+.agenda-skeleton { min-height: 200px; border-radius: var(--radius-xl); }
+
+/* Телефон: весь экран без прокрутки страницы, листается только расписание.
+   Если места совсем мало (крупный шрифт, низкий экран), прокручивается всё содержимое. */
+@media (max-width: 767px) and (min-height: 600px) {
+  .dashboard-page { height: 100dvh; min-height: 0; }
+  .dashboard-page .page-content {
+    min-height: 0;
+    overflow-y: auto;
+    gap: 14px;
+    padding-bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + 12px);
+  }
+  .greeting,
+  .home-grid { flex-shrink: 0; }
+  .agenda { flex: 1 0 172px; min-height: 0; display: flex; flex-direction: column; }
+  .timeline { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+}
 
 @media (min-width: 768px) {
-  .bento { grid-template-columns: repeat(4, 1fr); }
-  .b-map { grid-column: span 2; grid-row: span 1; }
-  .greeting-title { font-size: 30px; }
+  .greeting-title { font-size: 24px; }
+}
+@media (min-width: 1000px) {
+  .home-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 </style>

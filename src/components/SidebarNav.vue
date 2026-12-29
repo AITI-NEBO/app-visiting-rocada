@@ -9,7 +9,7 @@
     </div>
 
     <router-link to="/plan" class="sidebar-cta">
-      <span class="material-symbols-rounded">add</span>
+      <Icon name="add" />
       Запланировать визит
     </router-link>
 
@@ -21,7 +21,7 @@
         class="sidebar-item"
         :class="{ active: isActive(item) }"
       >
-        <span class="material-symbols-rounded sidebar-icon" :class="{ fill: isActive(item) }">{{ item.icon }}</span>
+        <Icon :name="item.icon" class="sidebar-icon" :fill="isActive(item)" />
         <span class="sidebar-label">{{ item.label }}</span>
         <span v-if="item.badge" class="sidebar-badge">{{ item.badge }}</span>
       </router-link>
@@ -92,7 +92,7 @@ function isActive(item) {
 }
 
 .sidebar-logo { display: flex; align-items: center; gap: 9.5px; padding: 0 8px; }
-.sidebar-logo-img { width: 38.5px; height: 38.5px; border-radius: 6px; object-fit: cover; box-shadow: 0 6px 16px rgba(193, 18, 31, 0.25); }
+.sidebar-logo-img { width: 38px; height: 38px; border-radius: 22.4%; object-fit: cover; }
 .sidebar-brand-wrap { display: flex; flex-direction: column; }
 .sidebar-brand { font-family: var(--font-display); font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--color-text-primary); }
 .sidebar-sub { font-size: 12px; color: var(--color-text-tertiary); }

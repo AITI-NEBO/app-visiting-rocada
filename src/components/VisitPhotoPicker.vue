@@ -1,7 +1,7 @@
 <template>
   <div class="visit-photo">
     <h4 class="vp-title">
-      <span class="material-symbols-rounded" style="font-size:18px">storefront</span>
+      <Icon name="storefront" style="font-size:18px" />
       Фото входной группы клиники
       <span v-if="required === true" class="vp-required">*обязательно</span>
       <span v-else-if="required === false" class="vp-optional">(необязательно для этого итога)</span>
@@ -11,23 +11,23 @@
     <div v-if="modelValue" class="vp-preview">
       <img :src="modelValue.preview" alt="Фото входной группы" />
       <button class="vp-remove" type="button" @click="clear">
-        <span class="material-symbols-rounded">close</span>
+        <Icon name="close" />
       </button>
     </div>
 
     <div v-else-if="reading" class="vp-reading">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <Icon name="progress_activity" class="spin" />
       Определяем дату и место съёмки…
     </div>
 
     <div v-else class="vp-buttons" :class="{ 'vp-buttons-single': !(allowCamera && allowGallery) }">
       <label v-if="allowCamera" class="vp-btn vp-btn-main" @click="warmUpGeo">
-        <span class="material-symbols-rounded">photo_camera</span>
+        <Icon name="photo_camera" />
         Сделать фото
         <input type="file" accept="image/*" capture="environment" hidden @change="e => onPick(e, 'camera')" />
       </label>
       <label v-if="allowGallery" class="vp-btn" :class="{ 'vp-btn-main': !allowCamera }">
-        <span class="material-symbols-rounded">photo_library</span>
+        <Icon name="photo_library" />
         Из галереи
         <input type="file" accept="image/*" hidden @change="e => onPick(e, 'gallery')" />
       </label>
@@ -36,12 +36,12 @@
     <!-- Что удалось определить по фото — менеджер видит это до отправки -->
     <div v-if="modelValue" class="vp-meta">
       <div class="vp-meta-row" :class="modelValue.meta.taken_at ? 'ok' : 'bad'">
-        <span class="material-symbols-rounded">{{ modelValue.meta.taken_at ? 'event_available' : 'event_busy' }}</span>
+        <Icon :name="modelValue.meta.taken_at ? 'event_available' : 'event_busy'" />
         <span v-if="modelValue.meta.taken_at">Дата съёмки: {{ formatDate(modelValue.meta.taken_at) }}</span>
         <span v-else>Дата съёмки не определена</span>
       </div>
       <div class="vp-meta-row" :class="hasGeo ? 'ok' : 'bad'">
-        <span class="material-symbols-rounded">{{ hasGeo ? 'location_on' : 'location_off' }}</span>
+        <Icon :name="hasGeo ? 'location_on' : 'location_off'" />
         <span v-if="hasGeo">
           Место съёмки определено
           <template v-if="modelValue.meta.geo_source === 'exif'">по метаданным фото</template>
@@ -57,7 +57,7 @@
         :disabled="locating"
         @click="retryGeo"
       >
-        <span class="material-symbols-rounded" :class="{ spin: locating }">{{ locating ? 'progress_activity' : 'my_location' }}</span>
+        <Icon :name="locating ? 'progress_activity' : 'my_location'" :class="{ spin: locating }" />
         {{ locating ? 'Определяем местоположение…' : 'Определить местоположение ещё раз' }}
       </button>
       <p v-if="!hasGeo && !canRetryGeo && allowCamera" class="vp-warn">
@@ -72,17 +72,17 @@
       <!-- Доступа к геолокации нет — объясняем это до съёмки, а не после -->
       <div v-if="geoDenied" class="vp-meta">
         <div class="vp-meta-row bad">
-          <span class="material-symbols-rounded">location_off</span>
+          <Icon name="location_off" />
           <span>Нет доступа к геолокации, место съёмки не определится</span>
         </div>
         <GeoHelp />
         <button class="vp-retry" type="button" :disabled="locating" @click="checkGeo">
-          <span class="material-symbols-rounded" :class="{ spin: locating }">{{ locating ? 'progress_activity' : 'my_location' }}</span>
+          <Icon :name="locating ? 'progress_activity' : 'my_location'" :class="{ spin: locating }" />
           {{ locating ? 'Определяем местоположение…' : 'Проверить геолокацию ещё раз' }}
         </button>
       </div>
       <p class="vp-note">
-        Фото без даты и места съёмки не мешает сохранить визит, но в сделке будет отметка «Неверная геолокация».
+        Без даты и места съёмки визит сохранится с отметкой «Неверная геолокация».
         <template v-if="allowCamera && allowGallery"> Надёжнее снимать через «Сделать фото».</template>
       </p>
     </template>
@@ -406,11 +406,11 @@ onBeforeUnmount(() => {
 <style scoped>
 .visit-photo { display: flex; flex-direction: column; gap: 9.5px; }
 .vp-title { font-family: var(--font-display); font-size: 14.5px; font-weight: 600; line-height: 1.35; }
-.vp-title > .material-symbols-rounded { font-size: 18.5px !important; margin-right: 6px; vertical-align: -4px; }
+.vp-title > .icon { font-size: 18.5px !important; margin-right: 6px; vertical-align: -4px; }
 .vp-required, .vp-optional { display: inline-block; margin-left: 6px; }
 .vp-required { font-family: var(--font-family); font-size: 12px; font-weight: 600; color: var(--rose); }
 .vp-optional { font-family: var(--font-family); font-size: 12px; font-weight: 500; color: var(--color-text-tertiary); }
-.vp-hint { font-size: 13px; color: var(--color-text-secondary); margin-top: -6px; }
+.vp-hint { font-size: 13px; color: var(--color-text-secondary); margin-top: -5px; }
 
 .vp-preview {
   position: relative;
@@ -419,7 +419,7 @@ onBeforeUnmount(() => {
   background: var(--color-bg-elevated);
   animation: scaleIn 360ms var(--ease-out) both;
 }
-.vp-preview img { width: 100%; max-height: 300px; object-fit: cover; }
+.vp-preview img { width: 100%; max-height: 220px; object-fit: cover; }
 .vp-remove {
   position: absolute; top: 10px; right: 10px;
   width: 31.5px; height: 31.5px; border-radius: 50%;
@@ -430,37 +430,34 @@ onBeforeUnmount(() => {
 
 .vp-reading {
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  height: 105.5px; border-radius: 8px;
+  height: 48px; border-radius: 8px;
   background: var(--color-bg-primary); color: var(--color-text-secondary); font-size: 13.5px;
 }
 
-.vp-buttons { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+.vp-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .vp-buttons-single { grid-template-columns: 1fr; }
 .vp-btn {
-  height: 98.5px;
+  height: 48px;
   border-radius: 8px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  font-size: 13.5px;
+  gap: 7px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-text-primary);
   background: var(--color-bg-primary);
-  border: 2px dashed var(--color-border-light);
+  border: 1px solid var(--color-border-light);
   cursor: pointer;
   transition: transform var(--transition-fast);
 }
 .vp-btn:active { transform: scale(0.97); }
-.vp-btn .material-symbols-rounded { font-size: 25px; }
+.vp-btn .icon { font-size: 20px; }
 .vp-btn-main {
   background: var(--ink);
   color: var(--on-ink);
-  border: none;
-  box-shadow: var(--shadow-glow-primary);
+  border-color: transparent;
 }
-.vp-btn-main .material-symbols-rounded { color: var(--lime); }
 
 .vp-meta { display: flex; flex-direction: column; gap: 8px; }
 .vp-meta-row {
@@ -468,7 +465,7 @@ onBeforeUnmount(() => {
   padding: 8px 9.5px; border-radius: 6px;
   font-size: 13px; font-weight: 500; line-height: 1.4;
 }
-.vp-meta-row .material-symbols-rounded { font-size: 16.5px; }
+.vp-meta-row .icon { font-size: 16.5px; }
 .vp-meta-row.ok { background: var(--mint-soft); color: var(--mint); }
 .vp-meta-row.bad { background: var(--peach-soft); color: var(--peach); }
 .vp-meta-row span:last-child { color: var(--color-text-primary); }
@@ -481,5 +478,5 @@ onBeforeUnmount(() => {
 }
 .vp-retry:disabled { opacity: 0.5; }
 .vp-warn { font-size: 12.5px; color: var(--peach); line-height: 1.45; }
-.vp-note { font-size: 12px; color: var(--color-text-tertiary); line-height: 1.5; }
+.vp-note { font-size: 12.5px; color: var(--color-text-secondary); line-height: 1.4; }
 </style>

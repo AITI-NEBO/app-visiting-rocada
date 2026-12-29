@@ -5,11 +5,11 @@
       <div class="ga-map-wrap">
         <div ref="mapEl" class="ga-map"></div>
         <div v-if="busy" class="ga-map-overlay">
-          <span class="material-symbols-rounded spin ga-icon">my_location</span>
+          <Icon name="my_location" class="spin ga-icon" />
         </div>
       </div>
-      <p class="ga-ok"><span class="material-symbols-rounded fill" style="font-size:18px">check_circle</span>Местоположение определено</p>
-      <p class="ga-hint num">
+      <p class="ga-ok"><Icon name="check_circle" style="font-size:18px" fill />Местоположение определено</p>
+      <p class="ga-hint">
         {{ pos.lat.toFixed(6) }}, {{ pos.lng.toFixed(6) }}<template v-if="pos.accuracy"> · ±{{ Math.round(pos.accuracy) }} м</template>
       </p>
       <div class="ga-legend">
@@ -19,25 +19,26 @@
       <p class="ga-hint">Если метка стоит не там, нажмите «Определить заново».</p>
       <p v-if="relocateError" class="ga-err">Не удалось обновить: {{ relocateError }}</p>
 
-      <button class="btn btn-ink ga-btn" type="button" :disabled="busy" @click="emit('ready')">
-        Далее
-        <span class="material-symbols-rounded">arrow_forward</span>
-      </button>
-      <button class="btn btn-soft ga-btn-secondary" type="button" :disabled="busy" @click="locate">
-        <span class="material-symbols-rounded" :class="{ spin: busy }">{{ busy ? 'progress_activity' : 'my_location' }}</span>
-        {{ busy ? 'Определяем…' : 'Определить заново' }}
-      </button>
+      <div class="ga-actions">
+        <button class="btn btn-soft" type="button" :disabled="busy" @click="locate">
+          {{ busy ? 'Определяем…' : 'Определить заново' }}
+        </button>
+        <button class="btn btn-ink" type="button" :disabled="busy" @click="emit('ready')">
+          Далее
+          <Icon name="arrow_forward" />
+        </button>
+      </div>
     </template>
 
     <div v-else-if="state === 'checking' || busy" class="ga-checking">
-      <span class="ga-radar"><span class="material-symbols-rounded">my_location</span></span>
+      <span class="ga-radar"><Icon name="my_location" /></span>
       <p class="ga-title">{{ busy ? 'Определяем местоположение…' : 'Проверяем доступ к геолокации…' }}</p>
       <p class="ga-text">Место и время фиксируются в момент завершения визита</p>
     </div>
 
     <!-- Не удалось: что и где включить -->
     <template v-else>
-      <span class="material-symbols-rounded ga-icon-bad">location_off</span>
+      <Icon name="location_off" class="ga-icon-bad" />
       <h3 class="ga-title">{{ title }}</h3>
       <p class="ga-text">
         Без геолокации завершить визит нельзя: место и время фиксируются в момент сохранения итога.
@@ -45,7 +46,7 @@
       </p>
       <GeoHelp v-if="state !== 'unsupported'" />
       <button class="btn btn-ink ga-btn" type="button" @click="check">
-        <span class="material-symbols-rounded">refresh</span>
+        <Icon name="refresh" />
         Проверить снова
       </button>
     </template>
@@ -131,7 +132,7 @@ async function renderMap() {
   const me = [pos.value.lat, pos.value.lng]
 
   if (!map) {
-    map = new window.ymaps.Map(mapEl.value, { center: me, zoom: 16, controls: ['zoomControl'] }, { suppressMapOpenBlock: true })
+    map = new window.ymaps.Map(mapEl.value, { center: me, zoom: 16, controls: [] }, { suppressMapOpenBlock: true })
     if (hasPoint.value) {
       map.geoObjects.add(new window.ymaps.Placemark([props.pointLat, props.pointLng], { hintContent: 'Точка визита' }, { preset: 'islands#blueDotIcon' }))
     }
@@ -156,8 +157,8 @@ onMounted(check)
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9.5px;
-  padding: 14.5px;
+  gap: 9px;
+  padding: 12px;
   text-align: center;
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
@@ -165,10 +166,10 @@ onMounted(check)
   box-shadow: var(--shadow-sm);
   animation: fadeInUp 480ms var(--ease-out) both;
 }
-.ga-checking { display: flex; flex-direction: column; align-items: center; gap: 13px; padding: 29px 0 19px; }
+.ga-checking { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 0 14px; }
 .ga-radar {
   position: relative;
-  width: 84.5px; height: 84.5px; border-radius: 50%;
+  width: 64px; height: 64px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: var(--lime); color: var(--on-lime)
 }
@@ -178,12 +179,12 @@ onMounted(check)
   animation: ping 2s ease-out infinite;
 }
 .ga-radar::after { animation-delay: 1s; }
-.ga-radar .material-symbols-rounded { font-size: 33.5px; color: var(--on-lime); }
+.ga-radar .icon { font-size: 29px; color: var(--on-lime); }
 .ga-icon { font-size: 37px; color: var(--color-text-primary); }
 .ga-icon-bad {
-  width: 74px; height: 74px; border-radius: 10px;
+  width: 54px; height: 54px; border-radius: 12px;
   display: flex; align-items: center; justify-content: center;
-  background: var(--rose-soft); color: var(--rose); font-size: 33.5px;
+  background: var(--rose-soft); color: var(--rose); font-size: 28px;
 }
 .ga-title { font-family: var(--font-display); font-size: 15.5px; font-weight: 600; line-height: 1.3; }
 .ga-text { font-size: 13.5px; color: var(--color-text-secondary); max-width: 340px; line-height: 1.5; }
@@ -192,7 +193,7 @@ onMounted(check)
   font-size: 13.5px; color: var(--mint); font-weight: 700;
   background: var(--mint-soft); padding: 6px 9.5px; border-radius: 6px;
 }
-.ga-hint { font-size: 12.5px; color: var(--color-text-tertiary); max-width: 340px; line-height: 1.5; }
+.ga-hint { font-size: 12.5px; color: var(--color-text-secondary); max-width: 340px; line-height: 1.45; font-variant-numeric: tabular-nums; }
 .ga-err { font-size: 12.5px; color: var(--rose); }
 .ga-map-wrap { position: relative; width: 100%; }
 .ga-map { width: 100%; height: 190px; border-radius: 8px; overflow: hidden; background: var(--color-bg-elevated); }
@@ -205,5 +206,7 @@ onMounted(check)
 }
 .ga-legend { display: flex; gap: 11px; justify-content: center; font-size: 12px; color: var(--color-text-secondary); }
 .ga-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
-.ga-btn, .ga-btn-secondary { width: 100%; }
+.ga-btn { width: 100%; }
+.ga-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.ga-actions .btn { padding: 0 8px; }
 </style>

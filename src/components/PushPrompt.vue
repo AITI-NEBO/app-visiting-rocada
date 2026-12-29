@@ -2,7 +2,7 @@
   <transition name="install-slide">
     <div v-if="show" class="install-prompt push-prompt">
       <div class="push-bell">
-        <span class="material-symbols-rounded fill">notifications_active</span>
+        <Icon name="notifications_active" fill />
       </div>
       <div class="install-text">
         <h3 class="install-title">Включить уведомления?</h3>
@@ -10,7 +10,7 @@
       </div>
       <button class="install-btn" @click="enable">Включить</button>
       <button class="install-close" @click="later" aria-label="Закрыть">
-        <span class="material-symbols-rounded">close</span>
+        <Icon name="close" />
       </button>
     </div>
   </transition>
@@ -80,7 +80,7 @@ function later() {
   display: grid; place-items: center;
   background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.7);
 }
-.install-close .material-symbols-rounded { font-size: 16.5px; }
+.install-close .icon { font-size: 16.5px; }
 .install-slide-enter-active { transition: all 0.5s cubic-bezier(.34, 1.56, .64, 1); }
 .install-slide-leave-active { transition: all 0.25s ease; }
 .install-slide-enter-from, .install-slide-leave-to { opacity: 0; transform: translateY(30px) scale(0.96); }
@@ -89,6 +89,6 @@ function later() {
   display: grid; place-items: center;
   background: #F50000; color: var(--on-lime);
 }
-.push-bell .material-symbols-rounded { font-size: 20px; animation: bellRing 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
+.push-bell .icon { font-size: 20px; animation: bellRing 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
 @keyframes bellRing { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(14deg); } 82% { transform: rotate(-12deg); } 89% { transform: rotate(8deg); } }
 </style>

@@ -6,7 +6,7 @@
       <!-- Visit + steps -->
       <section class="result-head animate-fade-in-up">
         <p v-if="visitName" class="rh-visit">
-          <span class="material-symbols-rounded">person</span>{{ visitName }}
+          <Icon name="person" />{{ visitName }}
         </p>
         <div class="stepper" :style="{ '--p': (currentStep - 1) / 2 }">
           <div class="stepper-track"><span class="stepper-fill"></span></div>
@@ -17,7 +17,7 @@
             :class="{ active: currentStep >= i + 1, done: currentStep > i + 1 }"
           >
             <span class="stp-dot">
-              <span v-if="currentStep > i + 1" class="material-symbols-rounded">check</span>
+              <Icon v-if="currentStep > i + 1" name="check" />
               <template v-else>{{ i + 1 }}</template>
             </span>
             <span class="stp-label">{{ s }}</span>
@@ -34,7 +34,7 @@
         />
         <template #fallback>
           <div class="loading-hint">
-            <span class="material-symbols-rounded spin">progress_activity</span>
+            <Icon name="progress_activity" class="spin" />
             Загрузка формы завершения…
           </div>
         </template>
@@ -88,11 +88,10 @@ onMounted(async () => {
 
 <style scoped>
 .result-head {
-  padding: 13px 14.5px 14.5px;
+  padding: 11px 12px;
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
 }
 .rh-visit {
   display: flex;
@@ -106,15 +105,15 @@ onMounted(async () => {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.rh-visit .material-symbols-rounded { font-size: 15.5px; }
+.rh-visit .icon { font-size: 15.5px; }
 
 .stepper { position: relative; display: flex; justify-content: space-between; }
 .stepper-track {
   position: absolute;
-  left: 18px;
-  right: 18px;
-  top: 17px;
-  height: 4px;
+  left: 12px;
+  right: 12px;
+  top: 11px;
+  height: 2px;
   border-radius: 2px;
   background: var(--color-bg-elevated);
   overflow: hidden;
@@ -127,28 +126,27 @@ onMounted(async () => {
   border-radius: 2px;
   transition: width 600ms var(--ease-out);
 }
-.stp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 63.5px; }
-.stp:first-of-type { align-items: flex-start; }
-.stp:last-of-type { align-items: flex-end; }
+.stp { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 7px; background: var(--color-bg-card); }
+.stp:nth-of-type(2) { padding-left: 0; }
+.stp:last-of-type { padding-right: 0; }
 .stp-dot {
-  width: 33.5px;
-  height: 33.5px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   background: var(--color-bg-card);
   border: 2px solid var(--color-bg-elevated);
   color: var(--color-text-tertiary);
   transition: all 400ms var(--ease-spring);
 }
-.stp.active .stp-dot { background: var(--lime); border-color: var(--lime); color: var(--on-lime); transform: scale(1.06); box-shadow: 0 6px 16px rgba(245, 0, 0, 0.25); }
-.stp.done .stp-dot { background: var(--ink); border-color: var(--ink); color: var(--lime); transform: none; box-shadow: none; }
-.stp-dot .material-symbols-rounded { font-size: 18.5px; font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 24; }
-.stp-label { font-size: 12px; font-weight: 600; color: var(--color-text-tertiary); }
+.stp.active .stp-dot { background: var(--lime); border-color: var(--lime); color: var(--on-lime); }
+.stp.done .stp-dot { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.stp-dot .icon { font-size: 15px; }
+.stp-label { font-size: 13px; font-weight: 600; color: var(--color-text-tertiary); }
 .stp.active .stp-label { color: var(--color-text-primary); }
 
 .loading-hint { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 32px 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
